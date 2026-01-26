@@ -30,11 +30,8 @@ run back witth no docker:   inside back folder -> source venv/bin/activate * -> 
 frontend -> http://localhost:5173/ \
 backend ->  http://localhost:8000/
 
-
-TODO: Connect React to Django , MAKEFILE for Docker
-
-REF:
+REF: \
 -Create frontend/react + vite   (https://vite.dev/guide) \
 -Create backend/django          (https://www.w3schools.com/django/django_create_project.php) \
 -Dockerize django + react       (https://slimsaas.com/blog/docker-django-react) \
--and chatgpt \
+-and chatgpt
