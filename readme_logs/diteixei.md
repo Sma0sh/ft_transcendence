@@ -19,7 +19,7 @@ TAVA A VER e vao presisar de fazer "docker compose up --build" de qualquer forma
 
 Run Project: 
 
-run 2:              compose docker builld -> compose docker up \
+run 2:              compose docker build -> compose docker up \
 run front or back:  compose docker up backend/frontend  
 
 run front with no docker:   inside front folder -> npm run dev \
@@ -30,8 +30,24 @@ run back witth no docker:   inside back folder -> source venv/bin/activate * -> 
 frontend -> http://localhost:5173/ \
 backend ->  http://localhost:8000/
 
+After you build, most likely you will be missing migrations(database so for now do this): \
+To check if missing: \
+    1.Run your docker(docker compose up / make up) \
+    2.Run this cmd to check for migrations "docker compose exec backend python manage.py showmigrations" \
+    (if all the migrations that appear don't have like a checkmark like this [X] and are like this [ ] then you don't have them)
+
+In case you don't have them: \
+    1.Run your docker(docker compose up / make up) if not running alredy \
+    2.docker compose exec backend python manage.py makemigrations \
+    3.docker compose exec backend python manage.py migrate \
+And like that you should download all migrations missing
+
+
 REF: \
 -Create frontend/react + vite   (https://vite.dev/guide) \
 -Create backend/django          (https://www.w3schools.com/django/django_create_project.php) \
 -Dockerize django + react       (https://slimsaas.com/blog/docker-django-react) \
 -and chatgpt
+-Database Container             (https://vijayasimhabr.medium.com/running-mysql-database-server-with-docker-ad10533473c7)
+-MySQL + Django                 (https://stackoverflow.com/questions/19189813/setting-django-up-to-use-mysql)
+
