@@ -1,24 +1,30 @@
+all: build up
+
 build:
-	docker compose -f docker-compose.yml build
+	@docker compose -f docker-compose.yml build
 
 up:
-	docker compose -f docker-compose.yml up -d
+	@docker compose -f docker-compose.yml up -d
 
 down:
-	docker compose -f docker-compose.yml down
+	@docker compose -f docker-compose.yml down
 
 status:
-	$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
-	docker compose -f docker-compose.yml logs $(service)
+	@$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
+	@docker compose -f docker-compose.yml logs $(service)
 
 vclean:
-	docker compose -f docker-compose.yml down --rmi all -v
+	@docker compose -f docker-compose.yml down --rmi all -v
 
 fclean: vclean
-	docker system prune -af --volumes
+	@docker system prune -af --volumes
+
+re: down all
 
 lsd:
-	docker ps -a
+	@docker ps -a
 
 lsv:
-	docker volume ls
+	@docker volume ls
+
+.PHONY: all build up down status vclean fclean lsd lsv
