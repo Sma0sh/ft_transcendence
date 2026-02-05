@@ -1,4 +1,4 @@
-all: build up migrate
+all: build up
 
 build:
 	@docker compose -f docker-compose.yml build
