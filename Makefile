@@ -1,8 +1,15 @@
-all: build up
+all: build up migrate
 
 build:
 	@docker compose -f docker-compose.yml build
 
+showmigrations:
+	@docker compose exec backend python manage.py showmigrations
+
+migrate:
+	@docker compose exec backend python manage.py makemigrations
+	@docker compose exec backend python manage.py migrate
+	
 up:
 	@docker compose -f docker-compose.yml up -d
 
