@@ -3,14 +3,14 @@
 services:
   db:
     image: mysql:8.0
-    container_name: mysql_db
+    container_name: mysql
     restart: always
     env_file:
       - .env
     ports:
       - "3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
 
   backend:
     build: ./backend
