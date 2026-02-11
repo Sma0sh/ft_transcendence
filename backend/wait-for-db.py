@@ -5,7 +5,7 @@ import time
 import sys
 import subprocess
 
-host = "db"
+host = "mysql"
 port = 3306
 
 print(f"Waiting for MySQL at {host}:{port}...")
