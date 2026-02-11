@@ -1,3 +1,5 @@
+VENV = transcencence
+
 all: build up
 
 build:
@@ -32,5 +34,13 @@ lsd:
 
 lsv:
 	@docker volume ls
+
+venv:
+	@python3 -m venv $(VENV)
+	@source $(VENV)/bin/activate
+	@pip install -r req.txt
+
+out:
+	@deactivate
 
 .PHONY: all build up down status vclean fclean lsd lsv
