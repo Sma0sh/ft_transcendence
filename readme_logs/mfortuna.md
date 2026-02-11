@@ -31,4 +31,5 @@ source myenv/bin/activate
 
 DEACTIVATE
 ```bash
-deac
+deactivate
+```

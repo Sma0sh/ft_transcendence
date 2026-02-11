@@ -1,13 +1,14 @@
+VENV = transcencence
+
 all: build up
 
 build:
 	@docker compose -f docker-compose.yml build
 
-showmigrations:
-	@docker compose exec backend python manage.py showmigrations
-
 migrate:
+	@docker compose exec backend python manage.py showmigrations
 	@docker compose exec backend python manage.py makemigrations
+	@sleep 2
 	@docker compose exec backend python manage.py migrate
 	
 up:
@@ -33,5 +34,13 @@ lsd:
 
 lsv:
 	@docker volume ls
+
+venv:
+	@python3 -m venv $(VENV)
+	@source $(VENV)/bin/activate
+	@pip install -r req.txt
+
+out:
+	@deactivate
 
 .PHONY: all build up down status vclean fclean lsd lsv
