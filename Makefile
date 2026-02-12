@@ -5,10 +5,13 @@ all: build up
 build:
 	@docker compose -f docker-compose.yml build
 
-migrate:
+migratels:
 	@docker compose exec backend python manage.py showmigrations
+
+migratemk:
 	@docker compose exec backend python manage.py makemigrations
-	@sleep 2
+
+migrate:
 	@docker compose exec backend python manage.py migrate
 	
 up:
