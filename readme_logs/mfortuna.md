@@ -3,9 +3,6 @@ learning django, working with users
 backend/backend all connections
 backend/backend/manage.py -- added users app
 
-
-create virtual enviromennt
-
 cretate project users 
 ```bash
 docker compose exec backend python manage.py startapp users  
