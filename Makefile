@@ -1,15 +1,18 @@
 VENV = transcencence
 
-all: build up wait migrate superuser
+all: build up wait migratemk migrate superuser
 
 build:
 	@docker compose -f docker-compose.yml build
 
 #### DATABASE CHANGES
-migrate:
+migratels:
 	@docker compose exec backend python manage.py showmigrations
+
+migratemk:
 	@docker compose exec backend python manage.py makemigrations
-	@sleep 2
+
+migrate:
 	@docker compose exec backend python manage.py migrate
 
 ### SUPERUSER - access backend after migration
