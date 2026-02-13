@@ -1,9 +1,12 @@
 VENV = transcencence
 
-all: build up wait migratemk migrate superuser
+all: build up wait migratemk migrate fill_db
 
 build:
 	@docker compose -f docker-compose.yml build
+
+fill_db:
+	@docker compose exec backend python manage.py seed_db
 
 #### DATABASE CHANGES
 migratels:
@@ -15,12 +18,6 @@ migratemk:
 migrate:
 	@docker compose exec backend python manage.py migrate
 
-### SUPERUSER - access backend after migration
-superuser:
-	@docker-compose exec backend python manage.py createsuperuser --noinput --username admin --email admin@example.com || true
-
-del-superuser:
-	@docker-compose exec backend python manage.py shell -c "from django.contrib.auth.models import User; User.objects.filter(username='admin').delete()"
 
 #### CODE CHANGES
 up:

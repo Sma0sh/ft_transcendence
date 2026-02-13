@@ -8,13 +8,22 @@ name VARCHAR(255) NOT NULL,
 PRIMARY KEY (id)
 );
 
+CREATE TABLE role
+(
+id INTEGER AUTO_INCREMENT,
+name VARCHAR(10) NOT NULL,
+PRIMARY KEY (id)
+);
+
 CREATE TABLE user
 (
 id INTEGER AUTO_INCREMENT,
 name VARCHAR(255) NOT NULL,
 email VARCHAR(255) NOT NULL,
 password CHAR(10) NOT NULL,
-role CHAR(6),
+role_id INTEGER,
+PRIMARY KEY (id),
+FOREIGN KEY (role_id) REFERENCES role(id),
 workspace_id INTEGER,
 PRIMARY KEY (id),
 FOREIGN KEY (workspace_id) REFERENCES workspace(id)
