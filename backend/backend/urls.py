@@ -16,8 +16,20 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework import routers
+from webapp import views
+
+router = routers.DefaultRouter()
+router.register(r"workspaces", views.WorkspaceViewSet)
+router.register(r"roles", views.RoleViewSet)
+router.register(r"users", views.UsersViewSet)
+router.register(r"projects", views.ProjectViewSet)
+router.register(r"project_memberships", views.Project_membershipViewSet)
+router.register(r"tasks", views.TaskViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-	path('webapp', include('webapp.urls'))
+	path('webapp/', include('webapp.urls')),
+    path("", include(router.urls)),
+	path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]
