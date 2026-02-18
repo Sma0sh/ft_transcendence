@@ -1,4 +1,7 @@
-Django>=4.2
+Django
 gunicorn
-PyMySQL>=1.0
-cryptography>=41.0
+PyMySQL
+cryptography
+djangorestframework
+markdown
+django-filter
