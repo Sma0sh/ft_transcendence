@@ -49,5 +49,6 @@ REF: \
 -Dockerize django + react       (https://slimsaas.com/blog/docker-django-react) \
 -and chatgpt
 -Database Container             (https://vijayasimhabr.medium.com/running-mysql-database-server-with-docker-ad10533473c7)
--MySQL + Django                 (https://stackoverflow.com/questions/19189813/setting-django-up-to-use-mysql)
+-MySQL + Django                 (https://stackoverflow.com/questions/19189813/setting-django-up-to-use-mysql) \
+-Django + Rest                  (https://www.django-rest-framework.org/tutorial/quickstart/)
 
