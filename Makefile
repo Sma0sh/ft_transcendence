@@ -32,7 +32,7 @@ status:
 
 fclean:
 	@docker compose -f docker-compose.yml down --rmi local -v
-	@echo " Would you like to rm mysql image and volumes?(yes/no)"
+	@echo " Would you like to rm mysql image ?(yes/no)"
 	@read confirm; \
 	if [ "$$confirm" = "yes" ]; then \
 		echo "Removing all images..."; \
