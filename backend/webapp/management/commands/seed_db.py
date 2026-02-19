@@ -10,6 +10,7 @@ def user_create(user_name, user_password, user_role, user_workspace):
     password=make_password(user_password),
     return Users.objects.get_or_create(name=user_name, workspace=user_workspace, email=email, password=password, role=user_role)
 
+
 class Command(BaseCommand):
     def handle(self, *args, **options):
         if not User.objects.filter(is_superuser=True).exists():
@@ -31,4 +32,3 @@ class Command(BaseCommand):
         user_2 = user_create('user2', '1234', roles['Developer'], workspaces['team1'])
         user_3 = user_create('user3', '1234', roles['QA'], workspaces['team1'])
         user_4 = user_create('user4', '1234', roles['Project Manager'], workspaces['team3'])
-		
