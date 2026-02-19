@@ -1,6 +1,6 @@
 create database webapp;
 use webapp;
-
+-- NOT BEING USEED!!!! --
 CREATE TABLE workspace
 (
 id INTEGER AUTO_INCREMENT,
