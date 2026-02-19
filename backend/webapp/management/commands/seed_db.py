@@ -6,9 +6,11 @@ from webapp.models import Workspace, Role, Users, Project, Project_membership, T
 company_name = 42
 
 def user_create(user_name, user_password, user_role, user_workspace):
-    email=f'{user_name}@{user_workspace.name}.{company_name}.com',
-    password=make_password(user_password),
-    return Users.objects.get_or_create(name=user_name, workspace=user_workspace, email=email, password=password, role=user_role)
+    email=f'{user_name}@{user_workspace.name}.{company_name}.com'
+    try:
+        return Users.objects.get(name=user_name)
+    except Users.DoesNotExist:
+        return Users.objects.get_or_create(name=user_name, workspace=user_workspace, email=email, password=make_password(user_password), role=user_role)
 
 
 class Command(BaseCommand):
