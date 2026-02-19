@@ -1,6 +1,6 @@
 VENV = transcencence
 
-all: build up wait migratemk migrate fill_db
+all: build up wait_db migratemk migrate fill_db
 
 build:
 	@docker compose -f docker-compose.yml build
@@ -30,11 +30,17 @@ status:
 	@$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
 	@docker compose -f docker-compose.yml logs $(service)
 
-vclean:
-	@docker compose -f docker-compose.yml down --rmi all -v
-
-fclean: vclean
-	@docker system prune -af --volumes
+fclean:
+	@docker compose -f docker-compose.yml down --rmi local -v
+	@echo " Would you like to rm mysql image and volumes?(yes/no)"
+	@read confirm; \
+	if [ "$$confirm" = "yes" ]; then \
+		echo "Removing all images..."; \
+		docker compose -f docker-compose.yml down --rmi all -v; \
+		@docker system prune -af --volumes \
+	else \
+		echo "Keeping MySQL image."; \
+	fi
 
 re: down all
 
@@ -46,6 +52,13 @@ lsv:
 
 wait:
 	@sleep 10
+
+wait_db:
+	@echo "Waiting for database..."
+	@while ! docker-compose exec -T mysql mysqladmin ping -h localhost --silent; do \
+		sleep 2; \
+	done
+	@sleep 3
 
 
 ########################################### VIRTUAL ENVIORONMENT ######################################
