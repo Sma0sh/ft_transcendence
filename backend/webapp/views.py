@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from rest_framework import permissions, viewsets
 from webapp.models import Workspace, Role, Users, Project, Project_membership, Task
 from webapp.serializers import WorkspaceSerializer, RoleSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
+from django_filters.rest_framework import DjangoFilterBackend
 
 # Create your views here.
 def all_user(request):
@@ -16,29 +17,41 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
 	serializer_class = WorkspaceSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name'] 
 
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")
 	serializer_class = RoleSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name']
 
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
 	serializer_class = UsersSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
 
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
 	serializer_class = ProjectSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
 
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
 	serializer_class = Project_membershipSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'user', 'project', 'project_role'] 
 
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
 	permission_classes = [permissions.IsAuthenticated]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
 	
