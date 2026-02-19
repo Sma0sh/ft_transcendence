@@ -55,7 +55,7 @@ wait:
 
 wait_db:
 	@echo "Waiting for database..."
-	@while ! docker-compose exec -T mysql mysqladmin ping -h localhost --silent; do \
+	@while ! docker compose exec -T mysql mysqladmin ping -h localhost --silent; do \
 		sleep 2; \
 	done
 	@sleep 3
