@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Login from './components/Login'
+import Login from './components/LoginPage/Login'
 import './App.css'
 
 function LoginButton() {
@@ -21,7 +21,7 @@ function App() {
   return (
     <>
       <div>
-        <h1>Welcome to Ol'7 </h1>
+        <h1>Welcome to OL'7 </h1>
         <p>login here: <LoginButton /></p>
 
       </div>
