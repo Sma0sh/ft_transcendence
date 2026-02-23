@@ -1,0 +1,85 @@
+import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
+import { useNavigate } from 'react-router-dom'
+import '../index.css'
+
+function Login({ setIsAuthenticated, setUser }){
+	const navigate = useNavigate()
+	const [formData, setFormData] = useState({
+		email: '',
+		password: ''
+	})
+	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState('')
+
+const handleChange = (e) => {
+	setFormData({
+		...formData,
+		[e.target.name]: e.target.value
+	})}
+
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('http://localhost:8000/api/login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        console.log('Login successful:', data)
+        // Save user data or token
+        localStorage.setItem('user', JSON.stringify(data))
+        // Update auth state and navigate
+        setUser(data)
+        setIsAuthenticated(true)
+        navigate('/home')
+      } else {
+        setError(data.error || 'Login failed')
+      }
+    } catch (err) {
+      setError('Network error - is backend running?')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="login-container">
+      <label>Login to OL'7</label>
+      <form onSubmit={handleSubmit}>
+        {error && <div className="error-message">{error}</div>}
+        <div>
+          <input
+            type="text"
+            name="email"
+            placeholder='email'
+            value={formData.email}
+            onChange={handleChange}
+            required />
+        </div>
+        <div>
+          <input
+            type="password"
+            name="password"
+            placeholder='password'
+            value={formData.password}
+            onChange={handleChange}
+            required />
+        </div>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Signing In...' : 'Sign In'}
+        </button>
+      </form>
+    </div>
+  )
+}
+export default Login
