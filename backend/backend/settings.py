@@ -42,11 +42,13 @@ INSTALLED_APPS = [
     'webapp',
     'rest_framework',
 	'django_filters',
+    'corsheaders', #cross origin resource sharing
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -131,3 +133,15 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# CORS settings
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',  # Vite default
+    'http://localhost:3000',  # React default
+    'http://localhost:8080',  # Alternative
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
+# For development only - allows all origins (use CORS_ALLOWED_ORIGINS in production)
+# CORS_ALLOW_ALL_ORIGINS = True

@@ -30,3 +30,13 @@ DEACTIVATE
 ```bash
 deactivate
 ```
+
+API 
+	- added `django-cors-headers` package - Frontend can call backend API
+    - Login endpoint now available at `/api/login/` as expected by frontend
+
+Frontend
+   - Implemented client-side routing with React Router
+   - Created authentication state management in App.jsx
+   - Added session persistence (user stays logged in on page refresh)
+   - Added logout functionality
