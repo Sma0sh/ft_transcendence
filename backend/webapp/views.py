@@ -1,9 +1,13 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-from rest_framework import permissions, viewsets
 from webapp.models import Workspace, Role, Users, Project, Project_membership, Task
 from webapp.serializers import WorkspaceSerializer, RoleSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
+from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status
+from rest_framework.decoratores import api_view
+from rest_framework.response import Response
+
 
 # Create your views here.
 def all_user(request):
@@ -54,4 +58,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 	permission_classes = [permissions.IsAuthenticated]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
-	
+
+@api_view(["GET", "POST"])
+def login(request):
+	if request.method == "GET":
+	elif request.method == "POST":

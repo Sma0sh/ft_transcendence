@@ -3,7 +3,8 @@ from django.db import models
 # Create your models here.
 class Workspace(models.Model):
     name = models.CharField(max_length=255, null=False)
-    
+
+
 class Role(models.Model):
     name = models.CharField(max_length=20)
 
@@ -27,6 +28,7 @@ class Project_membership(models.Model):
     user = models.ForeignKey(Users ,on_delete=models.CASCADE)
     project = models.ForeignKey(Project ,on_delete=models.CASCADE)
     project_role = models.CharField(max_length=11)
+
 
 class Task(models.Model):
     project = models.ForeignKey(Project ,on_delete=models.CASCADE)
