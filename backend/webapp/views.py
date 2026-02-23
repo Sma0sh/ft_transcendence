@@ -4,8 +4,10 @@ from webapp.models import Workspace, Role, Users, Project, Project_membership, T
 from webapp.serializers import WorkspaceSerializer, RoleSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
+from django.contrib.auth import login as django_login
+from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decoratores import api_view
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 
@@ -59,7 +61,16 @@ class TaskViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
 
-@api_view(["GET", "POST"])
+@api_view(["POST"]) #get creates a url with the password so password visible in browser history. post puts data in request body (hidden)
 def login(request):
-	if request.method == "GET":
-	elif request.method == "POST":
+    email = request.data.get('email')
+    password = request.data.get('password')
+    try:
+        user = Users.objects.get(email=email)
+        if check_password(password, user.password):
+            # Success - return token or user data
+            return Response({"success": True, "user": user.email})
+        else:
+            return Response({"error": "Wrong password"}, status=401)
+    except Users.DoesNotExist:
+        return Response({"error": "User not found"}, status=404)

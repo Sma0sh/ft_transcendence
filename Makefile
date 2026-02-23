@@ -37,7 +37,7 @@ fclean:
 	if [ "$$confirm" = "yes" ]; then \
 		echo "Removing all images..."; \
 		docker compose -f docker-compose.yml down --rmi all -v; \
-		@docker system prune -af --volumes \
+		docker system prune -af --volumes \
 	else \
 		echo "Keeping MySQL image."; \
 	fi
