@@ -2,6 +2,15 @@ import { useState } from "react"; //useState add functional componentes, when st
 import { useNavigate } from 'react-router-dom'
 import '../index.css'
 
+async function getIP() {
+  fetch('https://api.ipify.org/')
+  .then((res) => res.text())
+  .then((ip) => console.log(ip))
+  .catch((err) => console.log(err))
+}
+
+getIP();
+
 function Login({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
 	const [formData, setFormData] = useState({
