@@ -30,12 +30,12 @@ status:
 	@$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
 	@docker compose -f docker-compose.yml logs $(service)
 
-fclean:
-	@docker compose -f docker-compose.yml down --rmi local -v
-
 vclean:
 	@docker compose -f docker-compose.yml down --rmi all -v
 	@docker system prune -af --volumes
+
+fclean: vclean
+	@docker compose -f docker-compose.yml down --rmi local -v
 
 re: down all
 
