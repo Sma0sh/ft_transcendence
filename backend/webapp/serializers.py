@@ -1,20 +1,22 @@
 from rest_framework import serializers
 from webapp.models import Workspace, Role, Users, Project, Project_membership, Task
 
+class UsersSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = Users
+        fields = ["id", "workspace", "name", "email", "password", "role"]
+
 class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
+    users = UsersSerializer(many=True, read_only=True)
+    
     class Meta:
         model = Workspace
-        fields = ["id", "name"]
+        fields = ["id", "name", "users"]
 
 class RoleSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Role
         fields = ["id", "name"]
-        
-class UsersSerializer(serializers.HyperlinkedModelSerializer):
-    class Meta:
-        model = Users
-        fields = ["id", "workspace", "name", "email", "password", "role"]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
