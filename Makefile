@@ -32,15 +32,10 @@ status:
 
 fclean:
 	@docker compose -f docker-compose.yml down --rmi local -v
-	@echo " Would you like to rm mysql image ?(yes/no)"
-	@read confirm; \
-	if [ "$$confirm" = "yes" ]; then \
-		echo "Removing all images..."; \
-		docker compose -f docker-compose.yml down --rmi all -v; \
-		docker system prune -af --volumes \
-	else \
-		echo "Keeping MySQL image."; \
-	fi
+
+vclean:
+	@docker compose -f docker-compose.yml down --rmi all -v
+	@docker system prune -af --volumes
 
 re: down all
 
