@@ -31,6 +31,10 @@ function App() {
 
   if (!isAuthenticated) {
     return (
+      <>
+      <head>
+        <title>OL'7</title>
+      </head>
       <Router>
         <Routes>
           <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
@@ -46,7 +50,7 @@ function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
+      </Router></>
     )
   }
 

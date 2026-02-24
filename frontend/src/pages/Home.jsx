@@ -10,11 +10,15 @@ function Home({ user, onLogout }){
 	}
 
 	return (
+		<>
+      	<head>
+        	<title>OL'7</title>
+      	</head>
 		<div>
 			<h1>Welcome to your home page</h1>
 			{user && <p>Logged in as: <strong>{user.user}</strong></p>}
 			<button onClick={handleLogout}>Logout</button>
-		</div>
+		</div></>
 	)
 }
 
