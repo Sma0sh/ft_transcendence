@@ -24,7 +24,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	serializer_class = WorkspaceSerializer
 	permission_classes = [permissions.IsAuthenticated]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name'] 
+	filterset_fields = ['id', 'name', 'users__id'] 
 
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")

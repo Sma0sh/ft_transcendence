@@ -1,4 +1,4 @@
-VENV = transcencence
+VENV = transcendence
 
 all: build up wait_db migratemk migrate fill_db
 
