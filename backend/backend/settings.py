@@ -39,8 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'webapp',
     'rest_framework',
+    'webapp',
 	'django_filters',
     'corsheaders', #cross origin resource sharing
 ]
