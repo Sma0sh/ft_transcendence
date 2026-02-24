@@ -61,6 +61,24 @@ class TaskViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
 
+#  Major: A public API to interact with the database with a secured API key, rate
+# limiting, documentation, and at least 5 endpoints:
+# ◦ GET /api/{something}
+# ◦ POST /api/{something}
+# ◦ PUT /api/{something}
+# ◦ DELETE /api/{something}
+#
+#[X]Public API
+#[ ]Secured API key
+#-https://www.django-rest-framework.org/api-guide/permissions/#django-rest-framework-api-key
+#[ ]Rate limiting
+#-https://www.django-rest-framework.org/api-guide/throttling/#userratethrottle
+#[ ]Documentation
+#-https://www.django-rest-framework.org/topics/documenting-your-api/ aka swagger
+#[ ]5 endpoints alredy know how to do it
+
+#--end--
+
 @api_view(["POST"]) #get creates a url with the password so password visible in browser history. post puts data in request body (hidden)
 def login(request):
     email = request.data.get('email')
