@@ -5,7 +5,7 @@ MYSQL_ROOT_PASSWORD=1234
 
 ### precisamos de criar um superuser para ter acesso ao admin page depois do migrate
 DJANGO_SUPERUSER_PASSWORD=1234
-
+API_KEY=APIKEY
 
 
 Template para .env que vao precisar de criar (a decidir se querem so mandar o env para o git ou nao, nao mandar seria uma boa partica)

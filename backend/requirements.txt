@@ -3,6 +3,8 @@ gunicorn
 PyMySQL
 cryptography
 djangorestframework
+djangorestframework-api-key
 markdown
 django-filter
 django-cors-headers
+drf-spectacular
