@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from webapp.models import Workspace, Role, Users, Project, Project_membership, Task
-from webapp.serializers import WorkspaceSerializer, RoleSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
+from webapp.serializers import WorkspaceSerializer, RoleSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -9,6 +9,7 @@ from django.contrib.auth.hashers import check_password
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema
 
 
 # Create your views here.
@@ -22,44 +23,44 @@ def all_user(request):
 class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
 	serializer_class = WorkspaceSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'users__id'] 
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'name', 'users__id'] 
 
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")
 	serializer_class = RoleSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name']
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'name']
 
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
 	serializer_class = UsersSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
 
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
 	serializer_class = ProjectSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
 
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
 	serializer_class = Project_membershipSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'user', 'project', 'project_role'] 
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'user', 'project', 'project_role'] 
 
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
+	#permission_classes = [permissions.IsAuthenticated]
+	#filter_backends = [DjangoFilterBackend]
+	#filterset_fields = ['id', 'name', 'project', 'assignee', 'reporter', 'title', 'description', 'start_date', 'deadline', 'status', 'created_at', 'updated_at'] 
 
 #  Major: A public API to interact with the database with a secured API key, rate
 # limiting, documentation, and at least 5 endpoints:
@@ -69,15 +70,28 @@ class TaskViewSet(viewsets.ModelViewSet):
 # ◦ DELETE /api/{something}
 #
 #[X]Public API
-#[ ]Secured API key
+#[X]API KEY
+##[+-]Secured API key
 #-https://www.django-rest-framework.org/api-guide/permissions/#django-rest-framework-api-key
-#[ ]Rate limiting
+#
+#[X]Rate limiting
 #-https://www.django-rest-framework.org/api-guide/throttling/#userratethrottle
-#[ ]Documentation
+#
+#[X]Documentation
 #-https://www.django-rest-framework.org/topics/documenting-your-api/ aka swagger
-#[ ]5 endpoints alredy know how to do it
-
+#
+#[+-]5 endpoints alredy know how to do it
+#
 #--end--
+
+@extend_schema(
+	request=LoginRequestSerealizer,
+	responses={
+		200: LoginResponseSerealizer,
+		401: None,
+		404: None,
+	}
+)
 
 @api_view(["POST"]) #get creates a url with the password so password visible in browser history. post puts data in request body (hidden)
 def login(request):

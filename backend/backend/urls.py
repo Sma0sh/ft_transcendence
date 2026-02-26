@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
 from webapp import views
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", views.WorkspaceViewSet)
@@ -28,8 +29,12 @@ router.register(r"project_memberships", views.Project_membershipViewSet)
 router.register(r"tasks", views.TaskViewSet)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-	path('api/', include('webapp.urls')),
+    path("admin/", admin.site.urls),
+	path("api/", include('webapp.urls')),
     path("", include(router.urls)),
 	path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+    #swagger
+    path("api/schema/", SpectacularAPIView.as_view(), name='schema'),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name='schema'),  name='swagger-ui'),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
