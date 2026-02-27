@@ -81,24 +81,39 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
-    #doc_swagger
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework_api_key.permissions.HasAPIKey"
+    ],
     #rate_limits
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle"
+        #"rest_framework.throttling.AnonRateThrottle",
+        #"rest_framework.throttling.UserRateThrottle",
+        "webapp.api_key.throttle.APIKeyRateThrottle"
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "100000/day",
-        "user": "100000/day"
+        #"anon": "100000/day",
+        #"user": "100000/day",
+        "api_key": "100/day"
     },
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "API",
-    "DESCRIPTION": "API DOcumentation",
+    "DESCRIPTION": "Documentaion of NAME API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "AUTHENTICATION_WHITELIST": [],
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+            }
+        }
+    },
+    "SECURITY": [{"ApiKeyAuth": []}],
 }
 
 # Database
