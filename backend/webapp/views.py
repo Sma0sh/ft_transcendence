@@ -13,7 +13,6 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 
-
 # Create your views here.
 def all_user(request):
 	every_user = ""
@@ -22,7 +21,10 @@ def all_user(request):
 		
 	return HttpResponse(every_user)
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
 	serializer_class = WorkspaceSerializer
@@ -30,7 +32,10 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'users__id'] 
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")
 	serializer_class = RoleSerializer
@@ -38,7 +43,10 @@ class RoleViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name']
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
 	serializer_class = UsersSerializer
@@ -46,7 +54,10 @@ class UsersViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
 	serializer_class = ProjectSerializer
@@ -54,7 +65,10 @@ class ProjectViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
 	serializer_class = Project_membershipSerializer
@@ -62,7 +76,10 @@ class Project_membershipViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'user', 'project', 'project_role'] 
 
-@extend_schema(exclude=True)
+@extend_schema(
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header"
+)
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
@@ -93,7 +110,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 #--end--
 
 @extend_schema(
-	exclude=True,
+	summary="Get a single role by ID",
+    description="Requires a valid API key in the header",
 	request=LoginRequestSerealizer,
 	responses={
 		200: LoginResponseSerealizer,

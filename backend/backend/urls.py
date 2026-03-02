@@ -18,7 +18,8 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
 from webapp import views
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
+from drf_spectacular.views import SpectacularSwaggerView, SpectacularRedocView
+from webapp.urls_doc.sub_class import PublicSchemaView, AdminSchemaView
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", views.WorkspaceViewSet)
@@ -33,8 +34,12 @@ urlpatterns = [
 	path("api/", include('webapp.urls')),
     path("", include(router.urls)),
 	path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
-    #swagger
-    path("api/schema/", SpectacularAPIView.as_view(), name='schema'),
-    path("api/docs/", SpectacularSwaggerView.as_view(url_name='schema'),  name='swagger-ui'),
-    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    #documentation for client (api_key)
+    path("api/schema/public", PublicSchemaView.as_view(urlconf="webapp.urls_doc.urls_public"), name='schema_public'),
+    path("api/docs/public", SpectacularSwaggerView.as_view(url_name='schema_public'),  name='swagger_ui_public'),
+    path("api/redoc/public", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
+    #documentation for admin (login)
+    path("api/schema/admin", AdminSchemaView.as_view(urlconf="webapp.urls_doc.urls_admin"), name='schema_admin'),
+    path("api/docs/admin", SpectacularSwaggerView.as_view(url_name='schema_admin'),  name='swagger_ui_admin'),
+    path("api/redoc/admin", SpectacularRedocView.as_view(url_name="schema_admin"), name="redoc_admin"),
 ]

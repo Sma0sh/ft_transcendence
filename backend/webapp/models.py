@@ -26,7 +26,6 @@ class Project_membership(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE)
     project_role = models.CharField(max_length=11)
 
-
 class Task(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE)
     assignee = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='assignee_user')
