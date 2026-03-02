@@ -1,34 +1,42 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Role, Users, Project, Project_membership, Task
+from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Users
-        fields = ["id", "workspace", "name", "email", "password", "role"]
+        fields = ["id", "first_name", "last_name", "email", "password", "login_attempts", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
 
 class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
-    users = UsersSerializer(many=True, read_only=True)
-    
+    owner = UsersSerializer(many=False, read_only=True)
     class Meta:
         model = Workspace
-        fields = ["id", "name", "users"]
+        fields = ["id", "name", "owner"]
 
-class RoleSerializer(serializers.HyperlinkedModelSerializer):
+class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to remember this is the relationship of a user in a workspace
+    user = UsersSerializer(many=False, read_only=True)
+    workspace = WorkspaceSerializer(many=False, read_only=True)
+
     class Meta:
-        model = Role
-        fields = ["id", "name"]
+        model = Workspace_member
+        fields = ["workspace", "user", "role", "joined_at"]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
+    workspace = WorkspaceSerializer(many=False, read_only=True)
     class Meta:
         model = Project
         fields = ["id", "workspace", "name", "description", "created_at"]
 
 class Project_membershipSerializer(serializers.HyperlinkedModelSerializer):
+    user = UsersSerializer(many=False, read_only=True)
+    project = ProjectSerializer(many=False, read_only=True)
     class Meta:
         model = Project_membership
-        fields = ["id", "user", "project", "project_role"]
+        fields = ["id", "user", "project", "role"]
 
-class TaskSerializer(serializers.HyperlinkedModelSerializer): 
+class TaskSerializer(serializers.HyperlinkedModelSerializer):
+    project = ProjectSerializer(many=False, read_only=True)
+    assigned_to = UsersSerializer(many=True, read_only=True)
+    created_by = UsersSerializer(many=False, read_only = True)
     class Meta:
         model = Task
-        fields = ["id", "project", "assignee", "reporter", "title", "description", "start_date", "deadline", "status", "created_at", "updated_at"]
+        fields = ["id", "project", "assigned_to", "created_by", "name", "description", "status", "priority", "created_at", "updated_at", "due_date"]

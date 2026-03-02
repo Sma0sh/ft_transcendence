@@ -21,7 +21,7 @@ from webapp import views
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", views.WorkspaceViewSet)
-router.register(r"roles", views.RoleViewSet)
+router.register(r"workspace_memberships", views.Workspace_membershipViewSet)
 router.register(r"users", views.UsersViewSet)
 router.register(r"projects", views.ProjectViewSet)
 router.register(r"project_memberships", views.Project_membershipViewSet)
