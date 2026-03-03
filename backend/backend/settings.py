@@ -48,6 +48,7 @@ INSTALLED_APPS = [
 	'django_filters',
     'corsheaders', #cross origin resource sharing
     'drf_spectacular',
+    'drf_simple_apikey',
 ]
 
 MIDDLEWARE = [
@@ -98,8 +99,6 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Name",
-    "DESCRIPTION": "Documentaion",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "AUTHENTICATION_WHITELIST": [],
@@ -109,10 +108,17 @@ SPECTACULAR_SETTINGS = {
                 "type": "apiKey",
                 "in": "header",
                 "name": "Authorization",
+                "description": "Format: \'Api-Key <api_key>\'"
             }
         }
     },
     "SECURITY": [{"ApiKeyAuth": []}],
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+DRF_API_KEY = {
+    "FERNET_SECRET": "cqd3BZWfTmwKnPxKaEpWDNyEa1hn4c1HzX2jlJWWMdw="
 }
 
 # Database

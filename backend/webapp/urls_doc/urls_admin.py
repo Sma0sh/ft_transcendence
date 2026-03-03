@@ -1,16 +1,24 @@
-from django.urls import path, include
-from rest_framework import routers
+from django.urls import path
 from webapp import views
 
-admin_router = routers.DefaultRouter()
-admin_router.register(r"workspaces", views.WorkspaceViewSet)
-admin_router.register(r"roles", views.RoleViewSet)
-admin_router.register(r"users", views.UsersViewSet)
-admin_router.register(r"projects", views.ProjectViewSet)
-admin_router.register(r"project_memberships", views.Project_membershipViewSet)
-admin_router.register(r"tasks", views.TaskViewSet)
-
 urlpatterns = [
-    path("", include(admin_router.urls)),
-    path('login/', views.login, name='login'),
+    path("api/workspaces/", views.WorkspaceViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/workspaces/<int:pk>/", views.WorkspaceViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/roles/", views.RoleViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/roles/<int:pk>/", views.RoleViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/users/", views.UsersViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/users/<int:pk>/", views.UsersViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/projects/", views.ProjectViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/projects/<int:pk>/", views.ProjectViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/project_memberships/", views.Project_membershipViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/project_memberships/<int:pk>/", views.Project_membershipViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/tasks/", views.TaskViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/tasks/<int:pk>/", views.TaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+
+    path("api/login/", views.login, name='login'),
 ]

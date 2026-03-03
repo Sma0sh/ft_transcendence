@@ -16,30 +16,21 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from rest_framework import routers
 from webapp import views
-from drf_spectacular.views import SpectacularSwaggerView, SpectacularRedocView
-from webapp.urls_doc.sub_class import PublicSchemaView, AdminSchemaView
-
-router = routers.DefaultRouter()
-router.register(r"workspaces", views.WorkspaceViewSet)
-router.register(r"roles", views.RoleViewSet)
-router.register(r"users", views.UsersViewSet)
-router.register(r"projects", views.ProjectViewSet)
-router.register(r"project_memberships", views.Project_membershipViewSet)
-router.register(r"tasks", views.TaskViewSet)
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
 	path("api/", include('webapp.urls')),
-    path("", include(router.urls)),
 	path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+
     #documentation for client (api_key)
-    path("api/schema/public", PublicSchemaView.as_view(urlconf="webapp.urls_doc.urls_public"), name='schema_public'),
-    path("api/docs/public", SpectacularSwaggerView.as_view(url_name='schema_public'),  name='swagger_ui_public'),
-    path("api/redoc/public", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
+    path("api/schema/public/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_public", custom_settings={'TITLE': 'Public API', 'DESCRIPTION': 'Public endpoints only'}), name='schema_public'),
+    path("api/docs/public/", SpectacularSwaggerView.as_view(url_name='schema_public'),  name='swagger_ui_public'),
+    path("api/redoc/public/", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
+
     #documentation for admin (login)
-    path("api/schema/admin", AdminSchemaView.as_view(urlconf="webapp.urls_doc.urls_admin"), name='schema_admin'),
-    path("api/docs/admin", SpectacularSwaggerView.as_view(url_name='schema_admin'),  name='swagger_ui_admin'),
-    path("api/redoc/admin", SpectacularRedocView.as_view(url_name="schema_admin"), name="redoc_admin"),
+    path("api/schema/admin/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_admin", custom_settings={'TITLE': 'Admin API', 'DESCRIPTION': 'Admin endpoints only'}), name='schema_admin'),
+    path("api/docs/admin/", SpectacularSwaggerView.as_view(url_name='schema_admin'),  name='swagger_ui_admin'),
+    path("api/redoc/admin/", SpectacularRedocView.as_view(url_name="schema_admin"), name="redoc_admin"),
 ]

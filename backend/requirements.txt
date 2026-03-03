@@ -4,6 +4,7 @@ PyMySQL
 cryptography
 djangorestframework
 djangorestframework-api-key
+drf-simple-apikey
 markdown
 django-filter
 django-cors-headers

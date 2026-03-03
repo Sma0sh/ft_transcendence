@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
+from drf_simple_apikey.backends import APIKeyAuthentication
 
 # Create your views here.
 def all_user(request):
@@ -22,8 +23,8 @@ def all_user(request):
 	return HttpResponse(every_user)
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
@@ -33,8 +34,8 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	filterset_fields = ['id', 'name', 'users__id'] 
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")
@@ -44,8 +45,8 @@ class RoleViewSet(viewsets.ModelViewSet):
 	filterset_fields = ['id', 'name']
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
@@ -55,8 +56,8 @@ class UsersViewSet(viewsets.ModelViewSet):
 	filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
@@ -66,8 +67,8 @@ class ProjectViewSet(viewsets.ModelViewSet):
 	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
@@ -77,8 +78,8 @@ class Project_membershipViewSet(viewsets.ModelViewSet):
 	filterset_fields = ['id', 'user', 'project', 'project_role'] 
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header"
+	summary="Summary",
+    description="Description"
 )
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
@@ -110,8 +111,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 #--end--
 
 @extend_schema(
-	summary="Get a single role by ID",
-    description="Requires a valid API key in the header",
+	summary="Summary",
+    description="Description",
 	request=LoginRequestSerealizer,
 	responses={
 		200: LoginResponseSerealizer,
@@ -138,13 +139,14 @@ def login(request):
     description="Requires a valid API key in the header"
 )
 class RoleApiView(APIView):
-    permission_classes = [HasAPIKey]
+	authentication_classes = [APIKeyAuthentication]
+	permission_classes = [HasAPIKey]
 
-    def get(self, request, pk, format=None):
-        try:
-            role = Role.objects.get(pk=pk)
-        except Role.DoesNotExist:
-            return Response({"Role": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+	def get(self, request, pk, format=None):
+		try:
+			role = Role.objects.get(pk=pk)
+		except Role.DoesNotExist:
+			return Response({"Role": "Not found."}, status=status.HTTP_404_NOT_FOUND)
         
-        serializer = RoleSerializer(role)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+		serializer = RoleSerializer(role)
+		return Response(serializer.data, status=status.HTTP_200_OK)
