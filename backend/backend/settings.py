@@ -48,7 +48,6 @@ INSTALLED_APPS = [
 	'django_filters',
     'corsheaders', #cross origin resource sharing
     'drf_spectacular',
-    'drf_simple_apikey',
 ]
 
 MIDDLEWARE = [
@@ -116,10 +115,6 @@ SPECTACULAR_SETTINGS = {
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-DRF_API_KEY = {
-    "FERNET_SECRET": "cqd3BZWfTmwKnPxKaEpWDNyEa1hn4c1HzX2jlJWWMdw="
-}
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
-from drf_simple_apikey.backends import APIKeyAuthentication
+from webapp.utils.schema_temp import schema_temp_querys
 
 # Create your views here.
 def all_user(request):
@@ -22,10 +22,7 @@ def all_user(request):
 		
 	return HttpResponse(every_user)
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("Workspace")
 class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
 	serializer_class = WorkspaceSerializer
@@ -33,10 +30,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'users__id'] 
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("Role")
 class RoleViewSet(viewsets.ModelViewSet):
 	queryset = Role.objects.all().order_by("id")
 	serializer_class = RoleSerializer
@@ -44,10 +38,7 @@ class RoleViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name']
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("User")
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
 	serializer_class = UsersSerializer
@@ -55,10 +46,7 @@ class UsersViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'workspace', 'email', 'role'] 
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("Project")
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
 	serializer_class = ProjectSerializer
@@ -66,21 +54,15 @@ class ProjectViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at'] 
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("Project Membership")
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
 	serializer_class = Project_membershipSerializer
 	permission_classes = [permissions.IsAuthenticated]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'user', 'project', 'project_role'] 
+	filterset_fields = ['id', 'user', 'project', 'project_role']
 
-@extend_schema(
-	summary="Summary",
-    description="Description"
-)
+@schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
@@ -97,7 +79,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 #
 #[X]Public API
 #[X]API KEY
-##[+-]Secured API key
+##[X]Secured API key
 #-https://www.django-rest-framework.org/api-guide/permissions/#django-rest-framework-api-key
 #
 #[X]Rate limiting
@@ -111,8 +93,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 #--end--
 
 @extend_schema(
-	summary="Summary",
-    description="Description",
+	summary="Create Login",
+    description="Creates a new Login.",
 	request=LoginRequestSerealizer,
 	responses={
 		200: LoginResponseSerealizer,
@@ -139,7 +121,6 @@ def login(request):
     description="Requires a valid API key in the header"
 )
 class RoleApiView(APIView):
-	authentication_classes = [APIKeyAuthentication]
 	permission_classes = [HasAPIKey]
 
 	def get(self, request, pk, format=None):
