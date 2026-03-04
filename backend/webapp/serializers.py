@@ -1,16 +1,29 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member
+from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member, Enterprise, Enterprise_member
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Users
-        fields = ["id", "first_name", "last_name", "email", "password", "login_attempts", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+        fields = ["id", "enterprise", "first_name", "last_name", "email", "password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+
+
+class EnterpriseSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = Enterprise
+        fields = ["id", "name", "enterprise_members", "enterprise_workspaces"]
+
+class Enterprise_membershipSerializer(serializers.HyperlinkedModelSerializer):
+    user = UsersSerializer(many=False, read_only=True)
+    enterprise = EnterpriseSerializer(many=False, read_only=True)
+    class Meta:
+        model = Enterprise_member
+        fields = ["id", "user", "enterprise", "role"]
 
 class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
     owner = UsersSerializer(many=False, read_only=True)
     class Meta:
         model = Workspace
-        fields = ["id", "name", "owner"]
+        fields = ["id", "enterprise", "name", "owner", "members", "projects"]
 
 class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to remember this is the relationship of a user in a workspace
     user = UsersSerializer(many=False, read_only=True)
@@ -18,13 +31,13 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 
     class Meta:
         model = Workspace_member
-        fields = ["workspace", "user", "role", "joined_at"]
+        fields = ["id", "workspace", "user", "role", "joined_at"]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
     workspace = WorkspaceSerializer(many=False, read_only=True)
     class Meta:
         model = Project
-        fields = ["id", "workspace", "name", "description", "created_at"]
+        fields = ["id", "workspace", "name", "description", "created_at", "due_date"]
 
 class Project_membershipSerializer(serializers.HyperlinkedModelSerializer):
     user = UsersSerializer(many=False, read_only=True)
