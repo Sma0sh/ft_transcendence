@@ -39,7 +39,7 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
     created_by = UsersSerializer(many=False, read_only = True)
     class Meta:
         model = Task
-        fields = ["id", "project", "assignee", "reporter", "title", "description", "start_date", "deadline", "status", "created_at", "updated_at"]
+        fields = ["id", "project", "assigned_to", "created_by", "name", "description", "status", "priority", "created_at", "updated_at", "due_date"]
 
 class LoginRequestSerealizer(serializers.Serializer):
     email = serializers.EmailField()
