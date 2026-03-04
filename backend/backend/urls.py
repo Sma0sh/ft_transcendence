@@ -15,21 +15,23 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from rest_framework.permissions import IsAdminUser
 from django.urls import path, include
-from rest_framework import routers
 from webapp import views
-
-router = routers.DefaultRouter()
-router.register(r"workspaces", views.WorkspaceViewSet)
-router.register(r"workspace_memberships", views.Workspace_membershipViewSet)
-router.register(r"users", views.UsersViewSet)
-router.register(r"projects", views.ProjectViewSet)
-router.register(r"project_memberships", views.Project_membershipViewSet)
-router.register(r"tasks", views.TaskViewSet)
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-	path('api/', include('webapp.urls')),
-    path("", include(router.urls)),
+    path("admin/", admin.site.urls),
+	path("api/", include('webapp.urls')),
 	path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+
+    #documentation for client (api_key)
+    path("api/schema/public/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_public", custom_settings={'TITLE': 'Public API', 'DESCRIPTION': 'Public endpoints only'}), name='schema_public'),
+    path("api/docs/public/", SpectacularSwaggerView.as_view(url_name='schema_public'),  name='swagger_ui_public'),
+    path("api/redoc/public/", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
+
+    #documentation for admin (login)
+    path("api/schema/admin/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_admin", custom_settings={'TITLE': 'Admin API', 'DESCRIPTION': 'Admin endpoints only'}, permission_classes=[IsAdminUser]), name='schema_admin'),
+    path("api/docs/admin/", SpectacularSwaggerView.as_view(url_name='schema_admin', permission_classes=[IsAdminUser]),  name='swagger_ui_admin'),
+    path("api/redoc/admin/", SpectacularRedocView.as_view(url_name="schema_admin", permission_classes=[IsAdminUser]), name="redoc_admin"),
 ]

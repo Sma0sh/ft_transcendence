@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_membership, Task
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -9,7 +9,10 @@ from django.contrib.auth.hashers import check_password
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-
+from drf_spectacular.utils import extend_schema
+from rest_framework.views import APIView
+from rest_framework_api_key.permissions import HasAPIKey
+from webapp.utils.schema_temp import schema_temp_querys
 
 # Create your views here.
 def all_user(request):
@@ -19,6 +22,7 @@ def all_user(request):
 		
 	return HttpResponse(every_user)
 
+@schema_temp_querys("Users")
 class UsersViewSet(viewsets.ModelViewSet):
 	queryset = Users.objects.all().order_by("id")
 	serializer_class = UsersSerializer
@@ -26,6 +30,7 @@ class UsersViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'first_name', 'last_name', 'email', 'password', 'workspaces', 'projects', 'projects_owned', 'tasks', 'created_tasks']
 
+@schema_temp_querys("Workspace")
 class WorkspaceViewSet(viewsets.ModelViewSet):
 	queryset = Workspace.objects.all().order_by("id")
 	serializer_class = WorkspaceSerializer
@@ -33,13 +38,15 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'owner', 'projects']
 
-class Workspace_membershipViewSet(viewsets.ModelViewSet):
+@schema_temp_querys("Workspace Members")
+class Workspace_memberViewSet(viewsets.ModelViewSet):
 	queryset = Workspace_member.objects.all().order_by("id")
 	serializer_class = Workspace_memberSerializer
 	permission_classes = [permissions.IsAuthenticated]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'workspace', 'user', 'role', 'joined_at']
 
+@schema_temp_querys("Project")
 class ProjectViewSet(viewsets.ModelViewSet):
 	queryset = Project.objects.all().order_by("id")
 	serializer_class = ProjectSerializer
@@ -47,6 +54,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at', 'owner', 'due_date', 'tasks'] 
 
+@schema_temp_querys("Project Membership")
 class Project_membershipViewSet(viewsets.ModelViewSet):
 	queryset = Project_membership.objects.all().order_by("id")
 	serializer_class = Project_membershipSerializer
@@ -54,6 +62,7 @@ class Project_membershipViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'user', 'project', 'role'] 
 
+@schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
@@ -61,6 +70,38 @@ class TaskViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
 
+#  Major: A public API to interact with the database with a secured API key, rate
+# limiting, documentation, and at least 5 endpoints:
+# ◦ GET /api/{something}
+# ◦ POST /api/{something}
+# ◦ PUT /api/{something}
+# ◦ DELETE /api/{something}
+#
+#[X]Public API
+#[X]API KEY
+##[X]Secured API key
+#-https://www.django-rest-framework.org/api-guide/permissions/#django-rest-framework-api-key
+#
+#[X]Rate limiting
+#-https://www.django-rest-framework.org/api-guide/throttling/#userratethrottle
+#
+#[X]Documentation
+#-https://www.django-rest-framework.org/topics/documenting-your-api/ aka swagger
+#
+#[X]endpoints alredy know how to do it
+#
+#--end--
+
+@extend_schema(
+	summary="Create Login",
+    description="Creates a new Login.",
+	request=LoginRequestSerealizer,
+	responses={
+		200: LoginResponseSerealizer,
+		401: None,
+		404: None,
+	}
+)
 @api_view(["POST"]) #get creates a url with the password so password visible in browser history. post puts data in request body (hidden)
 def login(request):
 	email = request.data.get('email')
