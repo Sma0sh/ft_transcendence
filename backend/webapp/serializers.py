@@ -40,3 +40,11 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Task
         fields = ["id", "project", "assigned_to", "created_by", "name", "description", "status", "priority", "created_at", "updated_at", "due_date"]
+
+class LoginRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+
+class LoginResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()

@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import pymysql
+import os
+import sys 
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
 pymysql.install_as_MySQLdb()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,9 +43,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework_api_key',
     'webapp',
 	'django_filters',
     'corsheaders', #cross origin resource sharing
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -78,13 +83,41 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    #rate_limits
+    "DEFAULT_THROTTLE_CLASSES": [
+        #"rest_framework.throttling.AnonRateThrottle",
+        #"rest_framework.throttling.UserRateThrottle",
+        "webapp.api_key.throttle.APIKeyRateThrottle"
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        #"anon": "100000/day",
+        #"user": "100000/day",
+        "api_key": "100/day"
+    },
 }
 
+SPECTACULAR_SETTINGS = {
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "AUTHENTICATION_WHITELIST": [],
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+                "description": "Format: \'Api-Key <api_key>\'"
+            }
+        }
+    },
+    "SECURITY": [{"ApiKeyAuth": []}],
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-import os
 
 DATABASES = {
     'default': {

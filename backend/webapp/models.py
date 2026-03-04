@@ -37,7 +37,6 @@ class Project_membership(models.Model):
     class Meta:
         unique_together = ['project', 'user']
 
-
 class Task(models.Model):
     name = models.CharField(max_length=200, default='nonexisting')
     description = models.TextField(blank=True)
