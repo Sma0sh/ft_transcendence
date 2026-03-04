@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from rest_framework.permissions import IsAdminUser
 from django.urls import path, include
 from webapp import views
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
@@ -30,7 +31,7 @@ urlpatterns = [
     path("api/redoc/public/", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
 
     #documentation for admin (login)
-    path("api/schema/admin/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_admin", custom_settings={'TITLE': 'Admin API', 'DESCRIPTION': 'Admin endpoints only'}), name='schema_admin'),
-    path("api/docs/admin/", SpectacularSwaggerView.as_view(url_name='schema_admin'),  name='swagger_ui_admin'),
-    path("api/redoc/admin/", SpectacularRedocView.as_view(url_name="schema_admin"), name="redoc_admin"),
+    path("api/schema/admin/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_admin", custom_settings={'TITLE': 'Admin API', 'DESCRIPTION': 'Admin endpoints only'}, permission_classes=[IsAdminUser]), name='schema_admin'),
+    path("api/docs/admin/", SpectacularSwaggerView.as_view(url_name='schema_admin', permission_classes=[IsAdminUser]),  name='swagger_ui_admin'),
+    path("api/redoc/admin/", SpectacularRedocView.as_view(url_name="schema_admin", permission_classes=[IsAdminUser]), name="redoc_admin"),
 ]
