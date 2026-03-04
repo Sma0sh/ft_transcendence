@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member
+from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member, Enterprise, Enterprise_member
 
 company_name = 42
 
@@ -20,26 +20,34 @@ class Command(BaseCommand):
             User.objects.create_superuser(username='admin', email='admin@admin.42.com', password='1234')
 
 ############# just some info to work with
-        user_1 = user_create('user','1', '1234')
-        user_2 = user_create('user','2', '1234')
-        user_3 = user_create('user','3', '1234')
-        user_4 = user_create('user','4', '1234')
-        user_5 = user_create('user','5', '1234')
-        workspace1, _ = Workspace.objects.get_or_create(name='team1', owner=user_1)
-        workspace2, _ = Workspace.objects.get_or_create(name='team2', owner=user_4)
-        Workspace_member.objects.get_or_create(workspace=workspace1, user=user_1, role='admin')
-        Workspace_member.objects.get_or_create(workspace=workspace1, user=user_2, role='member')
-        Workspace_member.objects.get_or_create(workspace=workspace1, user=user_3, role='member')
-        Workspace_member.objects.get_or_create(workspace=workspace2, user=user_4, role='admin')
-        Workspace_member.objects.get_or_create(workspace=workspace2, user=user_5, role='member')
-        project1, _ = Project.objects.get_or_create(name='project1', workspace=workspace1, owner=user_1)
-        project2, _ = Project.objects.get_or_create(name='project2', workspace=workspace1, owner=user_3)
-        project3, _ = Project.objects.get_or_create(name='project3', workspace=workspace2, owner=user_4)
-        Project_membership.objects.get_or_create(user=user_1, project=project1, role='owner')
-        Project_membership.objects.get_or_create(user=user_2, project=project1, role='member')
-        Project_membership.objects.get_or_create(user=user_2, project=project2, role='member')
-        Project_membership.objects.get_or_create(user=user_3, project=project2, role='owner')
-        Project_membership.objects.get_or_create(user=user_4, project=project3, role='owner')
-        Project_membership.objects.get_or_create(user=user_5, project=project3, role='member')
-        task, _ = Task.objects.get_or_create(name='important_task', project=project3, created_by=user_4, status='todo')
-        task.assigned_to.add(user_4, user_5)
+        enterprise, _ = Enterprise.objects.get_or_create(name="42")
+        users = [
+            user_create('user','1', '1234'),
+            user_create('user','2', '1234'),
+            user_create('user','3', '1234'),
+            user_create('user','4', '1234'),
+            user_create('user','5', '1234')
+        ]
+        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[0], role='admin')
+        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[1])
+        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[2])
+        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[3], role='editor')
+        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[4])
+        workspace1, _ = Workspace.objects.get_or_create(enterprise=enterprise, name='team1', owner=users[0])
+        workspace2, _ = Workspace.objects.get_or_create(enterprise=enterprise, name='team2', owner=users[3])
+        Workspace_member.objects.get_or_create(workspace=workspace1, user=users[0], role='admin')
+        Workspace_member.objects.get_or_create(workspace=workspace1, user=users[1], role='member')
+        Workspace_member.objects.get_or_create(workspace=workspace1, user=users[2], role='member')
+        Workspace_member.objects.get_or_create(workspace=workspace2, user=users[3], role='admin')
+        Workspace_member.objects.get_or_create(workspace=workspace2, user=users[4], role='member')
+        project1, _ = Project.objects.get_or_create(name='project1', workspace=workspace1, owner=users[0])
+        project2, _ = Project.objects.get_or_create(name='project2', workspace=workspace1, owner=users[2])
+        project3, _ = Project.objects.get_or_create(name='project3', workspace=workspace2, owner=users[3])
+        Project_membership.objects.get_or_create(user=users[0], project=project1, role='owner')
+        Project_membership.objects.get_or_create(user=users[1], project=project1, role='member')
+        Project_membership.objects.get_or_create(user=users[1], project=project2, role='member')
+        Project_membership.objects.get_or_create(user=users[2], project=project2, role='owner')
+        Project_membership.objects.get_or_create(user=users[3], project=project3, role='owner')
+        Project_membership.objects.get_or_create(user=users[4], project=project3, role='member')
+        task, _ = Task.objects.get_or_create(name='important_task', project=project3, created_by=users[3], status='todo')
+        task.assigned_to.add(users[3], users[4])
