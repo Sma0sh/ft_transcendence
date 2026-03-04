@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_membership, Task
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -38,8 +38,8 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'owner', 'projects']
 
-@schema_temp_querys("Workspace Membership")
-class Workspace_membershipViewSet(viewsets.ModelViewSet):
+@schema_temp_querys("Workspace Members")
+class Workspace_memberViewSet(viewsets.ModelViewSet):
 	queryset = Workspace_member.objects.all().order_by("id")
 	serializer_class = Workspace_memberSerializer
 	permission_classes = [permissions.IsAuthenticated]
