@@ -27,6 +27,6 @@ from webapp.utils.schema_temp import schema_temp_querys
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
-	permission_classes = [permissions.IsAuthenticated]
+	permission_classes = [permissions.IsAuthenticated | HasAPIKey]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
