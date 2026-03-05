@@ -1,5 +1,6 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
+import { setToken } from '../services/api.service'
 import '../index.css'
 
 async function getIP() {
@@ -45,10 +46,14 @@ const handleChange = (e) => {
 
       if (response.ok) {
         console.log('Login successful:', data)
-        // Save user data or token
-        localStorage.setItem('user', JSON.stringify(data))
+        // Save token from response
+        if (data.token) {
+          setToken(data.token)
+        }
+        // Save user data
+        localStorage.setItem('user', JSON.stringify(data.user))
         // Update auth state and navigate
-        setUser(data)
+        setUser(data.user)
         setIsAuthenticated(true)
         navigate('/home')
       } else {

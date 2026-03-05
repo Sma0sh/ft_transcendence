@@ -1,18 +1,36 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 # Create your models here.
+
 class Users(models.Model):
+    auth_user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True, related_name='app_profile')
     first_name = models.CharField(max_length=50, null=False, default='nonexisting')
     last_name = models.CharField(max_length=50, null=False, default='nonexisting')
     # username = models.CharField(max_length=255, null=False)
     email = models.CharField(max_length=255,unique=True, null=False, default='nonexisting')
-    password = models.CharField(max_length=100, null=False, default='nonexisting')
+    password = models.CharField(max_length=128, null=True, blank=True)  # null for no password
+    # For OAuth users (login with Google, intra42...)
+    oauth_provider = models.CharField(max_length=20, null=True, blank=True)
+    oauth_id = models.CharField(max_length=100, null=True, blank=True)
     login_attempts = models.IntegerField(default=0)
+    # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
     # last_password = models.CharField(max_length=100, null=False)
+
+class Enterprise(models.Model): #to discuss
+    name = models.CharField(max_length=50, null=False, default='nonexisting')
+
+class Enterprise_member(models.Model):
+    enterprise = models.ForeignKey(Enterprise, on_delete=models.CASCADE, null=True, related_name="enterprise_members")
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name="enterprise")
+    role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('editor', 'Editor'), ('member', 'Member')])
+    class Meta:
+        unique_together = ['enterprise', 'user']
     
 class Workspace(models.Model):
     name = models.CharField(max_length=255, null=False, default='nonexisting')
     owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='workspace_owner') #team leader
+    enterprise = models.ForeignKey(Enterprise, on_delete=models.CASCADE, null=True, related_name='enterprise_workspaces')
 
 class Workspace_member(models.Model): #to remember this is the relationship of a user in a workspace
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='members')
@@ -32,7 +50,7 @@ class Project(models.Model):
 
 class Project_membership(models.Model):
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='projects')
-    project = models.ForeignKey(Project, on_delete=models.CASCADE)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='members')
     role = models.CharField(max_length=20, choices=[('owner', 'Owner'), ('member', 'Member')], default='member')
     class Meta:
         unique_together = ['project', 'user']
