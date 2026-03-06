@@ -4,7 +4,7 @@ from webapp.models import Workspace, Users, Project, Project_membership, Task, W
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Users
-        fields = ["id", "enterprise", "first_name", "last_name", "email", "password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+        fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
 
 
 class EnterpriseSerializer(serializers.HyperlinkedModelSerializer):

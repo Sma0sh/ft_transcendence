@@ -5,28 +5,43 @@ from webapp.models import Workspace, Users, Project, Project_membership, Task, W
 
 company_name = 42
 
-def user_create(user_firstname, user_lastname, user_password):
-    email=f'{user_firstname}.{user_lastname}@{company_name}.com'
+def user_create(user_firstname, user_lastname, user_email, user_password, is_superuser=False):
     try:
         return Users.objects.get(first_name=user_firstname, last_name=user_lastname)
     except Users.DoesNotExist:
-        user, created = Users.objects.get_or_create(first_name=user_firstname, last_name=user_lastname, email=email, password=make_password(user_password))
+        user, created = Users.objects.get_or_create(
+            first_name=user_firstname, 
+            last_name=user_lastname, 
+            email=user_email, 
+            password=make_password(user_password)
+        )
+        
+        # Link to Django User for authentication
+        if is_superuser:
+            django_user, _ = User.objects.get_or_create(
+                username=user_email,
+                defaults={'email': user_email, 'is_superuser': True, 'is_staff': True}
+            )
+            django_user.set_password(user_password)
+            django_user.save()
+            user.auth_user = django_user
+            user.is_super = True
+            user.save()
+        
         return user
 
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
-        if not User.objects.filter(is_superuser=True).exists():
-            User.objects.create_superuser(username='admin', email='admin@admin.42.com', password='1234')
-
 ############# just some info to work with
         enterprise, _ = Enterprise.objects.get_or_create(name="42")
+        user_create('admin','admin', 'admin','1234', is_superuser=True)
         users = [
-            user_create('user','1', '1234'),
-            user_create('user','2', '1234'),
-            user_create('user','3', '1234'),
-            user_create('user','4', '1234'),
-            user_create('user','5', '1234')
+            user_create('user','1', 'user.1@42.com','1234'),
+            user_create('user','2', 'user.2@42.com', '1234'),
+            user_create('user','3', 'user.3@42.com', '1234'),
+            user_create('user','4', 'user.4@42.com', '1234'),
+            user_create('user','5', 'user.5@42.com', '1234')
         ]
         Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[0], role='admin')
         Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[1])
