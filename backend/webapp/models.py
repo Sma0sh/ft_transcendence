@@ -7,9 +7,9 @@ class Users(models.Model):
     auth_user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True, related_name='app_profile')
     first_name = models.CharField(max_length=50, null=False, default='nonexisting')
     last_name = models.CharField(max_length=50, null=False, default='nonexisting')
-    # username = models.CharField(max_length=255, null=False)
     email = models.CharField(max_length=255,unique=True, null=False, default='nonexisting')
     password = models.CharField(max_length=128, null=True, blank=True)  # null for no password
+    is_super = models.BooleanField(null=False, default=False) # super access
     # For OAuth users (login with Google, intra42...)
     oauth_provider = models.CharField(max_length=20, null=True, blank=True)
     oauth_id = models.CharField(max_length=100, null=True, blank=True)

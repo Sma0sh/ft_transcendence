@@ -24,4 +24,4 @@ class UsersViewSet(viewsets.ModelViewSet):
 	serializer_class = UsersSerializer
 	permission_classes = [permissions.IsAuthenticated]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'first_name', 'last_name', 'email', 'password', 'workspaces', 'projects', 'projects_owned', 'tasks', 'created_tasks']
+	filterset_fields = ['id', "is_super", 'first_name', 'last_name', 'email', 'password', 'workspaces', 'projects', 'projects_owned', 'tasks', 'created_tasks']
