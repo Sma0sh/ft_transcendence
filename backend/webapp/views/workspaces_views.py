@@ -109,6 +109,30 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 			Workspace_member.objects.filter(workspace_id=pk, user=obj).delete()
 			return Response({"message": "User removed from workspace"}, status=200)
 		return Response({"error": "Invalid object"}, status=400)
+	
+@api_view(["GET"])
+def get_allwspaces(self, request, pk=None):
+	if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+		return Response({"error": "Not authorized"}, status=403)
+	try:
+		app_user = Users.objects.get(auth_user=self.request.user)
+	except Users.DoesNotExist:
+		return Response({"error": "User not found"}, status=404)
+	ent = Enterprise_member.objects.filter(user=app_user).select_related('enterprise')
+	# Get all workspaces in those enterprises
+	all_workspaces = Workspace.objects.filter(enterprise__in=ent).select_related('owner')
+	# Return limited data (name + owner)
+	workspace_list = []
+	for ws in all_workspaces:
+		owner_name = f"{ws.owner.first_name} {ws.owner.last_name}" if ws.owner else None
+		workspace_list.append({
+			"id": ws.id,
+			"name": ws.name,
+			"owner": owner_name
+		})
+	return Response({"workspaces": workspace_list}, status=200)
+
+
 
 @schema_temp_querys("Workspace Membership")
 class Workspace_membershipViewSet(viewsets.ModelViewSet):
