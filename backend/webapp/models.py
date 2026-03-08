@@ -44,7 +44,7 @@ class Project(models.Model):
     name = models.CharField(max_length=100, default='nonexisting')
     description = models.TextField(blank=True)
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='projects')
-    owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='projects_owned') #TODO get a better name xD
+    owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='projects_owned')
     created_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
 
