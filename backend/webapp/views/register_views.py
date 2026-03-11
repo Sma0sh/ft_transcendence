@@ -38,23 +38,14 @@ def register(request):
 	if Users.objects.filter(email=email).exists():
 		return Response({"error": "User with that email already registered"}, status=400)
 	
-	data = {
-		"email": email,
-		"password": make_password(password),
-		"first_name": first_name,
-        "last_name": last_name
-        #"enterprise":,
-        #"workspace_owner":,
-        #"workspaces":,
-        #"projects":,
-        #"projects_owned":,
-        #"tasks":,
-        #"created_tasks":,
-	}
+	Users.objects.create(
+		first_name=first_name, 
+        last_name=last_name, 
+        email=email, 
+        password=make_password(password)
+	)
 
-	serializer = UsersSerializer(data=data)
-	serializer.is_valid(raise_exception=True)
-	app_user = serializer.save()
+	app_user = Users.objects.get(email=email)
 
 	return Response(
 		{
