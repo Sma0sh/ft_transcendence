@@ -3,8 +3,8 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_membership, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_membershipSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -16,6 +16,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 # GET /api/tasks/?project={project_id} → list by project
 # POST /api/tasks/
@@ -23,10 +24,104 @@ from webapp.utils.schema_temp import schema_temp_querys
 # PUT /api/tasks/{id}/ (status, assignees, etc.)
 # DELETE /api/tasks/{id}/
 
+class CanManageTasks(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated)
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        task_obj = obj if isinstance(obj, Task) else None
+        if task_obj is None:
+            return False
+        try:
+            app_user = Users.objects.get(auth_user=request.user)
+        except Users.DoesNotExist:
+            return False
+        if app_user.is_super or task_obj.assigned_to.filter(id=app_user.id).exists() or task_obj.created_by == app_user:
+            return True
+        enterprise_admin = Enterprise_member.objects.filter(
+            user=app_user,
+            role="admin",
+            enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
+        ).exists()
+        workspace_admin = Workspace_member.objects.filter(
+            user=app_user,
+            role="admin",
+            workspace__workspace_projects__tasks=task_obj
+        ).exists()
+        project_admin = Project_member.objects.filter(
+            user=app_user,
+            role='admin',
+            project=task_obj.project,
+        ).exists()
+        return enterprise_admin or workspace_admin or project_admin
+
 @schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
-	queryset = Task.objects.all().order_by("id")
-	serializer_class = TaskSerializer
-	permission_classes = [permissions.IsAuthenticated | HasAPIKey]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
+    queryset = Task.objects.all().order_by("id")
+    serializer_class = TaskSerializer
+    permission_classes = [CanManageTasks | HasAPIKey]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
+    def get_queryset(self):
+        if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+            return Task.objects.none()
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return Task.objects.none()
+        if app_user.is_super:
+            return Task.objects.all()
+        return Task.objects.filter(
+            Q(created_by=app_user)
+            | Q(assigned_to=app_user)
+            | Q(project__project_members__user=app_user)
+            | Q(project__workspace__workspace_members__user=app_user)
+            | Q(project__workspace__enterprise__enterprise_members__user=app_user)
+        ).distinct()
+    
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['action'] = self.action
+        if not self.request.user or not self.request.user.is_authenticated:
+            return context
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return context
+        if self.action == "list":
+            if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
+                context['show_all'] = True
+            else:
+                context['project_member'] = True
+        context['requester_user_id'] = app_user.id
+        if self.action == 'retrieve':
+            requested_task_id = self.kwargs.get('pk')
+            if requested_task_id:
+                try:
+                    requested_task = Task.objects.get(id=requested_task_id)
+                except Task.DoesNotExist:
+                    return context
+                if app_user.is_super or Project_member.objects.filter(user=app_user, role='admin', project=requested_task.project).exists():
+                    context['show_all'] = True
+                else:
+                    same_prj = Project_member.objects.filter(
+                        user=app_user,
+                        project=requested_task.project
+                    ).exists()
+                    same_wsp = Workspace_member.objects.filter(
+                        user=app_user,
+                        workspace__workspace_projects__tasks=requested_task
+                    ).exists()
+                    same_ent = Enterprise_member.objects.filter(
+                        user=app_user,
+                        enterprise__enterprise_workspaces__workspace_projects__tasks=requested_task
+                    ).exists()
+                    if same_prj:
+                        context['project_member'] = True
+                    elif same_wsp:
+                        context['workspace_member'] = True
+                    elif same_ent:
+                        context['enterprise_member'] = True
+                context['requester_user_id'] = app_user.id
+        return context

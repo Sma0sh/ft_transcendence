@@ -33,7 +33,7 @@ class Workspace(models.Model):
     enterprise = models.ForeignKey(Enterprise, on_delete=models.CASCADE, null=True, related_name='enterprise_workspaces')
 
 class Workspace_member(models.Model): #to remember this is the relationship of a user in a workspace
-    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='members')
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='workspace_members')
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='workspaces')
     role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
     joined_at = models.DateTimeField(auto_now_add=True)
@@ -43,15 +43,15 @@ class Workspace_member(models.Model): #to remember this is the relationship of a
 class Project(models.Model):
     name = models.CharField(max_length=100, default='nonexisting')
     description = models.TextField(blank=True)
-    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='projects')
-    owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='projects_owned') #TODO get a better name xD
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='workspace_projects')
+    owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='projects_owned')
     created_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
 
-class Project_membership(models.Model):
+class Project_member(models.Model):
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='projects')
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='members')
-    role = models.CharField(max_length=20, choices=[('owner', 'Owner'), ('member', 'Member')], default='member')
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='project_members')
+    role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
     class Meta:
         unique_together = ['project', 'user']
 
