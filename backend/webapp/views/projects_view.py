@@ -3,8 +3,8 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_membership, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_membershipSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_membershipSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -16,6 +16,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 # GET /api/projects/?workspace={workspace_id} → list by workspace
 # POST /api/projects/ → create project
@@ -26,19 +27,114 @@ from webapp.utils.schema_temp import schema_temp_querys
 # POST /api/projects/{id}/members/
 # DELETE /api/projects/{id}/members/{user_id}/
 
+class CanManageProjects(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated)
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        project_obj = obj if isinstance(obj, Project) else getattr(obj, 'project', None)
+        if project_obj is None:
+            return False
+        try:
+            app_user = Users.objects.get(auth_user=request.user)
+        except Users.DoesNotExist:
+            return False
+        if app_user.is_super or project_obj.owner == app_user:
+            return True
+        enterprise_admin = Enterprise_member.objects.filter(
+            user=app_user,
+            role="admin",
+            enterprise__enterprise_workspaces__workspace_projects=project_obj
+        ).exists()
+        workspace_admin = Workspace_member.objects.filter(
+            user=app_user,
+            role="admin",
+            workspace__workspace_projects=project_obj
+        ).exists()
+        project_admin = Project_member.objects.filter(
+            user=app_user,
+            role='admin',
+            project=project_obj,
+        ).exists()
+        return enterprise_admin or workspace_admin or project_admin
+
 
 @schema_temp_querys("Project")
 class ProjectViewSet(viewsets.ModelViewSet):
-	queryset = Project.objects.all().order_by("id")
-	serializer_class = ProjectSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'name', 'workspace', 'description', 'created_at', 'owner', 'due_date', 'tasks'] 
+    queryset = Project.objects.all().order_by("id")
+    serializer_class = ProjectSerializer
+    permission_classes = [permissions.IsAuthenticated, CanManageProjects]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['id', 'name', 'workspace', 'project_members','description', 'created_at', 'owner', 'due_date', 'tasks']
+
+    def get_queryset(self):
+        if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+            return Project.objects.none()
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return Project.objects.none()
+        is_enterprise_admin = Enterprise_member.objects.filter(user=app_user, role='admin').exists()
+        if app_user.is_super:
+            return Project.objects.all()
+        elif is_enterprise_admin:
+            enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise', flat=True)
+            workspaces = Workspace.objects.filter(enterprise__in=enterprises).distinct()
+            return Project.objects.filter(workspace__in=workspaces).distinct()
+        return Project.objects.filter(Q(owner=app_user) | Q(project_members__user=app_user)).distinct()
+    
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['action'] = self.action
+        if not self.request.user or not self.request.user.is_authenticated:
+            return context
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return context
+        if self.action == "list":
+            if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
+                context['show_all'] = True
+            else:
+                context['project_member'] = True
+        context['requester_user_id'] = app_user.id
+        if self.action == "retrieve":
+            requested_prj_id = self.kwargs.get('pk')
+            if not requested_prj_id:
+                return context
+            try:
+                requested_prj = Project.objects.get(id=requested_prj_id)
+            except Project.DoesNotExist:
+                return context
+            if app_user.is_super or Project_member.objects.filter(
+                user=app_user, role='admin', project=requested_prj
+            ).exists():
+                context['show_all'] = True
+            else:
+                if Project_member.objects.filter(
+                    user=app_user, 
+                    project=requested_prj
+                    ).exists():
+                    context['project_member'] = True
+                elif Workspace_member.objects.filter(
+                    user=app_user, 
+                    workspace__workspace_projects=requested_prj
+                    ).exists():
+                    context['workspace_member'] = True
+                elif Enterprise_member.objects.filter(
+                    user=app_user, 
+                    enterprise__enterprise_workspaces__workspace_projects=requested_prj
+                    ).exists():
+                    context['enterprise_member'] = True
+
+            context['requester_user_id'] = app_user.id
+        return context
 
 @schema_temp_querys("Project Membership")
-class Project_membershipViewSet(viewsets.ModelViewSet):
-	queryset = Project_membership.objects.all().order_by("id")
-	serializer_class = Project_membershipSerializer
-	permission_classes = [permissions.IsAuthenticated]
-	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'user', 'project', 'role'] 
+class Project_memberViewSet(viewsets.ModelViewSet):
+    queryset = Project_member.objects.all().order_by("id")
+    serializer_class = Project_memberSerializer
+    permission_classes = [permissions.IsAuthenticated, CanManageProjects]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['id', 'user', 'project', 'role'] 
