@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from webapp.models import Workspace, Users, Project, Project_membership, Task, Workspace_member, Enterprise, Enterprise_member
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member
 
 company_name = 42
 
@@ -58,11 +58,11 @@ class Command(BaseCommand):
         project1, _ = Project.objects.get_or_create(name='project1', workspace=workspace1, owner=users[0])
         project2, _ = Project.objects.get_or_create(name='project2', workspace=workspace1, owner=users[2])
         project3, _ = Project.objects.get_or_create(name='project3', workspace=workspace2, owner=users[3])
-        Project_membership.objects.get_or_create(user=users[0], project=project1, role='owner')
-        Project_membership.objects.get_or_create(user=users[1], project=project1, role='member')
-        Project_membership.objects.get_or_create(user=users[1], project=project2, role='member')
-        Project_membership.objects.get_or_create(user=users[2], project=project2, role='owner')
-        Project_membership.objects.get_or_create(user=users[3], project=project3, role='owner')
-        Project_membership.objects.get_or_create(user=users[4], project=project3, role='member')
+        Project_member.objects.get_or_create(user=users[0], project=project1, role='admin')
+        Project_member.objects.get_or_create(user=users[1], project=project1, role='member')
+        Project_member.objects.get_or_create(user=users[1], project=project2, role='member')
+        Project_member.objects.get_or_create(user=users[2], project=project2, role='admin')
+        Project_member.objects.get_or_create(user=users[3], project=project3, role='admin')
+        Project_member.objects.get_or_create(user=users[4], project=project3, role='member')
         task, _ = Task.objects.get_or_create(name='important_task', project=project3, created_by=users[3], status='todo')
         task.assigned_to.add(users[3], users[4])
