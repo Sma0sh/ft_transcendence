@@ -40,3 +40,8 @@ Frontend
    - Created authentication state management in App.jsx
    - Added session persistence (user stays logged in on page refresh)
    - Added logout functionality
+
+
+   redo views and serializers of each module.
+   Use serializer to filter witch filds you can access depending on the context
+   Use views to filter witch object you can see and call serializer with context
