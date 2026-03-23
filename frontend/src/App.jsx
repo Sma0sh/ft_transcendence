@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
+import Register from './pages/Register'
 import './App.css'
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
           <Route 
             path="/" 
             element={
@@ -45,6 +47,9 @@ function App() {
                 <h1>Welcome to OL'7</h1>
                 <p>A collaborative workspace and project management tool</p>
                 <a href="/login"><button>Go to Login</button></a>
+                <br></br>
+                <br></br>
+                <a href="/register"><button>Register</button></a>
               </div>
             } 
           />
