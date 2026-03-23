@@ -46,7 +46,7 @@ INSTALLED_APPS = [
     'rest_framework_api_key',
     'rest_framework.authtoken',
     'webapp',
-	'django_filters',
+    'django_filters',
     'corsheaders', #cross origin resource sharing
     'drf_spectacular',
 ]

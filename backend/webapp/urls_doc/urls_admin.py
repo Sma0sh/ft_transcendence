@@ -5,14 +5,14 @@ urlpatterns = [
     path("api/workspaces/", views.WorkspaceViewSet.as_view({"get": "list", "post": "create"})),
     path("api/workspaces/<int:pk>/", views.WorkspaceViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/workspace_membership/", views.Workspace_membershipViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/workspace_membership/<int:pk>/", views.Workspace_membershipViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
-		
+    path("api/Workspace_membership/", views.Workspace_memberViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/Workspace_member/<int:pk>/", views.Workspace_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+        
     path("api/enterprise/", views.EnterpriseViewSet.as_view({"get": "list", "post": "create"})),
     path("api/enterprise/<int:pk>/", views.EnterpriseViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/enterprise_membership/", views.Enterprise_membershipViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/enterprise_membership/<int:pk>/", views.Enterprise_membershipViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+    path("api/Enterprise_member/", views.Enterprise_memberViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/Enterprise_member/<int:pk>/", views.Enterprise_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
     path("api/users/", views.UsersViewSet.as_view({"get": "list", "post": "create"})),
     path("api/users/<int:pk>/", views.UsersViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
@@ -20,8 +20,8 @@ urlpatterns = [
     path("api/projects/", views.ProjectViewSet.as_view({"get": "list", "post": "create"})),
     path("api/projects/<int:pk>/", views.ProjectViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/project_memberships/", views.Project_membershipViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/project_memberships/<int:pk>/", views.Project_membershipViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+    path("api/Project_members/", views.Project_memberViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/Project_members/<int:pk>/", views.Project_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
     path("api/tasks/", views.TaskViewSet.as_view({"get": "list", "post": "create"})),
     path("api/tasks/<int:pk>/", views.TaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),

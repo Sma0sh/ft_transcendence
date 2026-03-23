@@ -18,7 +18,7 @@ function Home({ user, onLogout }){
 		const loadWorkspaces = async () => {
 			try {
 				const data = await getWorkspaces()
-				setWorkspaces(data)
+				setWorkspaces(Array.isArray(data) ? data.filter((item) => item && item.id) : [])
 			} catch (err) {
 				setError(err.message || 'Failed to load workspaces')
 			} finally {
@@ -37,17 +37,21 @@ function Home({ user, onLogout }){
       	</head>
 		<div>
 			<h1>Welcome to your home page</h1>
-			{user && <p>Logged in as: <strong>{user.name}</strong></p>}
+			{user && <p>Logged in as: <strong>{[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email}</strong></p>}
 			<button onClick={handleLogout}>Logout</button>			
 			<h2>Your Workspaces</h2>
 			{loading && <p>Loading...</p>}
 			{error && <p style={{ color: 'red' }}>Error: {error}</p>}
 			{!loading && !error && (
+				workspaces.length === 0 ? (
+					<p>No workspaces available for this user.</p>
+				) : (
 				<ul>
 					{workspaces.map((workspace) => (
 						<li key={workspace.id}>{workspace.name}</li>
 					))}
 				</ul>
+				)
 			)}
       	</div>
 		</>
