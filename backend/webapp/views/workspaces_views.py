@@ -121,7 +121,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
                         context['enterprise_member'] = True  
         return context
 
-@schema_temp_querys("Workspace Membership")
+@schema_temp_querys("Workspace Member")
 class Workspace_memberViewSet(viewsets.ModelViewSet):
     queryset = Workspace_member.objects.all().order_by("id")
     serializer_class = Workspace_memberSerializer
