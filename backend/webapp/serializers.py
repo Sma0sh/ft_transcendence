@@ -151,3 +151,13 @@ class LoginRequestSerealizer(serializers.Serializer):
 class LoginResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()
+
+class RegisterRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+
+class RegisterResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
