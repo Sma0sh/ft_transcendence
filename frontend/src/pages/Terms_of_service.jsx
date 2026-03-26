@@ -5,18 +5,17 @@
 // 4.Intellectual Property
 // 5.Data Processing
 
-
-import React from "react";
+import '../terms&policy.css'
 
 const TermsService = () => {
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <h1 style={styles.title}>
-          <span style={styles.titleHighlight}>TERMS OF SERVICE</span>
+    <div className="page">
+      <div className="container">
+        <h1 className="title">
+          <span className="titleHighlight">TERMS OF SERVICE</span>
         </h1>
 
-        <p style={styles.updated}>Last updated March 19, 2026</p>
+        <p className="updated">Last updated March 19, 2026</p>
         <br></br>
 
         <p>
@@ -41,17 +40,17 @@ const TermsService = () => {
           Persons under the age of 18 are not permitted to use or register for the Services.
         </p>
 
-        {/* <ul style={styles.list}>
+        {/* <ul className="list">
           <li>
           </li>
         </ul> */}
 
-        <h2 style={styles.sectionTitle}>1. Our Website and Services</h2>
+        <h2 className="sectionTitle">1. Our Website and Services</h2>
         <p>
           tofill
         </p>
 
-        <h2 style={styles.sectionTitle}>2. User Representations</h2>
+        <h2 className="sectionTitle">2. User Representations</h2>
         <p>
           By using the Services, you represent and warrant that: (1) all registration information you submit will be true, accurate, current, and 
           complete; (2) you will maintain the accuracy of such information and promptly update such registration information as necessary; (3) 
@@ -63,7 +62,7 @@ const TermsService = () => {
           your account and refuse any and all current or future use of the Services (or any portion thereof).
         </p>
 
-        <h2 style={styles.sectionTitle}>3. User Registration</h2>
+        <h2 className="sectionTitle">3. User Registration</h2>
         <p>
           You may be required to register with the Services. 
           You agree to keep your password confidential and will be responsible for all use of your account and password. 
@@ -71,14 +70,14 @@ const TermsService = () => {
           that such username is inappropriate, obscene, or otherwise objectionable.
         </p>
 
-        <h2 style={styles.sectionTitle}>4. Privacy Notice</h2>
+        <h2 className="sectionTitle">4. Privacy Notice</h2>
         <p>
           We care about data privacy and security.
           Please review our <a href="http://localhost:5173/privacy_policy">Privacy Notice</a> to understand our use of your personal information.
           You acknowledge that you have reviewed and understand our Privacy Notice.
         </p>
 
-        <h2 style={styles.sectionTitle}>5. Disclaimer & Limitation of Liability </h2>
+        <h2 className="sectionTitle">5. Disclaimer & Limitation of Liability </h2>
         <p>
           THE SERVICES PROVIDED BY OL'7 ARE OFFERED ON AN “AS IS” AND “AS AVAILABLE” BASIS. 
           WHILE WE MAKE REASONABLE EFFORTS TO ENSURE THE ACCURACY, RELIABILITY, AND AVAILABILITY OF THE SERVICES, WE DO NOT GUARANTEE THAT THE 
@@ -99,72 +98,28 @@ const TermsService = () => {
           LIMITATION OF LIABILITY UNDER EU LAW.
         </p>
 
-        <h2 style={styles.sectionTitle}>6. Termination</h2>
+        <h2 className="sectionTitle">6. Termination</h2>
         <p>
           We may suspend or terminate your account for violation of these Terms or any applicable law.<br></br>
           Users may delete their account at any time, subject to our data retention obligations.
         </p>
 
-        <h2 style={styles.sectionTitle}>7. Governing Law</h2>
+        <h2 className="sectionTitle">7. Governing Law</h2>
         <p>
           These Terms of Use and your use of the Services shall be governed by and construed in accordance with the laws of Portugal, 
           without regard to its conflict of law principles. Any disputes arising out of or in connection with these Terms shall be 
           submitted to the competent courts of Portugal, except where mandatory EU consumer protection laws provide otherwise.
         </p>
 
-        <h2 style={styles.sectionTitle}>8. Contacts Us</h2>
+        <h2 className="sectionTitle">8. Contacts Us</h2>
         <p>
           In order to resolve a complaint regarding the services or to receive further information regarding use of the services, please contact us at:
           <br></br>
-          suport@ol7.pt
+          Email: suport@ol7.pt
         </p>
 
       </div>
     </div>
-  );
-};
-
-const styles = {
-  page: {
-    backgroundColor: "#ffffff",
-    padding: "40px 20px",
-    textAlign: "left", 
-  },
-  container: {
-    margin: "0", 
-    fontFamily: "Arial, sans-serif",
-    color: "#333",
-    lineHeight: "1.6",
-    textAlign: "left",
-    width: '1000px',
-  },
-  title: {
-    marginBottom: "10px",
-    textAlign: "left", 
-  },
-  titleHighlight: {
-    color: "#000",
-    fontSize: "30px",
-    fontWeight: "bold",
-  },
-  updated: {
-    fontSize: "14px",
-    fontWeight: "bold",
-    color: "#2f5fb3",
-    marginBottom: "20px",
-    textAlign: "left", 
-  },
-  list: {
-    marginLeft: "20px",
-    marginBottom: "20px",
-    textAlign: "left", 
-  },
-  sectionTitle: {
-    marginTop: "30px",
-    fontSize: "18px",
-    fontWeight: "bold",
-    textAlign: "left", 
-  },
-};
-
+  )
+}
 export default TermsService;
