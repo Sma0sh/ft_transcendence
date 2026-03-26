@@ -166,7 +166,7 @@ function Register({ setIsAuthenticated, setUser }){
 						required />
 						<span className="label-text">
 						I confirm that I have read, consent and agree to OL'7’s 
-						<a href="#"> Terms&Conditions</a> and <a href="#">Privacy Policy</a>.
+						<a href="/terms_of_service" target="_blank"> Terms&Conditions</a> and <a href="/privacy_policy" target="_blank">Privacy Policy</a>.
 						</span>
 					</label>
 				</div>

@@ -50,11 +50,6 @@ function App() {
               <div className="welcome-container">
                 <h1>Welcome to OL'7</h1>
                 <p>A collaborative workspace and project management tool</p>
-
-                <a href="/login"><button>Go to Login</button></a><br />
-                <a href="/terms_of_service"><button>Terms of Service</button></a><br />
-                <a href="/privacy_policy"><button>Privacy Policy</button></a><br />
-
                 <a href="/login"><button>Go to Login</button></a>
                 <br></br>
                 <br></br>
