@@ -131,7 +131,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
             context['requester_user_id'] = app_user.id
         return context
 
-@schema_temp_querys("Project Membership")
+@schema_temp_querys("Project Member")
 class Project_memberViewSet(viewsets.ModelViewSet):
     queryset = Project_member.objects.all().order_by("id")
     serializer_class = Project_memberSerializer
