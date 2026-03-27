@@ -47,9 +47,20 @@ def register(request):
 
 	app_user = Users.objects.get(email=email)
 
+	# Create/link Django auth user and token so register immediately authenticates this user.
+	django_user, _ = User.objects.get_or_create(
+		username=email,
+		defaults={'email': email}
+	)
+	if app_user.auth_user_id is None:
+		app_user.auth_user = django_user
+		app_user.save(update_fields=['auth_user'])
+	token, _ = Token.objects.get_or_create(user=django_user)
+
 	return Response(
 		{
 			"success": True,
+			"token": token.key,
 			"user":
 			{
 				"id": app_user.id,
