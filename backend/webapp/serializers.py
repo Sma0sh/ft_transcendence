@@ -155,6 +155,7 @@ class LoginResponseSerealizer(serializers.Serializer):
 class RegisterRequestSerealizer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True)
     first_name = serializers.CharField()
     last_name = serializers.CharField()
 
