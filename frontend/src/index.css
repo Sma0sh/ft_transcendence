@@ -126,3 +126,21 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.dual_input {
+  margin-right:10px;
+}
+
+.custom-checkbox-label .label-text,
+.custom-checkbox-label .label-text a {
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+}
+
+.custom-checkbox-label input[type="checkbox"] {
+  margin-top: 2px;
+  width: 12px;
+  height: 12px;
+  cursor: pointer;
+}
+
+

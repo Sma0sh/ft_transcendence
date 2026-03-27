@@ -5,7 +5,7 @@ urlpatterns = [
     path("api/workspaces/", views.WorkspaceViewSet.as_view({"get": "list", "post": "create"})),
     path("api/workspaces/<int:pk>/", views.WorkspaceViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/Workspace_membership/", views.Workspace_memberViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/Workspace_member/", views.Workspace_memberViewSet.as_view({"get": "list", "post": "create"})),
     path("api/Workspace_member/<int:pk>/", views.Workspace_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
         
     path("api/enterprise/", views.EnterpriseViewSet.as_view({"get": "list", "post": "create"})),
@@ -26,5 +26,6 @@ urlpatterns = [
     path("api/tasks/", views.TaskViewSet.as_view({"get": "list", "post": "create"})),
     path("api/tasks/<int:pk>/", views.TaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/login/", views.login, name='login'),
+    path("api/login/", views.login_views.login, name='login'),
+    path("api/register/", views.register_views.register, name='register'),
 ]
