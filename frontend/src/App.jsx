@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/Login'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
+import Register from './pages/Register'
 import './App.css'
 
 function RequireAuth({ isAuthenticated, children }) {
@@ -47,8 +48,8 @@ function App() {
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            }
-          />
+            }/>
+          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
           <Route
             path="/"
             element={
@@ -59,6 +60,7 @@ function App() {
                     <h1>Welcome to OL'7</h1>
                     <p>A collaborative workspace and project management tool</p>
                     <a href="/login"><button>Go to Login</button></a>
+                    <a href="/register"><button>Register</button></a>
                   </div>
                 )
             }

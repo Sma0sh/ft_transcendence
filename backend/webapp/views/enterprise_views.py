@@ -58,7 +58,7 @@ class EnterpriseViewSet(viewsets.ModelViewSet):
             return Enterprise.objects.all()
         return Enterprise.objects.filter(enterprise_members__user=app_user).distinct()
 
-@schema_temp_querys("Enterprise Membership")
+@schema_temp_querys("Enterprise Member")
 class Enterprise_memberViewSet(viewsets.ModelViewSet):
     queryset = Enterprise_member.objects.all().order_by("id")
     serializer_class = Enterprise_memberSerializer
