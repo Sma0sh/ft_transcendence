@@ -49,7 +49,15 @@ function App() {
                 ? <Navigate to="/home" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
-          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+          <Route
+            path="/register"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+            }/>
+          {/* <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} /> */}
           <Route
             path="/"
             element={
@@ -81,7 +89,7 @@ function App() {
               </RequireAuth>
             }
           />
-          <Route path="*" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
+          {/* <Route path="*" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} /> */}
         </Routes>
       </Router>
     </>

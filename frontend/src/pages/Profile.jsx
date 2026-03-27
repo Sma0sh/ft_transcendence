@@ -3,7 +3,40 @@ import { useEffect, useState } from 'react'
 import { getSelfUser } from '../services/api.service'
 import { UsersWorkspaceList } from '../components/lists/Workspaces'
 import { UsersProjectList } from '../components/lists/Projects'
+import { UsersTaskList } from '../components/lists/Tasks'
 import '../index.css'
+import { getEnterprise } from '../services/api.service'
+
+function UsersEnterpriseList() {
+
+  const [enterprises, setEnterprises] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+    useEffect(() => {
+        const loadEnterprises = async () => {
+            try {
+                const data = await getEnterprise()
+                setEnterprises(Array.isArray(data) ? data.filter((item) => item && item.id) : [])
+            } catch (err) {
+                setError(err.message || 'Failed to load Enterprises')
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        loadEnterprises()
+    }, [])
+  
+  if (loading) return <div>Loading...</div>
+  if (error) return <div>Error: {error}</div>
+  
+  return (
+    <ul>
+      {enterprises.map(ws => <li key={ws.id}>{ws.name}</li>)}
+    </ul>
+  )
+}
 
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
@@ -52,8 +85,10 @@ function Profile({ user, onLogout }){
                     <li><strong>First name:</strong> {profileUser.first_name || '-'}</li>
                     <li><strong>Last name:</strong> {profileUser.last_name || '-'}</li>
                     <li><strong>Email:</strong> {profileUser.email || '-'}</li>
+                    <li><strong>Enterprise:</strong> <UsersEnterpriseList /></li>
                     <li><strong>Workspaces:</strong> <UsersWorkspaceList /></li>
                     <li><strong>Projects:</strong> <UsersProjectList /></li>
+                    <li><strong>Tasks:</strong> <UsersTaskList /></li>
                 </ul>
                 )
             )}
