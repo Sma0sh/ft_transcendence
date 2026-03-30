@@ -78,11 +78,15 @@ function Register({ setIsAuthenticated, setUser }){
 			<label>Register to OL'7</label>
 			<form onSubmit={handleSubmit}>
 
-				{errors.general?.map((err, i) => (
-					<pre className="error-message">
-						{err}
-					</pre>
-				))}
+				{errors.general && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.general.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
 
 				<div>
 					<input
@@ -94,11 +98,15 @@ function Register({ setIsAuthenticated, setUser }){
 						required />
 				</div>
 
-				{errors.email?.map((err, i) => (
-					<pre className="error-message">
-						{err}
-					</pre>
-				))}
+				{errors.email && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.email.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
 
 				<div>
 					<input className="dual_input"
@@ -133,11 +141,15 @@ function Register({ setIsAuthenticated, setUser }){
 						required />
 				</div>
 
-				{errors.password?.map((err, i) => (
-					<pre className="error-message">
-						{err}
-					</pre>
-				))}
+				{errors.password && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.password.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
 				
 				<div>
 					<label className="custom-checkbox-label">
