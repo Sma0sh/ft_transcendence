@@ -4,12 +4,12 @@ from webapp.views import users_views, workspaces_views, projects_view, task_view
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", workspaces_views.WorkspaceViewSet)
-router.register(r"Workspace_members", workspaces_views.Workspace_memberViewSet)
+router.register(r"workspace_members", workspaces_views.Workspace_memberViewSet)
 router.register(r"users", users_views.UsersViewSet)
 router.register(r"enterprise", enterprise_views.EnterpriseViewSet)
-router.register(r"Enterprise_member", enterprise_views.Enterprise_memberViewSet)
+router.register(r"enterprise_member", enterprise_views.Enterprise_memberViewSet)
 router.register(r"projects", projects_view.ProjectViewSet)
-router.register(r"Project_members", projects_view.Project_memberViewSet)
+router.register(r"project_members", projects_view.Project_memberViewSet)
 router.register(r"tasks", task_view.TaskViewSet)
 
 urlpatterns = [
