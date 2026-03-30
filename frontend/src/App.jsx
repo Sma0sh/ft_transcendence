@@ -2,8 +2,16 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
+import Profile from './pages/Profile'
 import Register from './pages/Register'
 import './App.css'
+
+function RequireAuth({ isAuthenticated, children }) {
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
+  }
+  return children
+}
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -30,42 +38,61 @@ function App() {
     setIsAuthenticated(false)
   }
 
-  if (!isAuthenticated) {
-    return (
-      <>
-      <head>
-        <title>OL'7</title>
-      </head>
+  return (
+    <>
       <Router>
         <Routes>
-          <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-          <Route 
-            path="/" 
+          <Route
+            path="/login"
             element={
-              <div className="welcome-container">
-                <h1>Welcome to OL'7</h1>
-                <p>A collaborative workspace and project management tool</p>
-                <a href="/login"><button>Go to Login</button></a>
-                <br></br>
-                <br></br>
-                <a href="/register"><button>Register</button></a>
-              </div>
-            } 
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+            }/>
+          <Route
+            path="/register"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+            }/>
+          {/* <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} /> */}
+          <Route
+            path="/"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : (
+                  <div className="welcome-container">
+                    <h1>Welcome to OL'7</h1>
+                    <p>A collaborative workspace and project management tool</p>
+                    <a href="/login"><button>Go to Login</button></a>
+                    <a href="/register"><button>Register</button></a>
+                  </div>
+                )
+            }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="/home"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <Home user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <Profile user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          {/* <Route path="*" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} /> */}
         </Routes>
-      </Router></>
-    )
-  }
-
-  return (
-    <Router>
-      <Routes>
-        <Route path="/home" element={<Home user={user} onLogout={handleLogout} />} />
-        <Route path="*" element={<Navigate to="/home" replace />} />
-      </Routes>
-    </Router>
+      </Router>
+    </>
   )
 }
 
