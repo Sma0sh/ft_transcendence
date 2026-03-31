@@ -5,7 +5,7 @@
 // 4.Intellectual Property
 // 5.Data Processing
 
-import '../terms&policy.css'
+import './styles/Terms_Policy.css'
 
 const TermsService = () => {
   return (
@@ -46,11 +46,14 @@ const TermsService = () => {
         </ul> */}
 
         <h2 className="sectionTitle">1. Our Website and Services</h2>
+        
         <p>
           tofill
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">2. User Representations</h2>
+        
         <p>
           By using the Services, you represent and warrant that: (1) all registration information you submit will be true, accurate, current, and 
           complete; (2) you will maintain the accuracy of such information and promptly update such registration information as necessary; (3) 
@@ -62,7 +65,9 @@ const TermsService = () => {
           your account and refuse any and all current or future use of the Services (or any portion thereof).
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">3. User Registration</h2>
+        
         <p>
           You may be required to register with the Services. 
           You agree to keep your password confidential and will be responsible for all use of your account and password. 
@@ -70,14 +75,18 @@ const TermsService = () => {
           that such username is inappropriate, obscene, or otherwise objectionable.
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">4. Privacy Notice</h2>
+        
         <p>
           We care about data privacy and security.
           Please review our <a href="http://localhost:5173/privacy_policy">Privacy Notice</a> to understand our use of your personal information.
           You acknowledge that you have reviewed and understand our Privacy Notice.
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">5. Disclaimer & Limitation of Liability </h2>
+        
         <p>
           THE SERVICES PROVIDED BY OL'7 ARE OFFERED ON AN “AS IS” AND “AS AVAILABLE” BASIS. 
           WHILE WE MAKE REASONABLE EFFORTS TO ENSURE THE ACCURACY, RELIABILITY, AND AVAILABILITY OF THE SERVICES, WE DO NOT GUARANTEE THAT THE 
@@ -98,20 +107,26 @@ const TermsService = () => {
           LIMITATION OF LIABILITY UNDER EU LAW.
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">6. Termination</h2>
+        
         <p>
           We may suspend or terminate your account for violation of these Terms or any applicable law.<br></br>
           Users may delete their account at any time, subject to our data retention obligations.
         </p>
 
+        <br></br>
         <h2 className="sectionTitle">7. Governing Law</h2>
+        
         <p>
           These Terms of Use and your use of the Services shall be governed by and construed in accordance with the laws of Portugal, 
           without regard to its conflict of law principles. Any disputes arising out of or in connection with these Terms shall be 
           submitted to the competent courts of Portugal, except where mandatory EU consumer protection laws provide otherwise.
         </p>
 
-        <h2 className="sectionTitle">8. Contacts Us</h2>
+        <br></br>
+        <h2 className="sectionTitle">8. Contacts</h2>
+        
         <p>
           In order to resolve a complaint regarding the services or to receive further information regarding use of the services, please contact us at:
           <br></br>
