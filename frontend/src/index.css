@@ -157,3 +157,10 @@ button:disabled {
   line-height: 1.5;
   text-align: left;
 }
+
+.forgot-pass {
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  text-align: right;
+  align-items: right;
+}
