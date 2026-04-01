@@ -34,7 +34,7 @@ vclean:
 	@docker compose -f docker-compose.yml down --rmi all -v
 	@docker system prune -af --volumes
 
-fclean: vclean
+fclean: 
 	@docker compose -f docker-compose.yml down --rmi local -v
 
 re: down all
