@@ -136,7 +136,6 @@ const PrivacyPolicy = () => {
 
       </div>
     </div>
-  <Footer />
   </>
   )
 }
