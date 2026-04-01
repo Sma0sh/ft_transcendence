@@ -4,10 +4,17 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 import Terms_of_service from './pages/Terms_of_service'
 import Privacy_policy from './pages/Privacy_policy'
+import Profile from './pages/Profile'
 import Register from './pages/Register'
 import Footer from './components/layout/Footer';
 import './App.css'
 
+function RequireAuth({ isAuthenticated, children }) {
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
+  }
+  return children
+}
 
 function App() {
 	const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -34,47 +41,72 @@ function App() {
 		setIsAuthenticated(false)
 	}
 
-	if (!isAuthenticated) {
-		return (
-			<>
-				<head>
-					<title>OL'7</title>
-				</head>
-				<Router>
-					<Routes>
-						<Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-						<Route path="/terms_of_service" element={<Terms_of_service />} />
-						<Route path="/privacy_policy" element={<Privacy_policy />} />
-						<Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-						<Route 
-							path="/" 
-							element={
-								<div className="welcome-container">
-									<h1>Welcome to OL'7</h1>
-									<p>A collaborative workspace and project management tool</p>
-									<br></br>
-									<a href="/login"><button>Go to Login</button></a>
-									<br></br>
-									<br></br>
-									<a href="/register"><button>Register</button></a>
-								</div>
-							} 
-						/>
-						<Route path="*" element={<Navigate to="/" replace />} />
-					</Routes>
-				</Router>
-			</>
-		)
-	}
-
 	return (
-		<Router>
-			<Routes>
-				<Route path="/home" element={<Home user={user} onLogout={handleLogout} />} />
-				<Route path="*" element={<Navigate to="/home" replace />} />
-			</Routes>
-		</Router>
-	)
+    <>
+      <Router>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+            }/>
+          <Route
+            path="/register"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+            }/>
+		  <Route
+            path="/terms_of_service"
+            element={
+              <Terms_of_service />
+            }/>
+		  <Route
+            path="/privacy_policy"
+            element={
+              <Privacy_policy />
+            }/>
+          {/* <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} /> */}
+          <Route
+            path="/"
+            element={
+              isAuthenticated
+                ? <Navigate to="/home" replace />
+                : (
+                  <div className="welcome-container">
+                    <h1>Welcome to OL'7</h1>
+                    <p>A collaborative workspace and project management tool</p>
+                    <a href="/login"><button>Go to Login</button></a>
+                    <a href="/register"><button>Register</button></a>
+                  </div>
+                )
+            }
+          />
+          <Route
+            path="/home"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <Home user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <Profile user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          {/* <Route path="*" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} /> */}
+        </Routes>
+      </Router>
+    </>
+  )
 }
 
 export default App
