@@ -28,4 +28,6 @@ urlpatterns = [
 
     path("api/login/", views.login_views.login, name='login'),
     path("api/register/", views.register_views.register, name='register'),
+    path("api/check_email/", views.forgot_views.check_email, name='check_email'),
+    path("api/reset_password/", views.forgot_views.reset_password, name='reset_password'),
 ]

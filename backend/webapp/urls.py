@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework import routers
-from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views
+from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", workspaces_views.WorkspaceViewSet)
@@ -16,4 +16,6 @@ urlpatterns = [
     path("", include(router.urls)),
     path("login/", login_views.login, name="login"),
     path("register/", register_views.register, name="register"),
+    path("check_email/", forgot_views.check_email, name="check_email"),
+    path("reset_password/", forgot_views.reset_password, name="reset_password"),
 ]

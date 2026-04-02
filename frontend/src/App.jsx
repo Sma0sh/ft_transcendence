@@ -6,7 +6,7 @@ import Terms_of_service from './pages/Terms_of_service'
 import Privacy_policy from './pages/Privacy_policy'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
-import Forgot from './pages/Forgot_Pass'
+import ForgotPassword from './pages/Forgot_Pass'
 import Footer from './components/layout/Footer';
 import './App.css'
 
@@ -65,7 +65,7 @@ function App() {
             element={
               isAuthenticated
                 ? <Navigate to="/home" replace />
-                : <Forgot setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+                : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
 		  <Route
             path="/terms_of_service"

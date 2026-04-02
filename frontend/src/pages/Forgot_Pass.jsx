@@ -12,81 +12,171 @@ async function getIP() {
 
 getIP();
 
-function Forgot({ setIsAuthenticated, setUser }){
-    const navigate = useNavigate()
-    const [formData, setFormData] = useState({
-        email: '',
-    })
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
+function ForgotPassword() {
+  const navigate = useNavigate()
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    password_confirm: ""
+  });
 
-const handleChange = (e) => {
-    setFormData({
-        ...formData,
-        [e.target.name]: e.target.value
-    })}
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(1);
+
+	const handleChange = (e) => {
+		const { name, type, value, checked } = e.target;
+		setFormData({
+			...formData,
+			[name]: type === 'checkbox' ? checked : value
+		})
+	}
 
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+	const handleSubmit = async (e) => {
+		e.preventDefault()
+		setLoading(true)
+		setErrors('')
 
-    try {
-      const response = await fetch('http://localhost:8000/api/login/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
-      })
+		try {
+      if (step === 1) {
+        const response = await fetch('http://localhost:8000/api/check_email/', {
+				  method: 'POST',
+				  headers: {
+					'Content-Type': 'application/json',
+				  },
+				  body: JSON.stringify(formData)
+			  })
 
-      const data = await response.json()
+			  const data = await response.json()
 
-      if (response.ok) {
-        console.log('Login successful:', data)
-        // Save token from response
-        if (data.token) {
-          setToken(data.token)
+          if (response.ok) {
+            setStep(2)
+          } else {
+            setErrors(data)
         }
-        // Save user data
-        localStorage.setItem('user', JSON.stringify(data.user))
-        // Update auth state and navigate
-        setUser(data.user)
-        setIsAuthenticated(true)
-        navigate('/home')
-      } else {
-        setError(data.error || 'Login failed')
       }
-    } catch (err) {
-      setError('Network error - is backend running?')
-    } finally {
-      setLoading(false)
-    }
-  }
+      else if (step === 2) {
+        const response = await fetch('http://localhost:8000/api/reset_password/', {
+				  method: 'POST',
+				  headers: {
+					'Content-Type': 'application/json',
+				  },
+				  body: JSON.stringify(formData)
+			  })
+
+			  const data = await response.json()
+
+          if (response.ok) {
+            navigate('/login')
+          } else {
+            setErrors(data)
+        }
+      }
+		} catch (err) {
+      console.log(err)
+			setErrors({ general: ["Network error - is backend running?"] });
+		} finally {
+			setLoading(false)
+		}
+	}
 
   return (
     <div className="login-container">
-      <label>Login to OL'7</label>
       <form onSubmit={handleSubmit}>
-        {error && <div className="error-message">{error}</div>}
 
-        <div>
-          <input
-            type="text"
-            name="email"
-            placeholder='email'
-            value={formData.email}
-            onChange={handleChange}
-            required />
-        </div>
+        {errors.general && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.general.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
+
+        {step === 1 && ( //check for valid email
+          <>
+            <div>
+              <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            {errors.email && (
+            <div className="error-container">
+              <ul className="error-text">
+              {errors.email.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+              </ul>
+            </div>
+            )}
+
+            <div className="forgot-email-des">
+              <p>Enter your email to reset your password.</p>
+            </div>
+          </>
+        )}
+
+        {step === 2 && ( //change
+          <>
+            <div>
+              <input
+                type="password"
+                name="password"
+                placeholder="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <div>
+              <input
+                type="password"
+                name="password_confirm"
+                placeholder="password confirm"
+                value={formData.password_confirm}
+                onChange={handleChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            {errors.password && (
+            <div className="error-container">
+              <ul className="error-text">
+              {errors.password.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+              </ul>
+            </div>
+            )}
+
+          </>
+        )}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Reseting...' : 'Reset Password'}
+          {loading
+            ? step === 1
+              ? "Checking..."
+              : "Resetting..."
+            : step === 1
+            ? "Continue"
+            : "Reset Password"}
         </button>
+
       </form>
     </div>
   )
 }
 
-export default Forgot
+export default ForgotPassword
