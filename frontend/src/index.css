@@ -162,5 +162,10 @@ button:disabled {
   font-size: 14px;
   font-family: Arial, sans-serif;
   text-align: right;
-  align-items: right;
+}
+
+.forgot-email-des {
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  text-align: left;
 }

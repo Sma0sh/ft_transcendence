@@ -162,3 +162,19 @@ class RegisterRequestSerealizer(serializers.Serializer):
 class RegisterResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()
+
+class CheckEmailRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+
+class CheckEmailResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class ResetPasswordRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True)
+
+class ResetPasswordResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
