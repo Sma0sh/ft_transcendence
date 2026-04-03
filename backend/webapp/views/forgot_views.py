@@ -17,6 +17,9 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password
+from django.core.mail import send_mail
+from django.core.cache import cache
+import random
 
 #1.Verify for email in database
 @extend_schema(
@@ -42,6 +45,17 @@ def check_email(request):
 		return Response(errors, status=400)
 		
 	app_user = Users.objects.get(email=email)
+	code = random.randint(100000, 999999)
+
+	cache.set(app_user.email, code, timeout=900)
+
+	send_mail(
+		"New Password",
+		f"To continue password reset please use this code as verification {code}",
+		None,
+		[app_user.email],
+		fail_silently=False,
+	)
 
 	return Response(
 	{
@@ -49,6 +63,7 @@ def check_email(request):
 		"user":
 		{
 			"email": app_user.email,
+			"code": cache.get(app_user.email)
 		}
 	}, status=201 )
 
@@ -109,5 +124,6 @@ def reset_password(request):
 		"user":
 		{
 			"email": app_user.email,
+			"code": cache.get(app_user.email)
 		}
 	}, status=201 )
