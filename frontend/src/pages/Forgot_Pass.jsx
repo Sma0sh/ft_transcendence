@@ -50,10 +50,12 @@ function ForgotPassword() {
 
 			  const data = await response.json()
 
-          if (response.ok) {
-            setStep(2)
-          } else {
-            setErrors(data)
+        console.log(data)
+        
+        if (response.ok) {
+          setStep(2)
+        } else {
+          setErrors(data)
         }
       }
       else if (step === 2) {
@@ -67,10 +69,12 @@ function ForgotPassword() {
 
 			  const data = await response.json()
 
-          if (response.ok) {
-            navigate('/login')
-          } else {
-            setErrors(data)
+        console.log(data)
+
+        if (response.ok) {
+          navigate('/login')
+        } else {
+          setErrors(data)
         }
       }
 		} catch (err) {
