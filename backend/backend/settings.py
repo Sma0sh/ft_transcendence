@@ -99,7 +99,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         #"anon": "100000/day",
         #"user": "100000/day",
-        "api_key": "100/day"
+        "api_key": "2/day"
     },
 }
 
