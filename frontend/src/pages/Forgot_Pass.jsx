@@ -12,13 +12,15 @@ async function getIP() {
 
 getIP();
 
+
 function ForgotPassword() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    password_confirm: ""
-  });
+    password_confirm: "",
+    code: ""
+  })
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -31,6 +33,18 @@ function ForgotPassword() {
 			[name]: type === 'checkbox' ? checked : value
 		})
 	}
+
+  const getButtonText = () => {
+    if (loading) {
+      if (step === 1) return "Checking...";
+      if (step === 2) return "Verifying code...";
+      if (step === 3) return "Resetting...";
+    } else {
+      if (step === 1) return "Continue";
+      if (step === 2) return "Verify Code";
+      if (step === 3) return "Reset Password";
+    }
+  }
 
 
 	const handleSubmit = async (e) => {
@@ -58,7 +72,28 @@ function ForgotPassword() {
           setErrors(data)
         }
       }
+
       else if (step === 2) {
+        const response = await fetch('http://localhost:8000/api/check_code/', {
+				  method: 'POST',
+				  headers: {
+					'Content-Type': 'application/json',
+				  },
+				  body: JSON.stringify(formData)
+			  })
+
+			  const data = await response.json()
+
+        console.log(data)
+
+        if (response.ok) {
+          setStep(3)
+        } else {
+          setErrors(data)
+        }
+      }
+
+      else if (step === 3) {
         const response = await fetch('http://localhost:8000/api/reset_password/', {
 				  method: 'POST',
 				  headers: {
@@ -129,7 +164,33 @@ function ForgotPassword() {
           </>
         )}
 
-        {step === 2 && ( //change
+        {step === 2 && ( //check for valid code
+          <>
+            <div>
+              <input
+                type="string"
+                name="code"
+                placeholder="code"
+                value={formData.code}
+                onChange={handleChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            {errors.code && (
+            <div className="error-container">
+              <ul className="error-text">
+              {errors.code.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+              </ul>
+            </div>
+            )}
+          </>
+        )}
+
+        {step === 3 && ( //change
           <>
             <div>
               <input
@@ -169,13 +230,7 @@ function ForgotPassword() {
         )}
 
         <button type="submit" disabled={loading}>
-          {loading
-            ? step === 1
-              ? "Checking..."
-              : "Resetting..."
-            : step === 1
-            ? "Continue"
-            : "Reset Password"}
+          {getButtonText()}
         </button>
 
       </form>

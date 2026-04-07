@@ -18,4 +18,5 @@ urlpatterns = [
     path("register/", register_views.register, name="register"),
     path("check_email/", forgot_views.check_email, name="check_email"),
     path("reset_password/", forgot_views.reset_password, name="reset_password"),
+    path("check_code/", forgot_views.check_code, name="check_code"),
 ]

@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer
+from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer, VerifyCodeRequestSerealizer, VerifyCodeResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -16,7 +16,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import make_password, check_password
 from django.core.mail import send_mail
 from django.core.cache import cache
 import random
@@ -63,11 +63,48 @@ def check_email(request):
 		"user":
 		{
 			"email": app_user.email,
-			"code": cache.get(app_user.email)
 		}
 	}, status=201 )
 
-#2.If yes reset password
+#2. Verify code that was sent to email
+
+@extend_schema(
+	summary="Check if the user exists",
+	description="Search the database for the provided email address",
+	request=VerifyCodeRequestSerealizer,
+	responses={
+	 	201: VerifyCodeResponseSerealizer,
+	 	401: None,
+	 	404: None,
+	}
+)
+@api_view(["POST"])
+def check_code(request):
+	email = request.data.get('email')
+	code = request.data.get('code')
+
+	app_user = Users.objects.get(email=email)
+	saved_code = cache.get(app_user.email)
+
+	errors = {}
+
+	if int(code) != saved_code:
+		errors["code"] = ["Code is not correct\n"]
+
+	if errors:
+		return Response(errors, status=400)
+
+	return Response(
+	{
+		"success": True,
+		"user":
+		{
+			"email": app_user.email,
+		}
+	}, status=201 )
+
+
+#3.If yes reset password
 
 @extend_schema(
 	summary="Check if the user exists",
@@ -84,6 +121,8 @@ def reset_password(request):
 	email = request.data.get('email')
 	password = request.data.get('password')
 	password_confirm = request.data.get('password_confirm')
+
+	app_user = Users.objects.get(email=email)
 
 	errors = {}
 	errors_pass = []
@@ -108,15 +147,22 @@ def reset_password(request):
 	if password != password_confirm:
 		errors_pass.append("Passwords do not match\n")
 
+	if app_user.last_password is not None:
+		if check_password(password, app_user.last_password):
+			errors_pass.append("Password is the same as last password\n")
+	
+	if check_password(password, app_user.password):
+		errors_pass.append("Wow you found your current password!\n")
+
 	if errors_pass:
 		errors["password"] = errors_pass
 
 	if errors:
 		return Response(errors, status=400)
-		
-	app_user = Users.objects.get(email=email)
+	
+	app_user.last_password = app_user.password
 	app_user.password = make_password(password)
-	app_user.save(update_fields=["password"])
+	app_user.save(update_fields=["last_password", "password"])
 	
 	return Response(
 	{
@@ -124,6 +170,5 @@ def reset_password(request):
 		"user":
 		{
 			"email": app_user.email,
-			"code": cache.get(app_user.email)
 		}
 	}, status=201 )

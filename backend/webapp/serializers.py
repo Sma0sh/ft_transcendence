@@ -4,7 +4,7 @@ from webapp.models import Workspace, Users, Project, Project_member, Task, Works
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Users
-        fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+        fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "last_password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
     
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -176,5 +176,13 @@ class ResetPasswordRequestSerealizer(serializers.Serializer):
     password_confirm = serializers.CharField(write_only=True)
 
 class ResetPasswordResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class VerifyCodeRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.CharField()
+
+class VerifyCodeResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()
