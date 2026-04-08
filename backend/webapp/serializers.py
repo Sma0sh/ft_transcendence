@@ -186,3 +186,10 @@ class VerifyCodeRequestSerealizer(serializers.Serializer):
 class VerifyCodeResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()
+
+class ResendCodeRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+
+class ResendCodeResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
