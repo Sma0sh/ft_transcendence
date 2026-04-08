@@ -27,8 +27,11 @@ urlpatterns = [
     path("api/tasks/<int:pk>/", views.TaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
     path("api/login/", views.login_views.login, name='login'),
+    
     path("api/register/", views.register_views.register, name='register'),
-    path("api/check_email/", views.forgot_views.check_email, name='check_email'),
-    path("api/reset_password/", views.forgot_views.reset_password, name='reset_password'),
-    path("api/check_code/", views.forgot_views.check_code, name='check_code'),
+
+    path("api/request/", views.forgot_views.request, name='request'),
+    path("api/reset/", views.forgot_views.reset, name='reset'),
+    path("api/verify/", views.forgot_views.verify, name='verify'),
+    path("api/resend/", views.forgot_views.resend, name='resend'),
 ]

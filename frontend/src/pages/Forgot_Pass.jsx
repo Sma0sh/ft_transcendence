@@ -46,6 +46,27 @@ function ForgotPassword() {
     }
   }
 
+  const handleResend = async () => {
+    
+    try {
+      const response = await fetch('http://localhost:8000/api/request/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok)
+      {
+        setErrors(data)
+      }
+
+    } catch (err) {
+      console.log(err)
+			setErrors({ general: ["Network error - is backend running?"] });
+    }
+  }
 
 	const handleSubmit = async (e) => {
 		e.preventDefault()
@@ -54,7 +75,7 @@ function ForgotPassword() {
 
 		try {
       if (step === 1) {
-        const response = await fetch('http://localhost:8000/api/check_email/', {
+        const response = await fetch('http://localhost:8000/api/request/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
@@ -74,7 +95,7 @@ function ForgotPassword() {
       }
 
       else if (step === 2) {
-        const response = await fetch('http://localhost:8000/api/check_code/', {
+        const response = await fetch('http://localhost:8000/api/verify/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
@@ -94,7 +115,7 @@ function ForgotPassword() {
       }
 
       else if (step === 3) {
-        const response = await fetch('http://localhost:8000/api/reset_password/', {
+        const response = await fetch('http://localhost:8000/api/reset/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
@@ -176,6 +197,11 @@ function ForgotPassword() {
                 required
                 disabled={loading}
               />
+
+              <button type="button" onClick={handleResend}>
+                {"Resend Code"}
+              </button>
+
             </div>
 
             {errors.code && (

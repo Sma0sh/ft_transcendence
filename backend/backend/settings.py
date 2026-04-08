@@ -194,15 +194,13 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Email Configurations
 
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_PORT = 587
-# EMAIL_USE_TLS = True
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_HOST_USER = os.environ.get('EMAIL_SUPPORT')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_SUPPORT_PASSWORD')
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
 
-# EMAIL_HOST_USER = 'email@gmail.com'
-# EMAIL_HOST_PASSWORD = 'app_password'
-# DEFAULT_FROM_EMAIL = 'email@gmail.com'
-
-EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
-EMAIL_FILE_PATH = '/app/email'
-DEFAULT_FROM_EMAIL = 'noreply@07.com'
+# EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+# EMAIL_FILE_PATH = '/app/email'
+# DEFAULT_FROM_EMAIL = 'noreply@07.com'

@@ -16,7 +16,8 @@ urlpatterns = [
     path("", include(router.urls)),
     path("login/", login_views.login, name="login"),
     path("register/", register_views.register, name="register"),
-    path("check_email/", forgot_views.check_email, name="check_email"),
-    path("reset_password/", forgot_views.reset_password, name="reset_password"),
-    path("check_code/", forgot_views.check_code, name="check_code"),
+    path("request/", forgot_views.request, name="request"),
+    path("reset/", forgot_views.reset, name="reset"),
+    path("verify/", forgot_views.verify, name="verify"),
+    path("resend/", forgot_views.resend, name="resend"),
 ]

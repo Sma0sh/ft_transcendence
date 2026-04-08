@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer, VerifyCodeRequestSerealizer, VerifyCodeResponseSerealizer
+from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer, VerifyCodeRequestSerealizer, VerifyCodeResponseSerealizer, ResendCodeRequestSerealizer, ResendCodeResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -33,7 +33,7 @@ import random
 	}
 )
 @api_view(["POST"])
-def check_email(request):
+def request(request):
 	email = request.data.get('email')
 
 	errors = {}
@@ -45,13 +45,12 @@ def check_email(request):
 		return Response(errors, status=400)
 		
 	app_user = Users.objects.get(email=email)
+
 	code = random.randint(100000, 999999)
-
-	cache.set(app_user.email, code, timeout=900)
-
+	cache.set(app_user.email, code, timeout=900) #900 = 15 mins
 	send_mail(
 		"New Password",
-		f"To continue password reset please use this code as verification {code}",
+		f"To continue please use this code {code} for verification.",
 		None,
 		[app_user.email],
 		fail_silently=False,
@@ -79,7 +78,7 @@ def check_email(request):
 	}
 )
 @api_view(["POST"])
-def check_code(request):
+def verify(request):
 	email = request.data.get('email')
 	code = request.data.get('code')
 
@@ -103,6 +102,47 @@ def check_code(request):
 		}
 	}, status=201 )
 
+#2.1. Resend code method
+
+@extend_schema(
+	summary="Check if the user exists",
+	description="Search the database for the provided email address",
+	request=ResendCodeRequestSerealizer,
+	responses={
+	 	201: ResendCodeResponseSerealizer,
+	 	401: None,
+	 	404: None,
+	}
+)
+def resend(request):
+	email = request.data.get('email')
+
+	app_user = Users.objects.get(email=email)
+
+	if cache.get(app_user.email) is not None:
+		errors["code"] = ["Please wait the designated 15 mins before asking for a new code\n"]
+
+	if errors:
+		return Response(errors, status=400)
+
+	code = random.randint(100000, 999999)
+	cache.set(app_user.email, code, timeout=900)
+	send_mail(
+		"New Password",
+		f"To continue please use this code {code} for verification.",
+		None,
+		[app_user.email],
+		fail_silently=False,
+	)
+
+	return Response(
+	{
+		"success": True,
+		"user":
+		{
+			"email": app_user.email,
+		}
+	}, status=201 )
 
 #3.If yes reset password
 
@@ -117,7 +157,7 @@ def check_code(request):
 	}
 )
 @api_view(["POST"])
-def reset_password(request):
+def reset(request):
 	email = request.data.get('email')
 	password = request.data.get('password')
 	password_confirm = request.data.get('password_confirm')
