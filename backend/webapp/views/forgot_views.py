@@ -114,6 +114,7 @@ def verify(request):
 	 	404: None,
 	}
 )
+@api_view(["POST"])
 def resend(request):
 	email = request.data.get('email')
 
