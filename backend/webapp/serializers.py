@@ -4,7 +4,7 @@ from webapp.models import Workspace, Users, Project, Project_member, Task, Works
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Users
-        fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+        fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "last_password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
     
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -155,9 +155,41 @@ class LoginResponseSerealizer(serializers.Serializer):
 class RegisterRequestSerealizer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True)
     first_name = serializers.CharField()
     last_name = serializers.CharField()
 
 class RegisterResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class CheckEmailRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+
+class CheckEmailResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class ResetPasswordRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True)
+
+class ResetPasswordResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class VerifyCodeRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.CharField()
+
+class VerifyCodeResponseSerealizer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.EmailField()
+
+class ResendCodeRequestSerealizer(serializers.Serializer):
+    email = serializers.EmailField()
+
+class ResendCodeResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()

@@ -89,6 +89,13 @@ const handleChange = (e) => {
             onChange={handleChange}
             required />
         </div>
+        
+        <div className="forgot-pass">
+						<span>
+						  <a href="/forgot_password">Forgot Password?</a>
+						</span>
+				</div>
+
         <button type="submit" disabled={loading}>
           {loading ? 'Signing In...' : 'Sign In'}
         </button>

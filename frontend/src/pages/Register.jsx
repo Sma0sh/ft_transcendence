@@ -12,36 +12,6 @@ async function getIP() {
 
 getIP();
 
-function isPasswordValid(password, password_confirm) {
-	console.log(password);
-	console.log(password_confirm);
-	if (password !== password_confirm)
-		return "Passwords do not match";
-
-	for (let char of password)
-		if (char === ' ' || char === '\t' || char === '\n')
-				return "Password cannot contain whitespace";
-		
-	if (password.length < 8)
-		return "Password must be at least 8 characters";
-
-	const specialChars = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~";
-
-	if (![...password].some(c => c >= 'A' && c <= 'Z'))
-		return "Password must include at least one uppercase letter";
-
-	if (![...password].some(c => c >= 'a' && c <= 'z'))
-		return "Password must include at least one lowercase letter";
-
-	if (![...password].some(c => c >= '0' && c <= '9'))
-		return "Password must include at least one number";
-
-	if (![...password].some(c => specialChars.includes(c)))
-		return "Password must include at least one special character";
-
-	return null;
-}
-
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
 	const [formData, setFormData] = useState({
@@ -54,7 +24,7 @@ function Register({ setIsAuthenticated, setUser }){
 		knowPrivacy: false
 	})
 	const [loading, setLoading] = useState(false)
-	const [error, setError] = useState('')
+	const [errors, setErrors] = useState({});
 
 	const handleChange = (e) => {
 		const { name, type, value, checked } = e.target;
@@ -68,14 +38,7 @@ function Register({ setIsAuthenticated, setUser }){
 	const handleSubmit = async (e) => {
 		e.preventDefault()
 		setLoading(true)
-		setError('')
-
-		const errorMsgPassword = isPasswordValid(formData.password, formData.password_confirm);
-		if (errorMsgPassword) {
-			setError(errorMsgPassword)
-		 	setLoading(false)
-			return 
-		}
+		setErrors('')
 
 		try {
 			const response = await fetch('http://localhost:8000/api/register/', {
@@ -101,10 +64,10 @@ function Register({ setIsAuthenticated, setUser }){
 					setIsAuthenticated(true)
 					navigate('/home')
 			} else {
-				setError(data.error || 'Register failed')
+				setErrors(data)
 			}
 		} catch (err) {
-			setError('Network error - is backend running?')
+			setErrors({ general: ["Network error - is backend running?"] });
 		} finally {
 			setLoading(false)
 		}
@@ -114,7 +77,17 @@ function Register({ setIsAuthenticated, setUser }){
 		<div className="login-container">
 			<label>Register to OL'7</label>
 			<form onSubmit={handleSubmit}>
-				{error && <div className="error-message">{error}</div>}
+
+				{errors.general && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.general.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
+
 				<div>
 					<input
 						type="email"
@@ -124,6 +97,17 @@ function Register({ setIsAuthenticated, setUser }){
 						onChange={handleChange}
 						required />
 				</div>
+
+				{errors.email && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.email.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
+
 				<div>
 					<input className="dual_input"
 						type="text"
@@ -156,6 +140,17 @@ function Register({ setIsAuthenticated, setUser }){
 						onChange={handleChange}
 						required />
 				</div>
+
+				{errors.password && (
+				<div className="error-container">
+					<ul className="error-text">
+					{errors.password.map((err, i) => (
+						<li key={i}>{err}</li>
+					))}
+					</ul>
+				</div>
+				)}
+				
 				<div>
 					<label className="custom-checkbox-label">
 						<input
@@ -166,7 +161,7 @@ function Register({ setIsAuthenticated, setUser }){
 						required />
 						<span className="label-text">
 						I confirm that I have read, consent and agree to OL'7’s 
-						<a href="#"> Terms&Conditions</a> and <a href="#">Privacy Policy</a>.
+						<a href="/terms_of_service" target="_blank"> Terms&Conditions</a> and <a href="/privacy_policy" target="_blank">Privacy Policy</a>.
 						</span>
 					</label>
 				</div>
