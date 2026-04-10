@@ -143,4 +143,29 @@ button:disabled {
   cursor: pointer;
 }
 
+.error-container {
+  background-color: #fdecea;   
+  border: 2px solid #f5c6cb;   
+  padding: 3px 0px;
+  border-radius: 15px;
+  margin-top: 10px;
+}
 
+.error-text {
+  color: #b71c1c;              
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.forgot-pass {
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  text-align: right;
+}
+
+.forgot-email-des {
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  text-align: left;
+}
