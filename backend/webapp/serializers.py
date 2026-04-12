@@ -21,7 +21,7 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
             'email': data.get('email'),
             'workspaces': data.get('workspaces'),
         }
-        if context.get('workspace_colleague'):
+        if context.get('workspace_colleague') or context.get('project_colleague'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['projects'] = data.get('projects')
@@ -66,6 +66,7 @@ class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
             'name': data.get('name'),
             'owner': data.get('owner'),
             'workspace_members': data.get('workspace_members'),
+            'enterprise': data.get('enteprise'),
         }
         return {'id': data.get('id'),}
 

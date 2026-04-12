@@ -94,7 +94,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         #"rest_framework.throttling.AnonRateThrottle",
         #"rest_framework.throttling.UserRateThrottle",
-        "webapp.api_key.throttle.APIKeyRateThrottle"
+        #"webapp.api_key.throttle.APIKeyRateThrottle"
     ],
     "DEFAULT_THROTTLE_RATES": {
         #"anon": "100000/day",
