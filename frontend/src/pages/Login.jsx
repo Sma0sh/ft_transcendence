@@ -1,32 +1,32 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
-import { setToken } from '../services/api.service'
+import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
 import '../index.css'
 
 async function getIP() {
   fetch('https://api.ipify.org/')
-  .then((res) => res.text())
-  .then((ip) => console.log(ip))
-  .catch((err) => console.log(err))
+    .then((res) => res.text())
+    .then((ip) => console.log(ip))
+    .catch((err) => console.log(err))
 }
 
 getIP();
 
-function Login({ setIsAuthenticated, setUser }){
-	const navigate = useNavigate()
-	const [formData, setFormData] = useState({
-		email: '',
-		password: ''
-	})
-	const [loading, setLoading] = useState(false)
-	const [error, setError] = useState('')
+function Login({ setIsAuthenticated, setUser }) {
+  const navigate = useNavigate()
+  const [formData, setFormData] = useState({
+    email: '',
+    password: ''
+  })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-const handleChange = (e) => {
-	setFormData({
-		...formData,
-		[e.target.name]: e.target.value
-	})}
-
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    })
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -50,10 +50,17 @@ const handleChange = (e) => {
         if (data.token) {
           setToken(data.token)
         }
-        // Save user data
-        localStorage.setItem('user', JSON.stringify(data.user))
-        // Update auth state and navigate
-        setUser(data.user)
+
+        if (data.user) {
+          const contextLists = await getUserContextLists(data.user.id)
+          const sessionUser = {
+            ...data.user,
+            contextLists,
+          }
+          localStorage.setItem('user', JSON.stringify(sessionUser))
+          saveCachedUser(sessionUser)
+          setUser(sessionUser)
+        }
         setIsAuthenticated(true)
         navigate('/home')
       } else {

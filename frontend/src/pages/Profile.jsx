@@ -1,42 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { getSelfUser } from '../services/api.service'
-import { UsersWorkspaceList } from '../components/lists/Workspaces'
-import { UsersProjectList } from '../components/lists/Projects'
-import { UsersTaskList } from '../components/lists/Tasks'
+import { Link } from 'react-router-dom'
 import '../index.css'
-import { getEnterprise } from '../services/api.service'
-
-function UsersEnterpriseList() {
-
-  const [enterprises, setEnterprises] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-    useEffect(() => {
-        const loadEnterprises = async () => {
-            try {
-                const data = await getEnterprise()
-                setEnterprises(Array.isArray(data) ? data.filter((item) => item && item.id) : [])
-            } catch (err) {
-                setError(err.message || 'Failed to load Enterprises')
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        loadEnterprises()
-    }, [])
-  
-  if (loading) return <div>Loading...</div>
-  if (error) return <div>Error: {error}</div>
-  
-  return (
-    <ul>
-      {enterprises.map(ws => <li key={ws.id}>{ws.name}</li>)}
-    </ul>
-  )
-}
+import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
@@ -52,8 +18,19 @@ function Profile({ user, onLogout }){
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const data = await getSelfUser()
-                setProfileUser(Array.isArray(data) ? (data[0] || null) : data)
+                const data = await getSelfUserCached()
+                let thisUser = Array.isArray(data) ? (data[0] || null) : data
+                if (thisUser && !thisUser.contextLists) {
+                    const contextLists = await getUserContextLists(thisUser.id)
+                    thisUser = {
+                        ...thisUser,
+                        contextLists,
+                    }
+                    // Keep both caches in sync so other pages can read enriched user data.
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
+                }
+                setProfileUser(thisUser)
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -63,36 +40,67 @@ function Profile({ user, onLogout }){
         loadUser()
     }, [])
 
-
+    // prevent undifined behavior from the lists
+    const contextLists = profileUser?.contextLists || {}
+    const enterprises = contextLists.enterprises || []
+    const workspaces = contextLists.workspaces || []
+    const projects = contextLists.projects || []
+    const tasks = contextLists.tasks || []
 
     return (
         <>
-        <div>
-            <h1>Welcome to your profile page</h1>
-            {user && <p>Logged in as: <strong>{[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email}</strong></p>}
-            <button onClick={handleLogout}>Logout</button>	
-            <h2>Go back home</h2>
-            <button onClick={() => navigate('/home')}>Home</button>		
-            <h2>Your profile</h2>
-            
-            {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-            {!loading && !error && (
-                !profileUser ? (
-                    <p>No information about user.</p>
-                ) : (
-                <ul>
-                    <li><strong>First name:</strong> {profileUser.first_name || '-'}</li>
-                    <li><strong>Last name:</strong> {profileUser.last_name || '-'}</li>
-                    <li><strong>Email:</strong> {profileUser.email || '-'}</li>
-                    <li><strong>Enterprise:</strong> <UsersEnterpriseList /></li>
-                    <li><strong>Workspaces:</strong> <UsersWorkspaceList /></li>
-                    <li><strong>Projects:</strong> <UsersProjectList /></li>
-                    <li><strong>Tasks:</strong> <UsersTaskList /></li>
-                </ul>
-                )
-            )}
-        </div>
+            <div>
+                <h1>Welcome to your profile page</h1>
+                <button onClick={() => navigate('/home')}>Home</button>
+                <button onClick={handleLogout}>Logout</button>
+                <h2>Your profile</h2>
+
+                {loading && <p>Loading...</p>}
+                {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+                {!loading && !error && (
+                    !profileUser ? (
+                        <p>No information about user.</p>
+                    ) : (
+                        <ul>
+                            <li><strong>First name:</strong> {profileUser.first_name || '-'}</li>
+                            <li><strong>Last name:</strong> {profileUser.last_name || '-'}</li>
+                            <li><strong>Email:</strong> {profileUser.email || '-'}</li>
+                            <li><strong>Enterprise:</strong></li>
+                            <ul>
+                                {enterprises.map((obj) => (
+                                    <li key={obj.id}>
+                                        <Link to={`/enterprise/${obj.id}`}>{obj.name}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <li><strong>Workspaces:</strong></li>
+                            <ul>
+                                {workspaces.map((obj) => (
+                                    <li key={obj.id}>
+                                        <Link to={`/workspaces/${obj.id}`}>{obj.name}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <li><strong>Projects:</strong></li>
+                            <ul>
+                                {projects.map((obj) => (
+                                    <li key={obj.id}>
+                                        <Link to={`/projects/${obj.id}`}>{obj.name}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <li><strong>Tasks:</strong></li>
+                            <ul>
+                                {tasks.map((obj) => (
+                                    <li key={obj.id}>
+                                        <Link to={`/tasks/${obj.id}`}>{obj.name}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </ul>
+                    )
+                )}
+            </div>
         </>
     )
 }
