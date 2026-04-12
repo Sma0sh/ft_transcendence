@@ -35,6 +35,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
 ############# just some info to work with
         enterprise, _ = Enterprise.objects.get_or_create(name="42")
+        enterprise2, _ = Enterprise.objects.get_or_create(name="not 42")
         user_create('admin','admin', 'admin','1234', is_superuser=True)
         users = [
             user_create('user','1', 'user.1@42.com','1234'),
@@ -46,10 +47,10 @@ class Command(BaseCommand):
         Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[0], role='admin')
         Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[1])
         Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[2])
-        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[3], role='editor')
-        Enterprise_member.objects.get_or_create(enterprise=enterprise, user=users[4])
+        Enterprise_member.objects.get_or_create(enterprise=enterprise2, user=users[3], role='editor')
+        Enterprise_member.objects.get_or_create(enterprise=enterprise2, user=users[4])
         workspace1, _ = Workspace.objects.get_or_create(enterprise=enterprise, name='team1', owner=users[0])
-        workspace2, _ = Workspace.objects.get_or_create(enterprise=enterprise, name='team2', owner=users[3])
+        workspace2, _ = Workspace.objects.get_or_create(enterprise=enterprise2, name='team2', owner=users[3])
         Workspace_member.objects.get_or_create(workspace=workspace1, user=users[0], role='admin')
         Workspace_member.objects.get_or_create(workspace=workspace1, user=users[1], role='member')
         Workspace_member.objects.get_or_create(workspace=workspace1, user=users[2], role='member')
