@@ -48,15 +48,11 @@ function UserPage() {
                         <li><strong>Password:</strong> {user.password || 'no visible password'}</li>
                         <li><strong>Workspaces:</strong></li>
                             <ul>
-                                {Array.isArray(userWorkspaces) && userWorkspaces.length > 0 ? (
-                                    userWorkspaces.map((ws) => (
-                                        <li key={ws.id}>
+                                {userWorkspaces.map((ws) => (
+                                    <li key={ws.id}>
                                             <Link to={`/workspaces/${ws.id}`}>{ws.name || `Workspace ${ws.id}`}</Link>
                                         </li>
-                                    ))
-                                ) : (
-                                    <li>No visible workspaces</li>
-                                )} 
+                                    ))} 
                             </ul>
                         <li><strong>Projects:</strong></li>
                             <ul>
