@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member
+from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
@@ -193,3 +194,10 @@ class ResendCodeRequestSerealizer(serializers.Serializer):
 class ResendCodeResponseSerealizer(serializers.Serializer):
     success = serializers.BooleanField()
     user = serializers.EmailField()
+
+User = get_user_model()
+
+class GoogleUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name"]
