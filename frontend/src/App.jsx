@@ -9,7 +9,13 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
 import Tasks from './pages/Tasks'
 import Footer from './components/layout/Footer';
+import EnterprisePage from './pages/Enterprise'
+import WorkspacePage from './pages/Workspace'
+import ProjectPage from './pages/Project'
+import TaskPage from './pages/Task'
+import UserPage from './pages/User'
 import './App.css'
+import {clearToken, clearCachedUser} from './services/api.service'
 
 function RequireAuth({ isAuthenticated, children }) {
   if (!isAuthenticated) {
@@ -36,12 +42,14 @@ function App() {
 		}
 	}, [])
 
-	// Handle logout
-	const handleLogout = () => {
-		localStorage.removeItem('user')
-		setUser(null)
-		setIsAuthenticated(false)
-	}
+  // Handle logout
+  const handleLogout = () => {
+    clearToken()
+    clearCachedUser()
+    localStorage.removeItem('user')
+    setUser(null)
+    setIsAuthenticated(false)
+  }
 
 	return (
     <>
@@ -110,10 +118,66 @@ function App() {
             }
           />
           <Route
-            path="/tasks"
+            path="/enterprise/:enterpriseid"
             element={
               <RequireAuth isAuthenticated={isAuthenticated}>
-                <Tasks user={user} onLogout={handleLogout} />
+                <EnterprisePage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          {/* { <Route
+            path="/:enterpriseid/workspaces"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <WorkspacesAll user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          /> */}
+          <Route
+            path="/workspaces/:workspaceid"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <WorkspacePage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          {/* <Route
+            path="/:enterpriseid/projects"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <ProjectsAll user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />*/}
+          <Route
+            path="/projects/:projectid"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <ProjectPage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          {/* <Route
+            path="/:enterpriseid/tasks"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <TasksAll user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          /> */}
+          <Route
+            path="/tasks/:taskid"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <TaskPage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/users/:userid"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <UserPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />

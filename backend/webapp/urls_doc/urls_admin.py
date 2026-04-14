@@ -11,8 +11,8 @@ urlpatterns = [
     path("api/enterprise/", views.EnterpriseViewSet.as_view({"get": "list", "post": "create"})),
     path("api/enterprise/<int:pk>/", views.EnterpriseViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
-    path("api/Enterprise_member/", views.Enterprise_memberViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/Enterprise_member/<int:pk>/", views.Enterprise_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+    path("api/Enterprise_members/", views.Enterprise_memberViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/Enterprise_members/<int:pk>/", views.Enterprise_memberViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
     path("api/users/", views.UsersViewSet.as_view({"get": "list", "post": "create"})),
     path("api/users/<int:pk>/", views.UsersViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
