@@ -34,8 +34,6 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 ##3.1.Defenir estado e para que serve
 ##3.2.Atribuir user?
 
-
-
 class CanManageTasks(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated)

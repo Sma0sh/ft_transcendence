@@ -7,6 +7,7 @@ import Privacy_policy from './pages/Privacy_policy'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
+import Tasks from './pages/Tasks'
 import Footer from './components/layout/Footer';
 import './App.css'
 
@@ -60,25 +61,23 @@ function App() {
                 ? <Navigate to="/home" replace />
                 : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
-		  <Route
+          <Route
             path="/forgot_password"
             element={
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
-		  <Route
+          <Route
             path="/terms_of_service"
             element={
               <Terms_of_service />
             }/>
-		  <Route
+          <Route
             path="/privacy_policy"
             element={
               <Privacy_policy />
             }/>
-          {/* <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} /> */}
           <Route
             path="/"
             element={
@@ -107,6 +106,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated}>
                 <Profile user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/tasks"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <Tasks user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
