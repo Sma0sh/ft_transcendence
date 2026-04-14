@@ -49,7 +49,7 @@ function ProjectPage() {
                         <h1><strong>Project: </strong> {project.name || '-'}</h1>
                         <ul>
                             <li><strong>Project id:</strong> {project.id || '-'}</li>
-                            <li><strong>Project workspace:</strong> <Link to={`/${enterpriseid}/workspaces/${project.workspace?.id}`}>{project.workspace?.name || '-'}</Link></li>
+                            <li><strong>Project workspace:</strong> <Link to={`/workspaces/${project.workspace?.id}`}>{project.workspace?.name || '-'}</Link></li>
                             <li><strong>Created at:</strong> {project.created_at}. <strong>Due date:</strong> {project.due_date || 'to be defined'}</li>
                             <li>
                                 <strong>Project members:</strong>
