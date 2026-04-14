@@ -21,12 +21,12 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
             'email': data.get('email'),
             'workspaces': data.get('workspaces'),
         }
-        if context.get('workspace_colleague') or context.get('project_colleague'):
+        if context.get('workspace_member') or context.get('project_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['projects'] = data.get('projects')
             return result
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return result
         requester_id = context.get('requester_user_id')
         return {'id': data.get('id'),} ## if necessary change to return id and email
@@ -56,17 +56,17 @@ class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
             return data
         if context.get('show_all'):
             return data
-        if context.get('workspace_colleague'):
+        if context.get('workspace_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 return data
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return {
             'id': data.get('id'),
             'name': data.get('name'),
             'owner': data.get('owner'),
             'workspace_members': data.get('workspace_members'),
-            'enterprise': data.get('enteprise'),
+            'enterprise': data.get('enterprise'),
         }
         return {'id': data.get('id'),}
 
@@ -97,11 +97,11 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
         }
         if context.get('show_all') or context.get('project_member'):
             return data
-        if context.get('workspace_colleague'):
+        if context.get('workspace_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['project_members'] = data.get('project_members')
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return result
         return {'id': data.get('id'),}
 

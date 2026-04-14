@@ -87,5 +87,5 @@ class Enterprise_memberViewSet(viewsets.ModelViewSet):
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
-        context['enterprise_colleague'] = True
+        context['enterprise_member'] = True
         return context

@@ -150,5 +150,11 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
-        context['workspace_colleague'] = True
+        context['workspace_member'] = True
+        if self.request.user and self.request.user.is_authenticated:
+            try:
+                app_user = Users.objects.get(auth_user=self.request.user)
+                context['requester_user_id'] = app_user.id
+            except Users.DoesNotExist:
+                pass
         return context
