@@ -77,6 +77,7 @@ class TaskViewSet(viewsets.ModelViewSet):
             | Q(assigned_to=app_user)
             | Q(project__project_members__user=app_user)
             | Q(project__workspace__workspace_members__user=app_user)
+            | Q(project__workspace__owner=app_user)
             | Q(project__workspace__enterprise__enterprise_members__user=app_user)
         ).distinct()
     
@@ -113,13 +114,17 @@ class TaskViewSet(viewsets.ModelViewSet):
                         user=app_user,
                         workspace__workspace_projects__tasks=requested_task
                     ).exists()
+                    same_wsp_owner = Workspace.objects.filter(
+                        owner=app_user,
+                        workspace_projects__tasks=requested_task
+                    ).exists()
                     same_ent = Enterprise_member.objects.filter(
                         user=app_user,
                         enterprise__enterprise_workspaces__workspace_projects__tasks=requested_task
                     ).exists()
                     if same_prj:
                         context['project_member'] = True
-                    elif same_wsp:
+                    elif same_wsp or same_wsp_owner:
                         context['workspace_member'] = True
                     elif same_ent:
                         context['enterprise_member'] = True
