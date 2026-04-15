@@ -24,15 +24,18 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 # PUT /api/tasks/{id}/ (status, assignees, etc.)
 # DELETE /api/tasks/{id}/
 
-
 #TOdO:
 #1.Capacidade de adicionar e guardar task
 ##1.1.Adicionar&Guardar
-##1.2.Vizualizar?
+##1.2.Editar
 #2.Confirmar se outro user com permissoes de ve o task (no need for real time)
 #3.Alterar estado da task e atribuir user
 ##3.1.Defenir estado e para que serve
 ##3.2.Atribuir user?
+##3 forms
+#1 to add new task
+#2 to edit task information
+#3 to assing new users
 
 class CanManageTasks(BasePermission):
     def has_permission(self, request, view):
@@ -135,3 +138,4 @@ class TaskViewSet(viewsets.ModelViewSet):
                         context['enterprise_member'] = True
                 context['requester_user_id'] = app_user.id
         return context
+

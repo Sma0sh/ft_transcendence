@@ -7,7 +7,6 @@ import Privacy_policy from './pages/Privacy_policy'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
-import Tasks from './pages/Tasks'
 import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
