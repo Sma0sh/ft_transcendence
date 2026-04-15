@@ -56,6 +56,10 @@ class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
             return data
         if context.get('show_all') or context.get('workspace_member'):
             return data
+        if context.get('workspace_member'):
+            requester_id = context.get('requester_user_id')
+            if requester_id:
+                return data
         if context.get('enterprise_member'):
             return {
             'id': data.get('id'),
@@ -99,10 +103,7 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['project_members'] = data.get('project_members')
-            return result
         if context.get('enterprise_member'):
-            return result
-        if context.get('requester_user_id'):
             return result
         return {'id': data.get('id'),}
 
