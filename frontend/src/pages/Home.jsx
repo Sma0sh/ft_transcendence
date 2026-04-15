@@ -17,8 +17,6 @@ function Home({ user, onLogout }){
 			<button onClick={handleLogout}>Logout</button>			
 			<h2>What do you want to do:</h2>
 			<button onClick={() => navigate('/profile')}>Go to Profile</button>
-			<br></br>
-			<button onClick={() => navigate('/tasks')}>My Tasks</button>
       	</div>
 		</>
 	)
