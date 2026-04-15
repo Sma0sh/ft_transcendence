@@ -50,7 +50,8 @@ function ProjectPage() {
                         <ul>
                             <li><strong>Project id:</strong> {project.id || '-'}</li>
                             <li><strong>Project workspace:</strong> <Link to={`/workspaces/${project.workspace?.id}`}>{project.workspace?.name || '-'}</Link></li>
-                            <li><strong>Created at:</strong> {project.created_at}. <strong>Due date:</strong> {project.due_date || 'to be defined'}</li>
+                            <li><strong>Created by:</strong> {[project.owner?.first_name, project.owner?.last_name].filter(Boolean).join(' ') || project.owner?.email || '-'}</li>
+                            <li><strong>Created at:</strong> {project.created_at || '-'} . <strong>Due date:</strong> {project.due_date || 'to be defined'}</li>
                             <li>
                                 <strong>Project members:</strong>
                                 {projectMembers.length > 0 ? (
