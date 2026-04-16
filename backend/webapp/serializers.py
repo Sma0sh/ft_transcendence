@@ -22,12 +22,12 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
             'email': data.get('email'),
             'workspaces': data.get('workspaces'),
         }
-        if context.get('workspace_colleague') or context.get('project_colleague'):
+        if context.get('workspace_member') or context.get('project_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['projects'] = data.get('projects')
             return result
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return result
         requester_id = context.get('requester_user_id')
         return {'id': data.get('id'),} ## if necessary change to return id and email
@@ -55,19 +55,19 @@ class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
         action = context.get('action')
         if action in ('create', 'update', 'partial_update'):
             return data
-        if context.get('show_all'):
+        if context.get('show_all') or context.get('workspace_member'):
             return data
-        if context.get('workspace_colleague'):
+        if context.get('workspace_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 return data
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return {
             'id': data.get('id'),
             'name': data.get('name'),
             'owner': data.get('owner'),
             'workspace_members': data.get('workspace_members'),
-            'enterprise': data.get('enteprise'),
+            'enterprise': data.get('enterprise'),
         }
         return {'id': data.get('id'),}
 
@@ -81,9 +81,10 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
     workspace = WorkspaceSerializer(many=False, read_only=True)
+    owner = UsersSerializer(many=False, read_only=True)
     class Meta:
         model = Project
-        fields = ["id", "workspace", "name", "description", "project_members","created_at", "due_date"]
+        fields = ["id", "workspace", "name", "description", "owner", "project_members","created_at", "due_date"]
     def to_representation(self, instance):
         data = super().to_representation(instance)
         context = self.context or {}
@@ -95,14 +96,15 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
             'workspace': data.get('workspace'),
             'name': data.get('name'),
             'description': data.get('description'),
+            'owner': data.get('owner'),
         }
         if context.get('show_all') or context.get('project_member'):
             return data
-        if context.get('workspace_colleague'):
+        if context.get('workspace_member'):
             requester_id = context.get('requester_user_id')
             if requester_id:
                 result['project_members'] = data.get('project_members')
-        if context.get('enterprise_colleague'):
+        if context.get('enterprise_member'):
             return result
         return {'id': data.get('id'),}
 
@@ -143,6 +145,8 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
                 result['status'] = data.get('status')
                 result['priority'] = data.get('priority')
         if context.get('enterprise_member'):
+            return result
+        if context.get('requester_user_id'):
             return result
         return {'id': data.get('id'),}
 

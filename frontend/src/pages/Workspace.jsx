@@ -61,7 +61,7 @@ function WorkspacePage() {
                                 <ul>
                                     {workspaceProjects.map((project) => (
                                         <li key={project.id}>
-                                             <Link to={`/projects/${project.id}`}>{[project.name] || '-'}</Link>
+                                             <Link to={`/projects/${project.id}`}>{project.name || '-'}</Link>
                                         </li>
                                     ))}
                                 </ul>

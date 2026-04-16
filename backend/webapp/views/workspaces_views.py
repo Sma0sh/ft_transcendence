@@ -115,7 +115,8 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
                     user=app_user,
                     workspace=requested_wsp
                     ).exists()
-                    if same_workspace:
+                    same_workspace_owner = requested_wsp.owner_id == app_user.id
+                    if same_workspace or same_workspace_owner:
                         context['workspace_member'] = True
                     else:
                         context['enterprise_member'] = True  
@@ -143,12 +144,23 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
             user=app_user
         ).values_list('workspace_id', flat=True)
 
+        owner_workspaces = Workspace.objects.filter(
+            owner=app_user
+        ).values_list('id', flat=True)
+
         return Workspace_member.objects.filter(
-            workspace_id__in=user_workspaces
+            Q(workspace_id__in=user_workspaces)
+            | Q(workspace_id__in=owner_workspaces)
         ).order_by("id")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
-        context['workspace_colleague'] = True
+        context['workspace_member'] = True
+        if self.request.user and self.request.user.is_authenticated:
+            try:
+                app_user = Users.objects.get(auth_user=self.request.user)
+                context['requester_user_id'] = app_user.id
+            except Users.DoesNotExist:
+                pass
         return context
