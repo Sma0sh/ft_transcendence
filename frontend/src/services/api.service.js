@@ -1,5 +1,5 @@
 
-const API_BASE = 'http://localhost:8000/api'
+const API_BASE = '/api'
 const USER_CACHE_KEY = 'selfUserCache'
 const USER_CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 let selfUserInFlight = null
