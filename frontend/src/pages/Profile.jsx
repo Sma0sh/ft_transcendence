@@ -10,26 +10,64 @@ function Profile({ user, onLogout }){
     const [profileUser, setProfileUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [errorPop, setErrorPop] = useState('')
     //popup
-    const [showPopup, setShowPopup] = useState(false);
-    const [formData, setFormData] = useState({
+    const [showPopupAddTask, setShowPopupAddTask] = useState(false);
+    const [formDataAddTask, setFormDataAddTask] = useState({
+        email: "",
         name: "",
         description: "",
-        status: "todo",
-        priority: 0
+        priority: 0,
+        dueDate: ""
     })
 
-    function handleChange(e) {
+    useEffect(() => {
+        const loadUser = async () => {
+            const data = await getSelfUserCached();
+
+            setFormDataAddTask((prev) => ({
+                ...prev,
+                email: data.email,
+            }));
+        };
+        loadUser();
+    }, []);
+
+    function handleChangeAddTask(e) {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
+        setFormDataAddTask({
+            ...formDataAddTask,
             [name]: value
         });
     }
 
-    function handleSubmit(e) {
-        e.preventDefault();
-        console.log(formData);
+    const handleSubmitAddTask = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setErrorPop('')
+    
+        try {
+            const response = await fetch('http://localhost:8000/api/taskCreate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formDataAddTask)
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupAddTask(false);
+            } else {
+                setErrorPop(data)
+            }
+        } catch (err) {
+            setErrorPop('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
 
     const handleLogout = () => {
@@ -77,7 +115,7 @@ function Profile({ user, onLogout }){
                 <div className='buttons'>
                     <button onClick={() => navigate('/home')}>Home</button>
                     <button onClick={handleLogout}>Logout</button>
-                    <button onClick={() => setShowPopup(true)}> Add Task </button>
+                    <button onClick={() => setShowPopupAddTask(true)}> Add Task </button>
                 </div>
                 <h2>Your profile</h2>
 
@@ -129,36 +167,49 @@ function Profile({ user, onLogout }){
                 )}
 
                 {/* Popup Task */}
-                {showPopup && (
+                {showPopupAddTask && (
                     <div className='overlay'>
                         <div className='popup'>
-                            <form onSubmit={handleSubmit}>
+                            <h3>Create Task</h3>
 
+                            <form onSubmit={handleSubmitAddTask}>
+                            {error && <div className="error">{error}</div>}
                                 <input
                                     type="text"
                                     name="name"
                                     placeholder="Name"
-                                    value={formData.name}
-                                    onChange={handleChange}
+                                    value={formDataAddTask.name}
+                                    onChange={handleChangeAddTask}
+                                    required
                                 />
 
                                 <textarea
                                     name="description"
                                     placeholder="Description"
-                                    value={formData.description}
-                                    onChange={handleChange}
+                                    value={formDataAddTask.description}
+                                    onChange={handleChangeAddTask}
+                                    required
                                 />
 
                                 <input
                                     type="number"
                                     name="priority"
-                                    value={formData.priority}
-                                    onChange={handleChange}
+                                    value={formDataAddTask.priority}
+                                    onChange={handleChangeAddTask}
+                                    required
+                                />
+
+                                <input
+                                    type="date"
+                                    name="dueDate"
+                                    value={formDataAddTask.dueDate}
+                                    onChange={handleChangeAddTask}
+                                    required
                                 />
 
                                 <div className="buttons">
-                                    <button type="submit">Add</button>
-                                    <button type="button" onClick={() => setShowPopup(false)}> Close </button>
+                                    <button type="submit"> Add </button>
+                                    <button type="button" onClick={() => setShowPopupAddTask(false)}> Close </button>
                                 </div>
                             </form>
                         </div>

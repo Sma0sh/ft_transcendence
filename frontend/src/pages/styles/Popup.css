@@ -14,7 +14,7 @@
     background: white;
     padding: 20px;
     border-radius: 10px;
-    width: 300px;
+    width: auto;
     text-align: center;
 }
 .popup input,
@@ -55,6 +55,23 @@
     border: 1px dashed #999;
     background: none;
     cursor: pointer;
+}
+
+.user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.remove-btn {
+    color: red;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
 }
 
 .buttons {

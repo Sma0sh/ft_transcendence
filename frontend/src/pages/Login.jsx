@@ -77,7 +77,7 @@ function Login({ setIsAuthenticated, setUser }) {
     <div className="login-container">
       <label>Login to OL'7</label>
       <form onSubmit={handleSubmit}>
-        {error && <div className="error-message">{error}</div>}
+        {error && <div className="error">{error}</div>}
         <div>
           <input
             type="text"

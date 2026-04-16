@@ -1,9 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getTaskById } from '../services/api.service'
+import { getAllUsers, getTaskById } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import './styles/Popup.css'
-
-const USERS = ["TEST 2", "TEST 3", "TEST 1", "TEST 4"];
 
 function TaskPage() {
     const navigate = useNavigate()
@@ -15,45 +13,65 @@ function TaskPage() {
     const [error, setError] = useState('')
     const {taskid} = useParams()
     //popup edit
-    const [showPopup, setShowPopup] = useState(false);
-    const [formData, setFormData] = useState({
+    const [errorEdit, setErrorEdit] = useState('')
+    const [showPopupEditTask, setShowPopupEditTask] = useState(false);
+    const [formDataEditTask, setFormDataEditTask] = useState({
+        id: taskid,
         name: "",
         description: "",
         status: "",
-        priority: 0
+        priority: -1,
+        dueDate: "",
 	})
     //popup users
-    const [showPopupSec, setShowPopupSec] = useState(false);
-    const [assignees, setAssignees] = useState([""]);
+    const [showPopupMangUsers, setShowPopupMangUsers] = useState(false);
+    const [assignees, setAssignees] = useState([]);
+    const [allUsers, setAllUsers] = useState([]);
+    const [addSlots, setAddSlots] = useState([]);
 
     //popup edit
-    function handleChange(e) {
+    function handleChangeEditTask(e) {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
+        setFormDataEditTask({
+            ...formDataEditTask,
             [name]: value
         });
     }
 
-    function handleSubmit(e) {
-        e.preventDefault();
-        console.log(formData);
+    const handleSubmitEditTask = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setErrorEdit('')
+    
+        try {
+            const response = await fetch('http://localhost:8000/api/taskEdit/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formDataEditTask)
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupEditTask(false);
+            } else {
+                setErrorEdit(data)
+            }
+        } catch (err) {
+            setErrorEdit('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
 
     //popup users
-    function addRow() {
-        setAssignees([...assignees, ""]);
-    }
 
-    function updateRow(index, value) {
-        const updated = [...assignees];
-        updated[index] = value;
-        setAssignees(updated);
-    }
-
-    function confirm() {
+    function handleSubmitMangUsers() {
         console.log("Assigned users:", assignees.filter(Boolean));
-        setShowPopupSec(false);
+        setShowPopupMangUsers(false);
     }
 
     const handleLogout = () => {
@@ -68,6 +86,18 @@ function TaskPage() {
                 setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
                 const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
                 setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+                setFormDataEditTask({
+                    id: taskData.id,
+                    name: taskData.name,
+                    description: taskData.description,
+                    status: taskData.status,
+                    priority: taskData.priority,
+                    dueDate: taskData.due_date,
+                })
+                setAssignees(taskData.assigned_to)
+                const usersData = await getAllUsers()
+                console.log("ALL USERS:", usersData)
+                setAllUsers(usersData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -79,7 +109,7 @@ function TaskPage() {
 
   return (
     <div>
-        <button onClick={() => navigate('/home')}>Home</button>
+        <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
             {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
@@ -106,35 +136,37 @@ function TaskPage() {
                 ))}
 
                 <div className="buttons">
-                    <button onClick={() => setShowPopup(true)}> Edit </button>
-                    <button onClick={() => setShowPopupSec(true)}> Manage Users </button>
+                    <button onClick={() => setShowPopupEditTask(true)}> Edit </button>
+                    <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
                 </div>
 
                 {/* PopUp 1 to edit */}
-                {showPopup && (
+                {showPopupEditTask && (
                     <div className='overlay'>
                         <div className='popup'>
-                            <form onSubmit={handleSubmit}>
+                            <h3>Edit Task</h3>
 
+                            <form onSubmit={handleSubmitEditTask}>
+                            {error && <div className="error">{error}</div>}
                                 <input
                                     type="text"
                                     name="name"
                                     placeholder="Name"
-                                    value={formData.name}
-                                    onChange={handleChange}
+                                    value={formDataEditTask.name}
+                                    onChange={handleChangeEditTask}
                                 />
 
                                 <textarea
                                     name="description"
                                     placeholder="Description"
-                                    value={formData.description}
-                                    onChange={handleChange}
+                                    value={formDataEditTask.description}
+                                    onChange={handleChangeEditTask}
                                 />
 
                                 <select
                                     name="status"
-                                    value={formData.status}
-                                    onChange={handleChange}
+                                    value={formDataEditTask.status}
+                                    onChange={handleChangeEditTask}
                                 >
                                     <option value="todo">To Do</option>
                                     <option value="in_progress">In Progress</option>
@@ -144,53 +176,106 @@ function TaskPage() {
                                 <input
                                     type="number"
                                     name="priority"
-                                    value={formData.priority}
-                                    onChange={handleChange}
+                                    value={formDataEditTask.priority}
+                                    onChange={handleChangeEditTask}
                                 />
 
-                                <p>*Inputs can be left in blank*</p>
+                                <input
+                                    type="date"
+                                    name="dueDate"
+                                    value={formDataEditTask.dueDate}
+                                    onChange={handleChangeEditTask}
+                                />
 
                                 <div className="buttons">
-                                    <button type="submit">Save</button>
-                                    <button type="button" onClick={() => setShowPopup(false)}> Close </button>
+                                    <button type="submit" > Save </button>
+                                    <button type="button" onClick={() => setShowPopupEditTask(false)}> Close </button>
                                 </div>
                             </form>
                         </div>
                     </div>
                 )}
 
-                {/* PopUp 2 to assing user to a certain task */}
-                {showPopupSec && (
+                {/* PopUp 2 to manage users */}
+                {showPopupMangUsers && (
                     <div className="overlay">
                         <div className="popup">
-                            <h3>Users</h3>
+                            <h3>Manage Users</h3>
                             
-                            <div className="assign-list">
-                                {assignees.map((user, i) => {
-                                    const available = USERS.filter(
-                                        (u) => !assignees.includes(u) || u === user
-                                    );
+                                <div className="assign-list">
+                                    {assignees.map((user) => (
+                                        <div key={user.id} className="user-row">
 
-                                    return (
-                                        <select
-                                            key={i}
-                                            value={user}
-                                            onChange={(e) => updateRow(i, e.target.value)}
+                                        <span>
+                                            {[user.first_name, user.last_name]
+                                            .filter(Boolean)
+                                            .join(" ") || user.email}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                            setAssignees((prev) =>
+                                                prev.filter((u) => u.id !== user.id)
+                                            )
+                                            }
                                         >
-                                        <option value="">Assigned User</option>
-                                        {available.map((u) => (
-                                            <option key={u} value={u}> {u} </option>
-                                            ))}
-                                        </select>
-                                    );
-                                })}
+                                            ❌
+                                        </button>
 
-                                <button type="button" className="add-btn" onClick={addRow}> + </button>
-                            </div>
+                                        </div>
+                                    ))}
 
+                                    {addSlots.map((slotId, index) => (
+                                        <div key={slotId} className="user-row">
+                                            <select
+                                                autoFocus
+                                                onChange={(e) => {
+                                                    const user = allUsers.find(
+                                                        (u) => u.id === parseInt(e.target.value)
+                                                    );
+                                                    if (!user) return;
+
+                                                    setAssignees((prev) => {
+                                                        if (prev.some((u) => u.id === user.id)) return prev;
+                                                        return [...prev, user];
+                                                    });
+
+                                                    setAddSlots((prev) =>
+                                                        prev.filter((id) => id !== slotId)
+                                                    );
+                                                }}
+                                            >
+                                                <option value="">Select user</option>
+
+                                                {allUsers
+                                                    .filter((u) => !assignees.some((a) => a.id === u.id))
+                                                    .map((u) => (
+                                                        <option key={u.id} value={u.id}>
+                                                            {u.first_name} {u.last_name}
+                                                        </option>
+                                                ))}
+                                            </select>
+
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        className="add-btn"
+                                        onClick={() =>
+                                            setAddSlots((prev) => [
+                                                ...prev,
+                                                Date.now()
+                                            ])
+                                        }
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                        
                             <div className="buttons">
-                                    <button onClick={confirm}>Confirm</button>
-                                    <button onClick={() => setShowPopupSec(false)}>Cancel</button>
+                                <button onClick={handleSubmitMangUsers}> Confirm </button>
+                                <button onClick={() => setShowPopupMangUsers(false)}> Cancel </button>
                             </div>
                         </div>
                     </div>
