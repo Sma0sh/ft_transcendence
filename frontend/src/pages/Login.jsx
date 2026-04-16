@@ -1,5 +1,7 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
+import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
 import '../index.css'
 
@@ -71,44 +73,80 @@ function Login({ setIsAuthenticated, setUser }) {
     } finally {
       setLoading(false)
     }
-  }
-
-  return (
-    <div className="login-container">
-      <label>Login to OL'7</label>
-      <form onSubmit={handleSubmit}>
-        {error && <div className="error-message">{error}</div>}
-        <div>
-          <input
-            type="text"
-            name="email"
-            placeholder='email'
-            value={formData.email}
-            onChange={handleChange}
-            required />
-        </div>
-        <div>
-          <input
-            type="password"
-            name="password"
-            placeholder='password'
-            value={formData.password}
-            onChange={handleChange}
-            required />
-        </div>
-        
-        <div className="forgot-pass">
-						<span>
-						  <a href="/forgot_password">Forgot Password?</a>
-						</span>
-				</div>
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Signing In...' : 'Sign In'}
-        </button>
-      </form>
-    </div>
-  )
 }
 
+const handleGoogleLogin = async (credentialResponse) => {
+	console.log(credentialResponse)
+	try {
+		const response = await fetch('http://localhost:8000/api/google-login/', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				token: credentialResponse.credential
+			})
+		})
+
+		const data = await response.json()
+
+		if (!response.ok) {
+			setError(data.error || 'Google login failed')
+			return
+		}
+
+		// backend already handled "create or login"
+		if (data.token) {
+			setToken(data.token)
+		}
+
+		localStorage.setItem('user', JSON.stringify(data.user))
+		setUser(data.user)
+		setIsAuthenticated(true)
+		navigate('/home')
+
+	} catch (err) {
+		setError("Google login failed")
+	}
+}
+
+return (
+    <>
+		<div className="login-container">
+			<label>Login to OL'7</label>
+			<form onSubmit={handleSubmit}>
+		  		{error && <div className="error-message">{error}</div>}
+		  	<div>
+		  		<input
+				    type="text"
+				    name="email"
+				    placeholder='email'
+				    value={formData.email}
+				    onChange={handleChange}
+				    required 
+				/>
+			</div>
+			<div>
+		  	<input
+			    type="password"
+			    name="password"
+			    placeholder='password'
+			    value={formData.password}
+			    onChange={handleChange}
+			    required
+			    	/>
+			</div>
+
+      <GoogleLogin
+        onSuccess={handleGoogleLogin}
+        onError={() => console.log("Login failed")}
+      />
+      
+			<button type="submit" disabled={loading}>
+		      		{loading ? 'Signing In...' : 'Sign In'} </button>
+      </form>
+		</div>
+    </>
+  )
+}
 export default Login

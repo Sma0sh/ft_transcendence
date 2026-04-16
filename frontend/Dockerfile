@@ -4,6 +4,8 @@ WORKDIR /app
 
 COPY package*.json ./
 RUN npm install
+RUN npm install @react-oauth/google@latest
+RUN npm install jwt-decode
 
 COPY . .
 

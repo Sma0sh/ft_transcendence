@@ -35,6 +35,11 @@ def login(request):
     password = request.data.get('password')
     try:
         app_user = Users.objects.get(email=email)
+        if app_user.is_google_user:
+            return Response(
+                {"error": "Please sign in with Google"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         if check_password(password, app_user.password):
             app_user.login_attempts = 0
             app_user.save()
