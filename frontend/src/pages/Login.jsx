@@ -69,8 +69,9 @@ const handleChange = (e) => {
 }
 
 const handleGoogleLogin = async (credentialResponse) => {
+	console.log(credentialResponse)
 	try {
-		const response = await fetch('http://localhost:8000/api/login/', {
+		const response = await fetch('http://localhost:8000/api/google-login/', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -82,21 +83,23 @@ const handleGoogleLogin = async (credentialResponse) => {
 
 		const data = await response.json()
 
-		if (response.ok) {
-			// Save token if your backend returns one
-			if (data.token) {
-				setToken(data.token)
-			}
-
-			localStorage.setItem('user', JSON.stringify(data.user))
-			setUser(data.user)
-			setIsAuthenticated(true)
-			navigate('/home')
-		} else {
-			setErrors(data)
+		if (!response.ok) {
+			setError(data.error || 'Google login failed')
+			return
 		}
+
+		// backend already handled "create or login"
+		if (data.token) {
+			setToken(data.token)
+		}
+
+		localStorage.setItem('user', JSON.stringify(data.user))
+		setUser(data.user)
+		setIsAuthenticated(true)
+		navigate('/home')
+
 	} catch (err) {
-		setErrors({ general: ["Google login failed"] })
+		setError("Google login failed")
 	}
 }
 

@@ -2,6 +2,8 @@ Django
 gunicorn
 PyMySQL
 cryptography
+google-auth
+requests
 djangorestframework
 djangorestframework-api-key
 markdown
