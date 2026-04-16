@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework import routers
-from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views, GoogleLoginView
+from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
+from webapp.views.google_register import GoogleLoginView
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", workspaces_views.WorkspaceViewSet)
