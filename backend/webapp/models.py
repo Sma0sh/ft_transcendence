@@ -15,6 +15,7 @@ class Users(models.Model):
     oauth_provider = models.CharField(max_length=20, null=True, blank=True)
     oauth_id = models.CharField(max_length=100, null=True, blank=True)
     login_attempts = models.IntegerField(default=0)
+    is_google_user = models.BooleanField(default=False)
     # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
 
 class Enterprise(models.Model): #to discuss
