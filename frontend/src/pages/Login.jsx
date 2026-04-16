@@ -36,7 +36,7 @@ function Login({ setIsAuthenticated, setUser }) {
     setError('')
 
     try {
-      const response = await fetch('http://localhost:8000/api/login/', {
+      const response = await fetch('/api/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -78,7 +78,7 @@ function Login({ setIsAuthenticated, setUser }) {
 const handleGoogleLogin = async (credentialResponse) => {
 	console.log(credentialResponse)
 	try {
-		const response = await fetch('http://localhost:8000/api/google-login/', {
+		const response = await fetch('/api/google-login/', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
