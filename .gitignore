@@ -1,3 +1,8 @@
+# Environment and Certificates
+.env
+ssl/
+secrets/
+
 # Django
 *.pyc
 __pycache__/
@@ -28,6 +33,3 @@ logs/
 *.njsproj
 *.sln
 *.sw?
-
-# ENV
-.env
