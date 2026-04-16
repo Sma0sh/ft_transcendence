@@ -68,7 +68,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
     serializer_class = WorkspaceSerializer
     permission_classes = [CanManageWorkspace | HasAPIKey]
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['id', 'name', 'owner', 'workspace_projects', 'workspace_members']
+    filterset_fields = ['id', 'name', 'owner', 'workspace_projects', 'workspace_members', 'enterprise']
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
@@ -128,3 +128,27 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, CanManageWorkspace ]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['id', 'workspace', 'user', 'role', 'joined_at']
+
+    def get_queryset(self):
+        if not self.request.user or not self.request.user.is_authenticated:
+            return Workspace_member.objects.none()
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return Workspace_member.objects.none()
+        if app_user.is_super:
+            return Workspace_member.objects.all().order_by("id")
+
+        user_workspaces = Workspace_member.objects.filter(
+            user=app_user
+        ).values_list('workspace_id', flat=True)
+
+        return Workspace_member.objects.filter(
+            workspace_id__in=user_workspaces
+        ).order_by("id")
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['action'] = self.action
+        context['workspace_colleague'] = True
+        return context

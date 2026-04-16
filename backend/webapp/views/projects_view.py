@@ -138,3 +138,27 @@ class Project_memberViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, CanManageProjects]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['id', 'user', 'project', 'role'] 
+
+    def get_queryset(self):
+        if not self.request.user or not self.request.user.is_authenticated:
+            return Project_member.objects.none()
+        try:
+            app_user = Users.objects.get(auth_user=self.request.user)
+        except Users.DoesNotExist:
+            return Project_member.objects.none()
+        if app_user.is_super:
+            return Project_member.objects.all().order_by("id")
+
+        user_projects = Project_member.objects.filter(
+            user=app_user
+        ).values_list('project_id', flat=True)
+
+        return Project_member.objects.filter(
+            project_id__in=user_projects
+        ).order_by("id")
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['action'] = self.action
+        context['project_colleague'] = True
+        return context
