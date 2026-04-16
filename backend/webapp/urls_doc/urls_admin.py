@@ -34,4 +34,7 @@ urlpatterns = [
     path("api/reset/", views.forgot_views.reset, name='reset'),
     path("api/verify/", views.forgot_views.verify, name='verify'),
     path("api/resend/", views.forgot_views.resend, name='resend'),
+
+    path("api/taskCreate/", views.task_views.taskCreate, name="taskCreate"),
+    path("api/taskEdit/", views.task_views.taskEdit, name="taskEdit"),
 ]

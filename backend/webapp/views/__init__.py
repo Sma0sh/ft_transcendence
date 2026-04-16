@@ -1,7 +1,7 @@
 from .users_views import UsersViewSet
 from .workspaces_views import WorkspaceViewSet, Workspace_memberViewSet
-from .projects_view import ProjectViewSet, Project_memberViewSet
-from .task_view import TaskViewSet
+from .projects_views import ProjectViewSet, Project_memberViewSet
+from .task_views import TaskViewSet
 from .enterprise_views import EnterpriseViewSet, Enterprise_memberViewSet
 from .login_views import login
 

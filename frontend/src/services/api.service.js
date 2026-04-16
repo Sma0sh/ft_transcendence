@@ -489,6 +489,26 @@ export const getUserContextLists = async (userId) => {
   }
 }
 
+//GETS ALL USERS
+export const getAllUsers = async () => {
+  try {
+    const response = await fetch(`${API_BASE}/users/`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+
+  } catch (error) {
+    console.error("Failed to fetch users:", error);
+    return [];
+  }
+}
 // const response = await fetch("https://example.org/post", {
 //   method: "POST",
 //   body: JSON.stringify({ username: "example" }),
