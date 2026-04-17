@@ -11,22 +11,21 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from webapp.models import Users
 from webapp.serializers import GoogleUserSerializer
+from webapp.utils.auth import generate_tokens_for_user
+from webapp.serializers import UsersSerializer
 
 class GoogleLoginView(APIView):
     def post(self, request):
         token = request.data.get("token")
 
         if not token:
-            return Response(
-                {"error": "No token provided"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": "No token provided"}, status=400)
 
         try:
             idinfo = id_token.verify_oauth2_token(
                 token,
                 requests.Request(),
-                "946874993488-osueo2g9cnsndc8go16kui27ejbj25vg.apps.googleusercontent.com" 
+                "946874993488-osueo2g9cnsndc8go16kui27ejbj25vg.apps.googleusercontent.com"
             )
 
             email = idinfo.get("email")
@@ -34,12 +33,10 @@ class GoogleLoginView(APIView):
             last_name = idinfo.get("family_name", "")
 
             if not email:
-                return Response(
-                    {"error": "Email not available"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({"error": "Email not available"}, status=400)
 
-        except ValueError:
+        except ValueError as e:
+            print("Google verification error:", str(e))  # 👈 IMPORTANT
             return Response(
                 {"error": "Invalid Google token"},
                 status=status.HTTP_400_BAD_REQUEST
@@ -54,11 +51,12 @@ class GoogleLoginView(APIView):
             }
         )
 
-        refresh = RefreshToken.for_user(user)
+        tokens = generate_tokens_for_user(user)
 
-        serializer = GoogleUserSerializer(user)
+        serializer = UsersSerializer(user)
 
         return Response({
             "user": serializer.data,
-            "token": str(refresh.access_token),
-        }, status=status.HTTP_200_OK)
+            "token": tokens["access"],
+            "refresh": tokens["refresh"],
+        })
