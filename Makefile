@@ -70,7 +70,7 @@ ps:	## List containers
 	docker compose ps
 
 psa:	## Show all containers (running and not running)
-	docker compose ps
+	docker compose ps -a
 
 
 ##@ LOGS
