@@ -196,3 +196,21 @@ def taskEdit(request):
 	)
 
 #user manegment
+@api_view(["POST"])
+def userManage(request):
+	task_id = request.data.get('id')
+	new_taskMembers = request.data.get('taskMembers', [])
+
+	task = Task.objects.get(id=task_id)
+	user_ids = [u["id"] for u in new_taskMembers]
+	task.assigned_to.set(user_ids)
+
+	return Response(
+		{
+			"success": True,
+			"task":
+			{
+				"name": task.name,
+			}
+		}, status=201
+	)
