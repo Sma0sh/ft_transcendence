@@ -25,4 +25,5 @@ urlpatterns = [
     #tasks
     path("taskCreate/", task_views.taskCreate, name="taskCreate"),
     path("taskEdit/", task_views.taskEdit, name="taskEdit"),
+    path("userManage/", task_views.userManage, name="userManage"),
 ]

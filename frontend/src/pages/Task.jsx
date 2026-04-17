@@ -1,19 +1,18 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getAllUsers, getTaskById } from '../services/api.service'
+import { getAllUsers, getTaskById, getToken } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import './styles/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
     const [task, setTask] = useState(null)
-    const [TaskMembers, setTaskMembers] = useState([])
+    const [taskMembers, setTaskMembers] = useState([])
     const [taskCreator, setTaskCreator] = useState([])
     // const [projectTasks, setProjectTasks] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {taskid} = useParams()
     //popup edit
-    const [errorEdit, setErrorEdit] = useState('')
     const [showPopupEditTask, setShowPopupEditTask] = useState(false);
     const [formDataEditTask, setFormDataEditTask] = useState({
         id: taskid,
@@ -40,7 +39,7 @@ function TaskPage() {
     const handleSubmitEditTask = async (e) => {
         e.preventDefault()
         setLoading(true)
-        setErrorEdit('')
+        setError('')
     
         try {
             const response = await fetch('http://localhost:8000/api/taskEdit/', {
@@ -57,10 +56,10 @@ function TaskPage() {
             if (response.ok) {
                 setShowPopupEditTask(false);
             } else {
-                setErrorEdit(data)
+                setError(data)
             }
         } catch (err) {
-            setErrorEdit('Network error - is backend running?')
+            setError('Network error - is backend running?')
         } finally {
             setLoading(false)
         }
@@ -68,15 +67,75 @@ function TaskPage() {
 
     //popup users
 
-    function handleSubmitMangUsers() {
-        console.log("Assigned users:", TaskMembers);
-        setShowPopupMangUsers(false);
+    const handleSubmitMangUsers= async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+    
+        try {
+            const response = await fetch('http://localhost:8000/api/userManage/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    id: taskid,
+                    taskMembers: taskMembers
+                })
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupMangUsers(false);
+            } else {
+                setError(data)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
 
-    const handleLogout = () => {
-        onLogout()
-        window.location.href = '/'
+    // delete task
+
+    const deleteTask= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const token = getToken()
+            const response = await fetch(`http://localhost:8000/api/tasks/${taskid}/`, {
+                method: 'DELETE',
+                headers: {
+                    "Authorization": `Token ${token}`,
+                },
+            })
+
+            if (response.ok) {
+                navigate('/profile')
+            } else {
+                let errorMessage = 'Failed to delete'
+                try {
+                    const data = await response.json()
+                    errorMessage = data
+                } catch (e) {}
+                setError(errorMessage)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
+
+
+    // const handleLogout = () => {
+    //     onLogout()
+    //     window.location.href = '/'
+    // }
 
     useEffect(() => {
         const loadTask = async () => {
@@ -93,15 +152,8 @@ function TaskPage() {
                     priority: taskData.priority,
                     dueDate: taskData.due_date,
                 })
-                const usersData = await fetch('http://localhost:8000/api/users/', {
-                    method: "GET",
-                    headers: {
-					    'Content-Type': 'application/json',
-				    },
-                });
-                console.log("ALL USERS:", usersData)
-                console.log("ASS USERS:", taskData.assigned_to)
-                //setAllUsers(usersData)
+                const usersData = await getAllUsers()
+                setAllUsers(usersData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -141,6 +193,14 @@ function TaskPage() {
 
                 <div className="buttons">
                     <button onClick={() => setShowPopupEditTask(true)}> Edit </button>
+
+                    <button 
+                        className="remove-btn" 
+                        onClick={() => deleteTask()}
+                    > 
+                        Delete Task 
+                    </button>
+
                     <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
                 </div>
 
@@ -151,7 +211,6 @@ function TaskPage() {
                             <h3>Edit Task</h3>
 
                             <form onSubmit={handleSubmitEditTask}>
-                            {error && <div className="error">{error}</div>}
                                 <input
                                     type="text"
                                     name="name"
@@ -207,7 +266,7 @@ function TaskPage() {
                             <h3>Manage Users</h3>
                             
                                 <div className="assign-list">
-                                    {TaskMembers.map((user) => (
+                                    {taskMembers.map((user) => (
                                         <div key={user.id} className="user-row">
 
                                         <span>
@@ -235,12 +294,12 @@ function TaskPage() {
                                             <select
                                                 autoFocus
                                                 onChange={(e) => {
-                                                    const user = allUsers.find(
+                                                    const user = allUsers.results.find(
                                                         (u) => u.id === parseInt(e.target.value)
                                                     );
                                                     if (!user) return;
 
-                                                    setAssignees((prev) => {
+                                                    setTaskMembers((prev) => {
                                                         if (prev.some((u) => u.id === user.id)) return prev;
                                                         return [...prev, user];
                                                     });
@@ -252,8 +311,8 @@ function TaskPage() {
                                             >
                                                 <option value="">Select user</option>
 
-                                                {allUsers
-                                                    .filter((u) => !assignees.some((a) => a.id === u.id))
+                                                {allUsers.results
+                                                    .filter((u) => !taskMembers.some((a) => a.id === u.id))
                                                     .map((u) => (
                                                         <option key={u.id} value={u.id}>
                                                             {u.first_name} {u.last_name}

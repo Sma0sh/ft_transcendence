@@ -43,6 +43,7 @@ function Login({ setIsAuthenticated, setUser }) {
       })
 
       const data = await response.json()
+      console.log(data.token)
 
       if (response.ok) {
         console.log('Login successful:', data)

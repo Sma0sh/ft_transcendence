@@ -37,4 +37,5 @@ urlpatterns = [
 
     path("api/taskCreate/", views.task_views.taskCreate, name="taskCreate"),
     path("api/taskEdit/", views.task_views.taskEdit, name="taskEdit"),
+    path("api/userManage/", views.task_views.userManage, name="userManage"),
 ]
