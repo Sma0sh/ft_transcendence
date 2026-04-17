@@ -25,7 +25,6 @@ function TaskPage() {
 	})
     //popup users
     const [showPopupMangUsers, setShowPopupMangUsers] = useState(false);
-    const [assignees, setAssignees] = useState([]);
     const [allUsers, setAllUsers] = useState([]);
     const [addSlots, setAddSlots] = useState([]);
 
@@ -70,7 +69,7 @@ function TaskPage() {
     //popup users
 
     function handleSubmitMangUsers() {
-        console.log("Assigned users:", assignees.filter(Boolean));
+        console.log("Assigned users:", TaskMembers);
         setShowPopupMangUsers(false);
     }
 
@@ -94,10 +93,15 @@ function TaskPage() {
                     priority: taskData.priority,
                     dueDate: taskData.due_date,
                 })
-                setAssignees(taskData.assigned_to)
-                const usersData = await getAllUsers()
+                const usersData = await fetch('http://localhost:8000/api/users/', {
+                    method: "GET",
+                    headers: {
+					    'Content-Type': 'application/json',
+				    },
+                });
                 console.log("ALL USERS:", usersData)
-                setAllUsers(usersData)
+                console.log("ASS USERS:", taskData.assigned_to)
+                //setAllUsers(usersData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -203,7 +207,7 @@ function TaskPage() {
                             <h3>Manage Users</h3>
                             
                                 <div className="assign-list">
-                                    {assignees.map((user) => (
+                                    {TaskMembers.map((user) => (
                                         <div key={user.id} className="user-row">
 
                                         <span>
@@ -215,12 +219,12 @@ function TaskPage() {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                            setAssignees((prev) =>
+                                            setTaskMembers((prev) =>
                                                 prev.filter((u) => u.id !== user.id)
                                             )
                                             }
                                         >
-                                            ❌
+                                            X
                                         </button>
 
                                         </div>
