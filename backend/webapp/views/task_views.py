@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
+from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments
 from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
@@ -141,7 +141,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 
 @schema_temp_querys("Task Comments")
 class Task_CommentsViewSet(viewsets.ModelViewSet):
-	#queryset = Task_Comments.objects.all().order_by("id")
+	queryset = Task_Comments.objects.all().order_by("id")
 	serializer_class = Task_CommentsSerializer
 	permission_classes = [CanManageTasks | HasAPIKey]
 	filter_backends = [DjangoFilterBackend]
