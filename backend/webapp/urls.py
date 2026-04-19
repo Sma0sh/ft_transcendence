@@ -11,7 +11,7 @@ router.register(r"enterprise_members", enterprise_views.Enterprise_memberViewSet
 router.register(r"projects", projects_views.ProjectViewSet)
 router.register(r"project_members", projects_views.Project_memberViewSet)
 router.register(r"tasks", task_views.TaskViewSet)
-#router.register(r"tasks_comments", task_views.Task_CommentsViewSet)
+router.register(r"tasks_comments", task_views.Task_CommentsViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),

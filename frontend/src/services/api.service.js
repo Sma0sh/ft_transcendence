@@ -509,6 +509,25 @@ export const getAllUsers = async () => {
     return [];
   }
 }
+//get all coments related to task
+export const getCommentsByTaskId = async (taskId) => {
+try {
+    const response = await fetch(`${API_BASE}/tasks_comments/?task=${taskId}`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Failed to fetch comments:", error);
+    return [];
+  }
+}
 // const response = await fetch("https://example.org/post", {
 //   method: "POST",
 //   body: JSON.stringify({ username: "example" }),

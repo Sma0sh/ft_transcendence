@@ -26,6 +26,37 @@ function TaskPage() {
     const [showPopupMangUsers, setShowPopupMangUsers] = useState(false);
     const [allUsers, setAllUsers] = useState([]);
     const [addSlots, setAddSlots] = useState([]);
+    
+    //comments
+        const handleComments = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+    
+        try {
+            const response = await fetch('http://localhost:8000/api/taskEdit/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formDataEditTask)
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupEditTask(false);
+            } else {
+                setError(data)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
     //popup edit
     function handleChangeEditTask(e) {
@@ -191,160 +222,160 @@ function TaskPage() {
                     </div>
                 ))}
 
-                <div className="buttons">
-                    <button onClick={() => setShowPopupEditTask(true)}> Edit </button>
+        <div className="buttons">
+            <button onClick={() => setShowPopupEditTask(true)}> Edit </button>
 
-                    <button 
-                        className="remove-btn" 
-                        onClick={() => deleteTask()}
-                    > 
-                        Delete Task 
-                    </button>
+            <button 
+                className="remove-btn" 
+                onClick={() => deleteTask()}
+            > 
+                Delete Task 
+            </button>
 
-                    <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
+            <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
+        </div>
+
+        {/* PopUp 1 to edit */}
+        {showPopupEditTask && (
+            <div className='overlay'>
+                <div className='popup'>
+                    <h3>Edit Task</h3>
+
+                    <form onSubmit={handleSubmitEditTask}>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Name"
+                            value={formDataEditTask.name}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <textarea
+                            name="description"
+                            placeholder="Description"
+                            value={formDataEditTask.description}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <select
+                            name="status"
+                            value={formDataEditTask.status}
+                            onChange={handleChangeEditTask}
+                        >
+                            <option value="todo">To Do</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+
+                        <input
+                            type="number"
+                            name="priority"
+                            value={formDataEditTask.priority}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <input
+                            type="date"
+                            name="dueDate"
+                            value={formDataEditTask.dueDate}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <div className="buttons">
+                            <button type="submit" > Save </button>
+                            <button type="button" onClick={() => setShowPopupEditTask(false)}> Close </button>
+                        </div>
+                    </form>
                 </div>
+            </div>
+        )}
 
-                {/* PopUp 1 to edit */}
-                {showPopupEditTask && (
-                    <div className='overlay'>
-                        <div className='popup'>
-                            <h3>Edit Task</h3>
+        {/* PopUp 2 to manage users */}
+        {showPopupMangUsers && (
+            <div className="overlay">
+                <div className="popup">
+                    <h3>Manage Users</h3>
+                    
+                        <div className="assign-list">
+                            {taskMembers.map((user) => (
+                                <div key={user.id} className="user-row">
 
-                            <form onSubmit={handleSubmitEditTask}>
-                                <input
-                                    type="text"
-                                    name="name"
-                                    placeholder="Name"
-                                    value={formDataEditTask.name}
-                                    onChange={handleChangeEditTask}
-                                />
+                                <span>
+                                    {[user.first_name, user.last_name]
+                                    .filter(Boolean)
+                                    .join(" ") || user.email}
+                                </span>
 
-                                <textarea
-                                    name="description"
-                                    placeholder="Description"
-                                    value={formDataEditTask.description}
-                                    onChange={handleChangeEditTask}
-                                />
-
-                                <select
-                                    name="status"
-                                    value={formDataEditTask.status}
-                                    onChange={handleChangeEditTask}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                    setTaskMembers((prev) =>
+                                        prev.filter((u) => u.id !== user.id)
+                                    )
+                                    }
                                 >
-                                    <option value="todo">To Do</option>
-                                    <option value="in_progress">In Progress</option>
-                                    <option value="done">Done</option>
-                                </select>
+                                    X
+                                </button>
 
-                                <input
-                                    type="number"
-                                    name="priority"
-                                    value={formDataEditTask.priority}
-                                    onChange={handleChangeEditTask}
-                                />
-
-                                <input
-                                    type="date"
-                                    name="dueDate"
-                                    value={formDataEditTask.dueDate}
-                                    onChange={handleChangeEditTask}
-                                />
-
-                                <div className="buttons">
-                                    <button type="submit" > Save </button>
-                                    <button type="button" onClick={() => setShowPopupEditTask(false)}> Close </button>
                                 </div>
-                            </form>
-                        </div>
-                    </div>
-                )}
+                            ))}
 
-                {/* PopUp 2 to manage users */}
-                {showPopupMangUsers && (
-                    <div className="overlay">
-                        <div className="popup">
-                            <h3>Manage Users</h3>
-                            
-                                <div className="assign-list">
-                                    {taskMembers.map((user) => (
-                                        <div key={user.id} className="user-row">
+                            {addSlots.map((slotId, index) => (
+                                <div key={slotId} className="user-row">
+                                    <select
+                                        autoFocus
+                                        onChange={(e) => {
+                                            const user = allUsers.results.find(
+                                                (u) => u.id === parseInt(e.target.value)
+                                            );
+                                            if (!user) return;
 
-                                        <span>
-                                            {[user.first_name, user.last_name]
-                                            .filter(Boolean)
-                                            .join(" ") || user.email}
-                                        </span>
+                                            setTaskMembers((prev) => {
+                                                if (prev.some((u) => u.id === user.id)) return prev;
+                                                return [...prev, user];
+                                            });
 
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                            setTaskMembers((prev) =>
-                                                prev.filter((u) => u.id !== user.id)
-                                            )
-                                            }
-                                        >
-                                            X
-                                        </button>
-
-                                        </div>
-                                    ))}
-
-                                    {addSlots.map((slotId, index) => (
-                                        <div key={slotId} className="user-row">
-                                            <select
-                                                autoFocus
-                                                onChange={(e) => {
-                                                    const user = allUsers.results.find(
-                                                        (u) => u.id === parseInt(e.target.value)
-                                                    );
-                                                    if (!user) return;
-
-                                                    setTaskMembers((prev) => {
-                                                        if (prev.some((u) => u.id === user.id)) return prev;
-                                                        return [...prev, user];
-                                                    });
-
-                                                    setAddSlots((prev) =>
-                                                        prev.filter((id) => id !== slotId)
-                                                    );
-                                                }}
-                                            >
-                                                <option value="">Select user</option>
-
-                                                {allUsers.results
-                                                    .filter((u) => !taskMembers.some((a) => a.id === u.id))
-                                                    .map((u) => (
-                                                        <option key={u.id} value={u.id}>
-                                                            {u.first_name} {u.last_name}
-                                                        </option>
-                                                ))}
-                                            </select>
-
-                                        </div>
-                                    ))}
-                                    <button
-                                        type="button"
-                                        className="add-btn"
-                                        onClick={() =>
-                                            setAddSlots((prev) => [
-                                                ...prev,
-                                                Date.now()
-                                            ])
-                                        }
+                                            setAddSlots((prev) =>
+                                                prev.filter((id) => id !== slotId)
+                                            );
+                                        }}
                                     >
-                                        +
-                                    </button>
+                                        <option value="">Select user</option>
+
+                                        {allUsers.results
+                                            .filter((u) => !taskMembers.some((a) => a.id === u.id))
+                                            .map((u) => (
+                                                <option key={u.id} value={u.id}>
+                                                    {u.first_name} {u.last_name}
+                                                </option>
+                                        ))}
+                                    </select>
+
                                 </div>
-                        
-                            <div className="buttons">
-                                <button onClick={handleSubmitMangUsers}> Confirm </button>
-                                <button onClick={() => setShowPopupMangUsers(false)}> Cancel </button>
-                            </div>
+                            ))}
+                            <button
+                                type="button"
+                                className="add-btn"
+                                onClick={() =>
+                                    setAddSlots((prev) => [
+                                        ...prev,
+                                        Date.now()
+                                    ])
+                                }
+                            >
+                                +
+                            </button>
                         </div>
+                
+                    <div className="buttons">
+                        <button onClick={handleSubmitMangUsers}> Confirm </button>
+                        <button onClick={() => setShowPopupMangUsers(false)}> Cancel </button>
                     </div>
-                )}
+                </div>
+            </div>
+        )}
         <div>
-            <p>!-Comments-!</p>
+            <button onClick={handleComments}> Confirm </button>
         </div>
     </div>
   )

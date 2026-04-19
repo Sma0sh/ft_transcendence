@@ -151,6 +151,21 @@ class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Task_Comments
         fields = ["id", "user", "task", "comment"]
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        context = self.context or {}
+        action = context.get('action')
+        if action in ('create', 'update', 'partial_update'):
+            return data
+        result = {
+            'id': data.get('id'),
+            'user': data.get('user'),
+            'task': data.get('task'),
+            'comment': data.get('comment'),
+        }
+        if context.get('comments'):
+            return result
+        return {'id': data.get('id')}
 
 class LoginRequestSerealizer(serializers.Serializer):
     email = serializers.EmailField()
