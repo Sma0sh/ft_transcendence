@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -138,6 +138,14 @@ class TaskViewSet(viewsets.ModelViewSet):
 						context['enterprise_member'] = True
 				context['requester_user_id'] = app_user.id
 		return context
+
+@schema_temp_querys("Task Comments")
+class Task_CommentsViewSet(viewsets.ModelViewSet):
+	#queryset = Task_Comments.objects.all().order_by("id")
+	serializer_class = Task_CommentsSerializer
+	permission_classes = [CanManageTasks | HasAPIKey]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'user', 'task'] 
 
 #criaçao of task 
 @api_view(["POST"])

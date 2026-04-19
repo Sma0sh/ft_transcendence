@@ -343,6 +343,9 @@ function TaskPage() {
                         </div>
                     </div>
                 )}
+        <div>
+            <p>!-Comments-!</p>
+        </div>
     </div>
   )
 }
