@@ -80,7 +80,7 @@ const TermsService = () => {
         
         <p>
           We care about data privacy and security.
-          Please review our <a href="http://localhost:5173/privacy_policy">Privacy Notice</a> to understand our use of your personal information.
+          Please review our <a href="/privacy_policy">Privacy Notice</a> to understand our use of your personal information.
           You acknowledge that you have reviewed and understand our Privacy Notice.
         </p>
 
