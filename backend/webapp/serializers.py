@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
@@ -144,6 +144,13 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
         if context.get('enterprise_member'):
             return result
         return {'id': data.get('id'),}
+
+class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
+    user = UsersSerializer(many=False, read_only=True)
+    task = TaskSerializer(many=False, read_only=True)
+    class Meta:
+        model = Task_Comments
+        fields = ["id", "user", "task", "comment"]
 
 class LoginRequestSerealizer(serializers.Serializer):
     email = serializers.EmailField()
