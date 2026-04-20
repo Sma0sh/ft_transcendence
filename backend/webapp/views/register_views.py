@@ -2,7 +2,6 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
-from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import RegisterRequestSerealizer, RegisterResponseSerealizer
 from rest_framework import permissions, viewsets
@@ -17,6 +16,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password
+from webapp.utils.auth import generate_tokens_for_user
 
 @extend_schema(
 	summary="User creation trough register Page",
@@ -70,35 +70,20 @@ def register(request):
 		return Response(errors, status=400)
 	#endofvalidations
 	
-	Users.objects.create(
-		first_name=first_name, 
-		last_name=last_name, 
-		email=email, 
-		password=make_password(password)
-	)
 
-	app_user = Users.objects.get(email=email)
-
-	# Create/link Django auth user and token so register immediately authenticates this user.
-	django_user, _ = User.objects.get_or_create(
-		username=email,
-		defaults={'email': email}
-	)
-	if app_user.auth_user_id is None:
-		app_user.auth_user = django_user
-		app_user.save(update_fields=['auth_user'])
-	token, _ = Token.objects.get_or_create(user=django_user)
+	tokens = generate_tokens_for_user(app_user)
 
 	return Response(
 		{
 			"success": True,
-			"token": token.key,
-			"user":
-			{
+			"token": tokens["access"],
+			"refresh": tokens["refresh"],
+			"user": {
 				"id": app_user.id,
 				"email": app_user.email,
 				"first_name": app_user.first_name,
 				"last_name": app_user.last_name
 			}
-		}, status=201
+		},
+		status=201
 	)
