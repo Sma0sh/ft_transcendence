@@ -188,6 +188,15 @@ CORS_ALLOWED_ORIGINS = [
 
 CORS_ALLOW_CREDENTIALS = os.getenv("CORS_ALLOW_CREDENTIALS", "true").lower() == "true"
 
+# Trust reverse proxy HTTPS header and allowed origins for CSRF checks.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", os.getenv("CORS_ALLOWED_ORIGINS", "")).split(",")
+    if origin.strip()
+]
+
 # For development only - allows all origins (use CORS_ALLOWED_ORIGINS in production)
 # CORS_ALLOW_ALL_ORIGINS = True
 
