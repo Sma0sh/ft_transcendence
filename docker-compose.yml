@@ -63,13 +63,15 @@ services:
     container_name: nginx
     ports:
       - 80:80
+      - 443:443
     networks:
       - frontend
     volumes:
       - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "curl -k -s -o /dev/null http://localhost/health || exit 1"]
+      test: ["CMD-SHELL", "curl -k -s -o /dev/null https://localhost/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5

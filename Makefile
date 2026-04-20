@@ -12,7 +12,7 @@ CERT_DIR = ssl
 
 ##@ BUILD AND LAUNCH THE PROJECT
 
-launch: env secrets build migratemk migrate fill_db ## Build and launch the project
+launch: env certs secrets build migratemk migrate fill_db ## Build and launch the project
 
 up:	## Create and start containers
 	docker compose up -d
@@ -70,7 +70,7 @@ ps:	## List containers
 	docker compose ps
 
 psa:	## Show all containers (running and not running)
-	docker compose ps
+	docker compose ps -a
 
 
 ##@ LOGS
