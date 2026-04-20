@@ -139,13 +139,14 @@ class TaskViewSet(viewsets.ModelViewSet):
 				context['requester_user_id'] = app_user.id
 		return context
 
+#1 a way to add taks and vizualize
 @schema_temp_querys("Task Comments")
 class Task_CommentsViewSet(viewsets.ModelViewSet):
 	queryset = Task_Comments.objects.all().order_by("id")
 	serializer_class = Task_CommentsSerializer
 	permission_classes = [CanManageTasks | HasAPIKey]
 	filter_backends = [DjangoFilterBackend]
-	filterset_fields = ['id', 'user', 'task'] 
+	filterset_fields = ['id', 'user', 'task', 'comment']
 
 #criaçao of task 
 @api_view(["POST"])
