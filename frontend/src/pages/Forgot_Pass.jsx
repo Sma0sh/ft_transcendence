@@ -49,7 +49,7 @@ function ForgotPassword() {
   const handleResend = async () => {
     
     try {
-      const response = await fetch('http://localhost:8000/api/request/', {
+      const response = await fetch('/api/request/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email })
@@ -75,7 +75,7 @@ function ForgotPassword() {
 
 		try {
       if (step === 1) {
-        const response = await fetch('http://localhost:8000/api/request/', {
+        const response = await fetch('/api/request/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
@@ -95,7 +95,7 @@ function ForgotPassword() {
       }
 
       else if (step === 2) {
-        const response = await fetch('http://localhost:8000/api/verify/', {
+        const response = await fetch('/api/verify/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
@@ -115,7 +115,7 @@ function ForgotPassword() {
       }
 
       else if (step === 3) {
-        const response = await fetch('http://localhost:8000/api/reset/', {
+        const response = await fetch('/api/reset/', {
 				  method: 'POST',
 				  headers: {
 					'Content-Type': 'application/json',
