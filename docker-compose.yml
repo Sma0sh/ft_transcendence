@@ -1,41 +1,88 @@
-#version: "3.9"
-
 services:
   mysql:
     image: mysql:8.0
     container_name: mysql
-    restart: always
-    env_file:
-      - .env
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-      #- ./mysql/init:/docker-entrypoint-initdb.d
-
-  backend:
-    build: ./backend
-    container_name: backend
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app
-      - ./backend/email:/app/email
-    env_file:
-      - .env
-    depends_on:
-      - mysql
-
-  frontend:
-    build: ./frontend
-    container_name: frontend
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    depends_on:
+    networks:
       - backend
+    volumes:
+      - db_data:/var/lib/mysql
+      #- ./mysql/init:/docker-entrypoint-initdb.d
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=TCP -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    
+  api:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: api
+    networks:
+      - backend
+      - frontend
+    volumes:
+      - ./backend:/app  # review for prod
+      - ./backend/email:/app/email # review
+    environment:
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      CORS_ALLOW_CREDENTIALS: ${CORS_ALLOW_CREDENTIALS}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      SECRET_KEY: /run/secrets/django_secret_key
+    secrets:
+      - django_secret_key
+    
+  frontend:
+    depends_on:
+      - api
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    networks:
+      - frontend
+    volumes:
+      - ./frontend:/app # review for prod
+      - /app/node_modules # prod: dependencies should be installed during img build
+
+  nginx:
+    depends_on:
+      - frontend
+    image: nginx:1.29.5
+    container_name: nginx
+    ports:
+      - 80:80
+      - 443:443
+    networks:
+      - frontend
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -s -o /dev/null https://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  mysql_data:
+  db_data:
+
+secrets:
+  django_secret_key:
+    file: ./secrets/django_secret_key.txt
+
+networks:
+  frontend: {}
+  backend: {}
