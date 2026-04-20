@@ -53,7 +53,7 @@ class GoogleLoginView(APIView):
 
         tokens = generate_tokens_for_user(user)
 
-        serializer = UsersSerializer(user)
+        serializer = UsersSerializer(user, context={'show_all': True})
 
         return Response({
             "user": serializer.data,
