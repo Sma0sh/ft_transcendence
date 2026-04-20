@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getAllUsers, getTaskById, getToken } from '../services/api.service'
+import { getAllUsers, getTaskById, getToken, getCommentsByTaskId } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import './styles/Popup.css'
 
@@ -28,28 +28,29 @@ function TaskPage() {
     const [addSlots, setAddSlots] = useState([]);
     
     //comments
-        const handleComments = async (e) => {
+    const handleComments = async (e) => {
         e.preventDefault()
         setLoading(true)
         setError('')
     
         try {
-            const response = await fetch('http://localhost:8000/api/taskEdit/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formDataEditTask)
-            })
-    
-            const data = await response.json()
-            console.log(data);
 
-            if (response.ok) {
-                setShowPopupEditTask(false);
-            } else {
-                setError(data)
-            }
+            // const response = await fetch('http://localhost:8000/api/taskEdit/', {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //     },
+            //     body: JSON.stringify(formDataEditTask)
+            // })
+    
+            // const data = await response.json()
+            // console.log(data);
+
+            // if (response.ok) {
+            //     setShowPopupEditTask(false);
+            // } else {
+            //     setError(data)
+            // }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
@@ -185,6 +186,8 @@ function TaskPage() {
                 })
                 const usersData = await getAllUsers()
                 setAllUsers(usersData)
+                const usersComents = await getCommentsByTaskId(taskid)
+                console.log(usersComents)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
