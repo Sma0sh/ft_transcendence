@@ -69,11 +69,49 @@ class CanManageTasks(BasePermission):
 		).exists()
 		return enterprise_admin or workspace_admin or project_admin
 
+class CanManageTaskComments(BasePermission):
+	def has_permission(self, request, view):
+		return bool(request.user and request.user.is_authenticated)
+
+	def has_object_permission(self, request, view, obj):
+		if request.method in SAFE_METHODS:
+			return True
+
+		try:
+			app_user = Users.objects.get(auth_user=request.user)
+		except Users.DoesNotExist:
+			return False
+
+		task_obj = obj.task  # <-- key difference
+
+		if app_user.is_super or \
+		   task_obj.assigned_to.filter(id=app_user.id).exists() or \
+		   task_obj.created_by == app_user:
+			return True
+
+		return (
+			Enterprise_member.objects.filter(
+				user=app_user,
+				role="admin",
+				enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
+			).exists()
+			or Workspace_member.objects.filter(
+				user=app_user,
+				role="admin",
+				workspace__workspace_projects__tasks=task_obj
+			).exists()
+			or Project_member.objects.filter(
+				user=app_user,
+				role="admin",
+				project=task_obj.project
+			).exists()
+		)
+
 @schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
 	queryset = Task.objects.all().order_by("id")
 	serializer_class = TaskSerializer
-	permission_classes = [CanManageTasks | HasAPIKey]
+	permission_classes = [CanManageTasks]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
 	def get_queryset(self):
@@ -144,9 +182,50 @@ class TaskViewSet(viewsets.ModelViewSet):
 class Task_CommentsViewSet(viewsets.ModelViewSet):
 	queryset = Task_Comments.objects.all().order_by("id")
 	serializer_class = Task_CommentsSerializer
-	permission_classes = [CanManageTasks | HasAPIKey]
+	permission_classes = [CanManageTaskComments | HasAPIKey]
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'user', 'task', 'comment']
+
+	def get_queryset(self):
+		if not self.request.user or not self.request.user.is_authenticated:
+			return Task_Comments.objects.none()
+
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return Task_Comments.objects.none()
+
+		if app_user.is_super:
+			return Task_Comments.objects.all()
+
+		return Task_Comments.objects.filter(
+			Q(task__created_by=app_user)
+			| Q(task__assigned_to=app_user)
+			| Q(task__project__project_members__user=app_user)
+			| Q(task__project__workspace__workspace_members__user=app_user)
+			| Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
+		).distinct()
+
+	def get_serializer_context(self):
+		context = super().get_serializer_context()
+
+		if not self.request.user or not self.request.user.is_authenticated:
+			return context
+
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return context
+
+		context['requester_user_id'] = app_user.id
+
+		if self.action == "list":
+			if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
+				context['show_all'] = True
+			else:
+				context['project_member'] = True
+
+		return context
 
 #criaçao of task 
 @api_view(["POST"])
@@ -156,6 +235,9 @@ def taskCreate(request):
 	description =  request.data.get('description')
 	priority =  request.data.get('priority')
 	due_date = request.data.get('dueDate')
+
+	if not email or not task_name or not description or not priority or not due_date
+		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
 	project= Project.objects.get(name='project3') #por default ja que ainda nao consigo esta informaçao
@@ -186,6 +268,9 @@ def taskEdit(request):
 	due_date = request.data.get('dueDate')
 	status = request.data.get('status')
 
+	if not task_id or not task_name or not description or not priority or not due_date or not status
+		return Response({"error": "Invalid Fields."}, status=401)
+
 	task = Task.objects.get(id=task_id)
 	task.name = task_name
 	task.description = description
@@ -210,6 +295,9 @@ def userManage(request):
 	task_id = request.data.get('id')
 	new_taskMembers = request.data.get('taskMembers', [])
 
+	if not task_id or not new_taskMembers
+		return Response({"error": "Invalid Fields."}, status=401)
+
 	task = Task.objects.get(id=task_id)
 	user_ids = [u["id"] for u in new_taskMembers]
 	task.assigned_to.set(user_ids)
@@ -220,6 +308,31 @@ def userManage(request):
 			"task":
 			{
 				"name": task.name,
+			}
+		}, status=201
+	)
+
+#new comment
+@api_view(["POST"])
+def newComment(request):
+	email = request.data.get('userEmail')
+	task_id = request.data.get('taskId')
+	comment = request.data.get('comment')
+
+	if not email or not task_id or not comment
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	app_user = Users.objects.get(email=email)
+	task = Task.objects.get(id=task_id)
+	New_Comment = Task_Comments.objects.create(user=app_user, task=task, comment=comment)
+
+	return Response(
+		{
+			"success": True,
+			"task_comment":
+			{
+				"user": app_user.email,
+				"coment": New_Comment.comment
 			}
 		}, status=201
 	)

@@ -66,7 +66,7 @@ class CanManageWorkspace(BasePermission):
 class WorkspaceViewSet(viewsets.ModelViewSet):
     queryset = Workspace.objects.all().order_by("id")
     serializer_class = WorkspaceSerializer
-    permission_classes = [CanManageWorkspace | HasAPIKey]
+    permission_classes = [CanManageWorkspace]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['id', 'name', 'owner', 'workspace_projects', 'workspace_members', 'enterprise']
 

@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getAllUsers, getTaskById, getToken, getCommentsByTaskId } from '../services/api.service'
+import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import './styles/Popup.css'
 
@@ -26,31 +26,37 @@ function TaskPage() {
     const [showPopupMangUsers, setShowPopupMangUsers] = useState(false);
     const [allUsers, setAllUsers] = useState([]);
     const [addSlots, setAddSlots] = useState([]);
-    
     //comments
-    const handleComments = async (e) => {
+    const [comments, setComments] = useState([]);
+    const [newComment, setNewComment] = useState("");
+
+    const handleAddComment = async (e) => {
         e.preventDefault()
         setLoading(true)
         setError('')
     
         try {
-
-            // const response = await fetch('http://localhost:8000/api/taskEdit/', {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //     },
-            //     body: JSON.stringify(formDataEditTask)
-            // })
+            const user = await getSelfUser()
+            const response = await fetch('http://localhost:8000/api/newComment/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userEmail: user.email,
+                    taskId: taskid,
+                    comment: newComment
+                })
+            })
     
-            // const data = await response.json()
-            // console.log(data);
+            const data = await response.json()
+            console.log(data);
 
-            // if (response.ok) {
-            //     setShowPopupEditTask(false);
-            // } else {
-            //     setError(data)
-            // }
+            if (response.ok){
+                setNewComment('');
+            } else {
+                setError(data)
+            }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
@@ -98,7 +104,6 @@ function TaskPage() {
     }
 
     //popup users
-
     const handleSubmitMangUsers= async (e) => {
         e.preventDefault()
         setLoading(true)
@@ -132,7 +137,6 @@ function TaskPage() {
     }
 
     // delete task
-
     const deleteTask= async (e) => {
         setLoading(true)
         setError('')
@@ -163,7 +167,6 @@ function TaskPage() {
         }
     }
 
-
     // const handleLogout = () => {
     //     onLogout()
     //     window.location.href = '/'
@@ -186,8 +189,8 @@ function TaskPage() {
                 })
                 const usersData = await getAllUsers()
                 setAllUsers(usersData)
-                const usersComents = await getCommentsByTaskId(taskid)
-                console.log(usersComents)
+                const commentsData = await getCommentsByTaskId(taskid)
+                setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -377,9 +380,42 @@ function TaskPage() {
                 </div>
             </div>
         )}
+
+        {/* Comments */}
         <div>
-            <button onClick={handleComments}> Confirm </button>
+            <h3>Comments</h3>
+
+            {comments.length === 0 ? (
+                <div>
+                    <p>No comments.</p>
+                </div>
+            ) : (
+                <div>
+                    {comments.results.map((c) => (
+                        <div key={c.id} style={{ marginBottom: "10px" }}>
+                            <strong>
+                                {c.user?.first_name} {c.user?.last_name}
+                            </strong>
+                            : {c.comment}
+                        </div>
+                    ))}
+                </div>
+            )}
+        
+            <div style={{ marginTop: "1rem" }}>
+                <textarea
+                    placeholder="Write a comment..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    rows={3}
+                    style={{ width: "100%" }}
+                />
+
+            <button onClick={handleAddComment}>
+                Add Comment
+            </button>
         </div>
+      </div>
     </div>
   )
 }
