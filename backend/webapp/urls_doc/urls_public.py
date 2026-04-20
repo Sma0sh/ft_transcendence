@@ -2,8 +2,6 @@ from django.urls import path
 from webapp import views
 
 urlpatterns = [
-    path("api/tasks/", views.TaskViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/tasks/<int:pk>/", views.TaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
-    path("api/workspaces/", views.WorkspaceViewSet.as_view({"get": "list", "post": "create"})),
-    path("api/workspaces/<int:pk>/", views.WorkspaceViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
+    path("api/tasks_comments/", views.task_views.Task_CommentsViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/tasks_comments/<int:pk>/", views.task_views.Task_CommentsViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 ]

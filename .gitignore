@@ -32,3 +32,4 @@ logs/
 
 # ENV
 .env
+/secrets
