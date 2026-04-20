@@ -50,7 +50,7 @@ function Login({ setIsAuthenticated, setUser }) {
         console.log('Login successful:', data)
         // Save token from response
         if (data.token) {
-          setToken(data.token)
+          setToken(data.token, data.refresh)
         }
 
         if (data.user) {
@@ -97,7 +97,7 @@ const handleGoogleLogin = async (credentialResponse) => {
 
 		// backend already handled "create or login"
 		if (data.token) {
-			setToken(data.token)
+			setToken(data.token, data.refresh)
 		}
 
 		localStorage.setItem('user', JSON.stringify(data.user))

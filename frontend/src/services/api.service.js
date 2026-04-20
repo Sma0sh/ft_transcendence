@@ -52,8 +52,9 @@ export const getSelfUserCached = async (forceRefresh = false) => {
 }
 
 // Store token in localStorage
-export const setToken = (token) => {
-  localStorage.setItem('authToken', token)
+export const setToken = (access, refresh) => {
+  localStorage.setItem('authToken', access)
+  localStorage.setItem('refreshToken', refresh)
 }
 
 export const getToken = () => {
@@ -68,9 +69,11 @@ export const clearToken = () => {
 const getAuthHeaders = () => {
   const token = getToken()
   const headers = { 'Content-Type': 'application/json' }
+
   if (token) {
-    headers['Authorization'] = `Token ${token}`
+    headers['Authorization'] = `Bearer ${token}`
   }
+
   return headers
 }
 
