@@ -72,3 +72,7 @@ class Task(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
 
+class Task_Comments(models.Model):
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='tasks_comments')
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='tasks_comments')
+    comment = models.TextField(blank=True)

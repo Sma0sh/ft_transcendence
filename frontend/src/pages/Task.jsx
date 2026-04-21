@@ -1,21 +1,175 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getTaskById } from '../services/api.service'
+import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
+import './styles/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
     const [task, setTask] = useState(null)
-    const [TaskMembers, setTaskMembers] = useState([])
+    const [taskMembers, setTaskMembers] = useState([])
     const [taskCreator, setTaskCreator] = useState([])
     // const [projectTasks, setProjectTasks] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {taskid} = useParams()
+    //popup edit
+    const [showPopupEditTask, setShowPopupEditTask] = useState(false);
+    const [formDataEditTask, setFormDataEditTask] = useState({
+        id: taskid,
+        name: "",
+        description: "",
+        status: "",
+        priority: -1,
+        dueDate: "",
+	})
+    //popup users
+    const [showPopupMangUsers, setShowPopupMangUsers] = useState(false)
+    const [allUsers, setAllUsers] = useState([])
+    const [addSlots, setAddSlots] = useState([])
+    //comments
+    const [comments, setComments] = useState([])
+    const [newComment, setNewComment] = useState("")
 
-    const handleLogout = () => {
-        onLogout()
-        window.location.href = '/'
+    const handleAddComment = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+    
+        try {
+            const user = await getSelfUser()
+            const response = await fetch('/api/newComment/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userEmail: user.email,
+                    taskId: taskid,
+                    comment: newComment
+                })
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok){
+                setNewComment('');
+            } else {
+                setError(data)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
+
+    //popup edit
+    function handleChangeEditTask(e) {
+        const { name, value } = e.target;
+        setFormDataEditTask({
+            ...formDataEditTask,
+            [name]: value
+        });
+    }
+
+    const handleSubmitEditTask = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+    
+        try {
+            const response = await fetch('/api/taskEdit/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formDataEditTask)
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupEditTask(false);
+            } else {
+                setError(data)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    //popup users
+    const handleSubmitMangUsers= async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+    
+        try {
+            const response = await fetch('/api/userManage/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    id: taskid,
+                    taskMembers: taskMembers
+                })
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setShowPopupMangUsers(false);
+            } else {
+                setError(data)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // delete task
+    const deleteTask= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const token = getToken()
+            const response = await fetch(`/api/tasks/${taskid}/`, {
+                method: 'DELETE',
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                },
+            })
+
+            if (response.ok) {
+                navigate('/profile')
+            } else {
+                let errorMessage = 'Failed to delete'
+                try {
+                    const data = await response.json()
+                    errorMessage = data
+                } catch (e) {}
+                setError(errorMessage)
+            }
+        } catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // const handleLogout = () => {
+    //     onLogout()
+    //     window.location.href = '/'
+    // }
 
     useEffect(() => {
         const loadTask = async () => {
@@ -24,6 +178,18 @@ function TaskPage() {
                 setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
                 const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
                 setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+                setFormDataEditTask({
+                    id: taskData.id,
+                    name: taskData.name,
+                    description: taskData.description,
+                    status: taskData.status,
+                    priority: taskData.priority,
+                    dueDate: taskData.due_date,
+                })
+                const usersData = await getAllUsers()
+                setAllUsers(usersData)
+                const commentsData = await getCommentsByTaskId(taskid)
+                setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -35,9 +201,9 @@ function TaskPage() {
 
   return (
     <div>
-        <button onClick={() => navigate('/home')}>Home</button>
+        <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+            {error && <p style={{ color: 'red' }}>Error: {error?.detail || error}</p>}
             {!loading && !error && (
                 !task ? (
                     <p>No information about the Task.</p>
@@ -60,6 +226,195 @@ function TaskPage() {
                         </ul>
                     </div>
                 ))}
+
+        <div className="buttons">
+            <button onClick={() => setShowPopupEditTask(true)}> Edit </button>
+
+            <button 
+                className="remove-btn" 
+                onClick={() => deleteTask()}
+            > 
+                Delete Task 
+            </button>
+
+            <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
+        </div>
+
+        {/* PopUp 1 to edit */}
+        {showPopupEditTask && (
+            <div className='overlay'>
+                <div className='popup'>
+                    <h3>Edit Task</h3>
+
+                    <form onSubmit={handleSubmitEditTask}>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Name"
+                            value={formDataEditTask.name}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <textarea
+                            name="description"
+                            placeholder="Description"
+                            value={formDataEditTask.description}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <select
+                            name="status"
+                            value={formDataEditTask.status}
+                            onChange={handleChangeEditTask}
+                        >
+                            <option value="todo">To Do</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+
+                        <input
+                            type="number"
+                            name="priority"
+                            value={formDataEditTask.priority}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <input
+                            type="date"
+                            name="dueDate"
+                            value={formDataEditTask.dueDate}
+                            onChange={handleChangeEditTask}
+                        />
+
+                        <div className="buttons">
+                            <button type="submit" > Save </button>
+                            <button type="button" onClick={() => setShowPopupEditTask(false)}> Close </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        )}
+
+        {/* PopUp 2 to manage users */}
+        {showPopupMangUsers && (
+            <div className="overlay">
+                <div className="popup">
+                    <h3>Manage Users</h3>
+                    
+                        <div className="assign-list">
+                            {taskMembers.map((user) => (
+                                <div key={user.id} className="user-row">
+
+                                <span>
+                                    {[user.first_name, user.last_name]
+                                    .filter(Boolean)
+                                    .join(" ") || user.email}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                    setTaskMembers((prev) =>
+                                        prev.filter((u) => u.id !== user.id)
+                                    )
+                                    }
+                                >
+                                    X
+                                </button>
+
+                                </div>
+                            ))}
+
+                            {addSlots.map((slotId, index) => (
+                                <div key={slotId} className="user-row">
+                                    <select
+                                        autoFocus
+                                        onChange={(e) => {
+                                            const user = allUsers.results.find(
+                                                (u) => u.id === parseInt(e.target.value)
+                                            );
+                                            if (!user) return;
+
+                                            setTaskMembers((prev) => {
+                                                if (prev.some((u) => u.id === user.id)) return prev;
+                                                return [...prev, user];
+                                            });
+
+                                            setAddSlots((prev) =>
+                                                prev.filter((id) => id !== slotId)
+                                            );
+                                        }}
+                                    >
+                                        <option value="">Select user</option>
+
+                                        {allUsers.results
+                                            .filter((u) => !taskMembers.some((a) => a.id === u.id))
+                                            .map((u) => (
+                                                <option key={u.id} value={u.id}>
+                                                    {u.first_name} {u.last_name}
+                                                </option>
+                                        ))}
+                                    </select>
+
+                                </div>
+                            ))}
+                            <button
+                                type="button"
+                                className="add-btn"
+                                onClick={() =>
+                                    setAddSlots((prev) => [
+                                        ...prev,
+                                        Date.now()
+                                    ])
+                                }
+                            >
+                                +
+                            </button>
+                        </div>
+                
+                    <div className="buttons">
+                        <button onClick={handleSubmitMangUsers}> Confirm </button>
+                        <button onClick={() => setShowPopupMangUsers(false)}> Cancel </button>
+                    </div>
+                </div>
+            </div>
+        )}
+
+        {/* Comments */}
+        <div>
+            <h3>Comments</h3>
+
+            {comments.length === 0 ? (
+                <div>
+                    <p>No comments.</p>
+                </div>
+            ) : (
+                <div>
+                    {comments.results.map((c) => (
+                        <div key={c.id} style={{ marginBottom: "10px" }}>
+                            <strong>
+                                {c.user?.first_name} {c.user?.last_name}
+                            </strong>
+                            : {c.comment}
+                        </div>
+                    ))}
+                </div>
+            )}
+        
+            <div style={{ marginTop: "1rem" }}>
+                <textarea
+                    placeholder="Write a comment..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    rows={3}
+                    style={{ width: "100%" }}
+                />
+
+            <button onClick={handleAddComment}>
+                Add Comment
+            </button>
+        </div>
+      </div>
     </div>
   )
 }

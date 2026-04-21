@@ -12,9 +12,12 @@ router.register(r"enterprise_members", enterprise_views.Enterprise_memberViewSet
 router.register(r"projects", projects_view.ProjectViewSet)
 router.register(r"project_members", projects_view.Project_memberViewSet)
 router.register(r"tasks", task_view.TaskViewSet)
+router.register(r"tasks_comments", task_view.Task_CommentsViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),
+    
+    #login&register&forgot
     path("login/", login_views.login, name="login"),
     path("register/", register_views.register, name="register"),
     path("google-login/", GoogleLoginView.as_view(), name="google-login"),
@@ -22,4 +25,9 @@ urlpatterns = [
     path("reset/", forgot_views.reset, name="reset"),
     path("verify/", forgot_views.verify, name="verify"),
     path("resend/", forgot_views.resend, name="resend"),
+    #tasks
+    path("taskCreate/", task_view.taskCreate, name="taskCreate"),
+    path("taskEdit/", task_view.taskEdit, name="taskEdit"),
+    path("userManage/", task_view.userManage, name="userManage"),
+    path("newComment/", task_view.newComment, name="newComment")
 ]
