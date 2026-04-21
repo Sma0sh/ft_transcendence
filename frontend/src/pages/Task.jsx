@@ -23,12 +23,12 @@ function TaskPage() {
         dueDate: "",
 	})
     //popup users
-    const [showPopupMangUsers, setShowPopupMangUsers] = useState(false);
-    const [allUsers, setAllUsers] = useState([]);
-    const [addSlots, setAddSlots] = useState([]);
+    const [showPopupMangUsers, setShowPopupMangUsers] = useState(false)
+    const [allUsers, setAllUsers] = useState([])
+    const [addSlots, setAddSlots] = useState([])
     //comments
-    const [comments, setComments] = useState([]);
-    const [newComment, setNewComment] = useState("");
+    const [comments, setComments] = useState([])
+    const [newComment, setNewComment] = useState("")
 
     const handleAddComment = async (e) => {
         e.preventDefault()
@@ -37,7 +37,7 @@ function TaskPage() {
     
         try {
             const user = await getSelfUser()
-            const response = await fetch('http://localhost:8000/api/newComment/', {
+            const response = await fetch('/api/newComment/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -64,7 +64,6 @@ function TaskPage() {
         }
     }
 
-
     //popup edit
     function handleChangeEditTask(e) {
         const { name, value } = e.target;
@@ -80,7 +79,7 @@ function TaskPage() {
         setError('')
     
         try {
-            const response = await fetch('http://localhost:8000/api/taskEdit/', {
+            const response = await fetch('/api/taskEdit/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -110,7 +109,7 @@ function TaskPage() {
         setError('')
     
         try {
-            const response = await fetch('http://localhost:8000/api/userManage/', {
+            const response = await fetch('/api/userManage/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -143,10 +142,10 @@ function TaskPage() {
 
         try {
             const token = getToken()
-            const response = await fetch(`http://localhost:8000/api/tasks/${taskid}/`, {
+            const response = await fetch(`/api/tasks/${taskid}/`, {
                 method: 'DELETE',
                 headers: {
-                    "Authorization": `Token ${token}`,
+                    "Authorization": `Bearer ${token}`,
                 },
             })
 
@@ -204,7 +203,7 @@ function TaskPage() {
     <div>
         <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+            {error && <p style={{ color: 'red' }}>Error: {error?.detail || error}</p>}
             {!loading && !error && (
                 !task ? (
                     <p>No information about the Task.</p>
