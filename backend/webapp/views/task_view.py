@@ -236,7 +236,7 @@ def taskCreate(request):
 	priority =  request.data.get('priority')
 	due_date = request.data.get('dueDate')
 
-	if not email or not task_name or not description or not priority or not due_date
+	if not email or not task_name or not description or not priority or not due_date:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
@@ -268,7 +268,7 @@ def taskEdit(request):
 	due_date = request.data.get('dueDate')
 	status = request.data.get('status')
 
-	if not task_id or not task_name or not description or not priority or not due_date or not status
+	if not task_id or not task_name or not description or not priority or not due_date or not status:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	task = Task.objects.get(id=task_id)
@@ -295,7 +295,7 @@ def userManage(request):
 	task_id = request.data.get('id')
 	new_taskMembers = request.data.get('taskMembers', [])
 
-	if not task_id or not new_taskMembers
+	if not task_id or not new_taskMembers:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	task = Task.objects.get(id=task_id)
@@ -319,7 +319,7 @@ def newComment(request):
 	task_id = request.data.get('taskId')
 	comment = request.data.get('comment')
 
-	if not email or not task_id or not comment
+	if not email or not task_id or not comment:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
