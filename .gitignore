@@ -1,9 +1,13 @@
+# Environment and Certificates
+.env
+ssl/
+secrets/
+
 # Django
 *.pyc
 __pycache__/
 *.sqlite3
 venv/
-.env
 
 # React
 node_modules/
@@ -29,7 +33,3 @@ logs/
 *.njsproj
 *.sln
 *.sw?
-
-# ENV
-.env
-/secrets

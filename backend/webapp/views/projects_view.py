@@ -42,6 +42,12 @@ class CanManageProjects(BasePermission):
             return False
         if app_user.is_super or project_obj.owner == app_user:
             return True
+        workspace_owner = Workspace.objects.filter(
+            id=project_obj.workspace_id,
+            owner=app_user,
+        ).exists()
+        if workspace_owner:
+            return True
         enterprise_admin = Enterprise_member.objects.filter(
             user=app_user,
             role="admin",
@@ -82,7 +88,12 @@ class ProjectViewSet(viewsets.ModelViewSet):
             enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise', flat=True)
             workspaces = Workspace.objects.filter(enterprise__in=enterprises).distinct()
             return Project.objects.filter(workspace__in=workspaces).distinct()
-        return Project.objects.filter(Q(owner=app_user) | Q(project_members__user=app_user)).distinct()
+        return Project.objects.filter(
+            Q(owner=app_user)
+            | Q(project_members__user=app_user)
+            | Q(workspace__workspace_members__user=app_user)
+            | Q(workspace__owner=app_user)
+        ).distinct()
     
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -107,7 +118,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 requested_prj = Project.objects.get(id=requested_prj_id)
             except Project.DoesNotExist:
                 return context
-            if app_user.is_super or Project_member.objects.filter(
+            workspace_owner_admin = Workspace.objects.filter(
+                owner=app_user,
+                workspace_projects=requested_prj,
+            ).exists()
+            if app_user.is_super or workspace_owner_admin or Project_member.objects.filter(
                 user=app_user, role='admin', project=requested_prj
             ).exists():
                 context['show_all'] = True
@@ -121,6 +136,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
                     user=app_user, 
                     workspace__workspace_projects=requested_prj
                     ).exists():
+                    context['workspace_member'] = True
+                elif Workspace.objects.filter(
+                    owner=app_user,
+                    workspace_projects=requested_prj
+                ).exists():
                     context['workspace_member'] = True
                 elif Enterprise_member.objects.filter(
                     user=app_user, 
@@ -153,12 +173,24 @@ class Project_memberViewSet(viewsets.ModelViewSet):
             user=app_user
         ).values_list('project_id', flat=True)
 
+        workspace_projects = Project.objects.filter(
+            Q(workspace__workspace_members__user=app_user)
+            | Q(workspace__owner=app_user)
+        ).values_list('id', flat=True)
+
         return Project_member.objects.filter(
-            project_id__in=user_projects
+            Q(project_id__in=user_projects)
+            | Q(project_id__in=workspace_projects)
         ).order_by("id")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
-        context['project_colleague'] = True
+        context['project_member'] = True
+        if self.request.user and self.request.user.is_authenticated:
+            try:
+                app_user = Users.objects.get(auth_user=self.request.user)
+                context['requester_user_id'] = app_user.id
+            except Users.DoesNotExist:
+                pass
         return context

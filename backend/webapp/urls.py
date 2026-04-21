@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework import routers
 from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
+from webapp.views.google_register import GoogleLoginView
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", workspaces_views.WorkspaceViewSet)
@@ -19,6 +20,7 @@ urlpatterns = [
     #login&register&forgot
     path("login/", login_views.login, name="login"),
     path("register/", register_views.register, name="register"),
+    path("google-login/", GoogleLoginView.as_view(), name="google-login"),
     path("request/", forgot_views.request, name="request"),
     path("reset/", forgot_views.reset, name="reset"),
     path("verify/", forgot_views.verify, name="verify"),

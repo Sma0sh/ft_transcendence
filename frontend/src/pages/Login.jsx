@@ -1,5 +1,7 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
+import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
 import '../index.css'
 
@@ -34,7 +36,7 @@ function Login({ setIsAuthenticated, setUser }) {
     setError('')
 
     try {
-      const response = await fetch('http://localhost:8000/api/login/', {
+      const response = await fetch('/api/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -49,7 +51,7 @@ function Login({ setIsAuthenticated, setUser }) {
         console.log('Login successful:', data)
         // Save token from response
         if (data.token) {
-          setToken(data.token)
+          setToken(data.token, data.refresh)
         }
 
         if (data.user) {
@@ -71,6 +73,41 @@ function Login({ setIsAuthenticated, setUser }) {
       setError('Network error - is backend running?')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleGoogleLogin = async (credentialResponse) => {
+    console.log(credentialResponse)
+    try {
+      const response = await fetch('/api/google-login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: credentialResponse.credential
+        })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Google login failed')
+        return
+      }
+
+      // backend already handled "create or login"
+      if (data.token) {
+        setToken(data.token, data.refresh)
+      }
+
+      localStorage.setItem('user', JSON.stringify(data.user))
+      setUser(data.user)
+      setIsAuthenticated(true)
+      navigate('/home')
+
+    } catch (err) {
+      setError("Google login failed")
     }
   }
 
@@ -97,6 +134,11 @@ function Login({ setIsAuthenticated, setUser }) {
             onChange={handleChange}
             required />
         </div>
+
+        <GoogleLogin
+          onSuccess={handleGoogleLogin}
+          onError={() => console.log("Login failed")}
+        />
         
         <div className="forgot-pass">
 						<span>
@@ -111,5 +153,4 @@ function Login({ setIsAuthenticated, setUser }) {
     </div>
   )
 }
-
 export default Login

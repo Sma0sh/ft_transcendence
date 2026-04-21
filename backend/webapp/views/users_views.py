@@ -68,8 +68,8 @@ class UsersViewSet(viewsets.ModelViewSet):
         """
         Override to add relationship context flags:
         - show_all: if requesting self or admin
-        - workspace_colleague: if in same workspace
-        - enterprise_colleague: if in same enterprise only
+        - workspace_member: if in same workspace
+        - enterprise_member: if in same enterprise only
         """
         context = super().get_serializer_context()
         context['action'] = self.action
@@ -82,7 +82,7 @@ class UsersViewSet(viewsets.ModelViewSet):
             if app_user.is_super:
                 context['show_all'] = True
             else:
-                context['enterprise_colleague'] = True
+                context['enterprise_member'] = True
             return context
         if self.action == 'retrieve':
             requested_user_id = self.kwargs.get('pk')
@@ -100,9 +100,9 @@ class UsersViewSet(viewsets.ModelViewSet):
                         user=requested_user
                     ).exists()
                     if same_workspace:
-                        context['workspace_colleague'] = True
+                        context['workspace_member'] = True
                     else:
-                        context['enterprise_colleague'] = True
+                        context['enterprise_member'] = True
         return context
 
 # self resquest must have /me

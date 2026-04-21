@@ -16,8 +16,19 @@ function UserPage() {
         const loadUser = async () => {
             try {
                 const userData = await getUserById(userid)
-                const thisUser = Array.isArray(userData) ? (userData[0] || null) : userData
-                setUser(thisUser)
+                setUser(userData)
+                const workspaceLinks = Array.isArray(userData?.workspaces) ? userData.workspaces : []
+                const projectLinks = Array.isArray(userData?.projects) ? userData.projects : []
+                const taskLinks = Array.isArray(userData?.tasks) ? userData.tasks : []
+                const [resolvedWorkspaces, resolvedProjects, resolvedTasks] = await Promise.all([
+                    Promise.all(workspaceLinks.map((link) => getValueFromLink(link))),
+                    Promise.all(projectLinks.map((link) => getValueFromLink(link))),
+                    Promise.all(taskLinks.map((link) => getValueFromLink(link))),
+                ])
+                setUserWorkspaces(resolvedWorkspaces)
+                setUserProjects(resolvedProjects)
+                setUserTasks(resolvedTasks)
+
             } catch (err) {
                 setError(err.message || 'Failed to load User')
             } finally {
@@ -39,7 +50,32 @@ function UserPage() {
                     <ul>
                         <h1><strong>Profile page of: </strong> {[user.first_name, user.last_name].filter(Boolean).join(' ') || '-'}</h1>
                         <li><strong>Email:</strong> {user.email || '-'}</li>
-                        <li><strong>Password:</strong> {user.password || 'no visible password'}</li>
+                        <li><strong>Workspaces:</strong></li>
+                        <ul>
+                            {userWorkspaces.length > 0 ? (userWorkspaces.map((obj) => (
+                                <li key={obj.id}>
+                                    <Link to={`/workspaces/${obj.workspace?.id}`}>{obj.workspace?.name || '-'}</Link>
+                                </li>
+                            ))) : (<li>no workspaces</li>)}
+                        </ul>
+                        <li><strong>Projects:</strong></li>
+                        <ul>
+                            {userProjects.length > 0 ? (userProjects.map((obj) => (
+                                <li key={obj.project?.id}>
+                                    <Link to={`/projects/${obj.project?.id}`}>{obj.project?.name || '-'}</Link>
+                                </li>
+                            ))) : (<li>no projecs</li>)}
+                        </ul>
+                        <li><strong>Tasks:</strong></li>
+                            <ul>
+                            {userTasks.length > 0 ? (
+                                userTasks.map((obj) => (
+                                <li key={obj?.id ?? obj?.task?.id}>
+                                    <Link to={`/tasks/${obj?.id ?? obj?.task?.id}`}>{obj?.name ?? obj?.task?.name ?? '-'}</Link>
+                                </li>
+                                ))
+                            ) : ( <li>no tasks</li>)}
+                            </ul>
                     </ul>
       ))}
     </div>
