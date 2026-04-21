@@ -12,7 +12,7 @@ function Profile({ user, onLogout }){
     const [error, setError] = useState('')
     const [errorPop, setErrorPop] = useState('')
     //popup
-    const [showPopupAddTask, setShowPopupAddTask] = useState(false);
+    const [showPopupAddTask, setShowPopupAddTask] = useState(false)
     const [formDataAddTask, setFormDataAddTask] = useState({
         email: "",
         name: "",
@@ -47,7 +47,7 @@ function Profile({ user, onLogout }){
         setErrorPop('')
     
         try {
-            const response = await fetch('http://localhost:8000/api/taskCreate/', {
+            const response = await fetch('/api/taskCreate/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
