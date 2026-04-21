@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework import routers
-from webapp.views import users_views, workspaces_views, projects_views, task_views, enterprise_views, login_views, register_views, forgot_views
+from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
 
 router = routers.DefaultRouter()
 router.register(r"workspaces", workspaces_views.WorkspaceViewSet)
@@ -8,10 +8,10 @@ router.register(r"workspace_members", workspaces_views.Workspace_memberViewSet)
 router.register(r"users", users_views.UsersViewSet)
 router.register(r"enterprise", enterprise_views.EnterpriseViewSet)
 router.register(r"enterprise_members", enterprise_views.Enterprise_memberViewSet)
-router.register(r"projects", projects_views.ProjectViewSet)
-router.register(r"project_members", projects_views.Project_memberViewSet)
-router.register(r"tasks", task_views.TaskViewSet)
-router.register(r"tasks_comments", task_views.Task_CommentsViewSet)
+router.register(r"projects", projects_view.ProjectViewSet)
+router.register(r"project_members", projects_view.Project_memberViewSet)
+router.register(r"tasks", task_view.TaskViewSet)
+router.register(r"tasks_comments", task_view.Task_CommentsViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),
@@ -24,8 +24,8 @@ urlpatterns = [
     path("verify/", forgot_views.verify, name="verify"),
     path("resend/", forgot_views.resend, name="resend"),
     #tasks
-    path("taskCreate/", task_views.taskCreate, name="taskCreate"),
-    path("taskEdit/", task_views.taskEdit, name="taskEdit"),
-    path("userManage/", task_views.userManage, name="userManage"),
-    path("newComment/", task_views.newComment, name="newComment")
+    path("taskCreate/", task_view.taskCreate, name="taskCreate"),
+    path("taskEdit/", task_view.taskEdit, name="taskEdit"),
+    path("userManage/", task_view.userManage, name="userManage"),
+    path("newComment/", task_view.newComment, name="newComment")
 ]
