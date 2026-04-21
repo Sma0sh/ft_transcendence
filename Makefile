@@ -1,70 +1,139 @@
+# ============================================================================ #
+# 42 NETWORK FT_TRANSCENDENCE                                                  #
+# Diogo Teixeira, Maria Fortunato, Miguel Loureiro, Teresa Chow, 2026          #
+# ============================================================================ #
+
 VENV = transcendence
+CERT_DIR = ssl
 
-all: build up wait_db migratemk migrate fill_db
+# ============================================================================ #
+# RULES                                                                        #
+# ============================================================================ #
 
-build:
-	@docker compose -f docker-compose.yml build
+##@ BUILD AND LAUNCH THE PROJECT
 
+launch: env certs secrets build migratemk migrate fill_db ## Build and launch the project
+
+up:	## Create and start containers
+	docker compose up -d
+
+build:	## Create and build images before starting containers
+	docker compose up --build -d
+
+down:	## Stop and remove containers, networks, delete secrets
+	docker compose down
+	rm -rf ./secrets/
+
+downv:	## [destructive] Stop and remove containers, networks, and remove named volumes
+	docker compose down -v
+	rm -rf ./secrets/
+
+pruneall: ## [destructive] Remove all project's containers, images, and volumes and prune all unused Docker data
+	docker compose down --rmi all -v
+	docker system prune -af --volumes
+
+rebuild: down launch  ## Stop and remove containers, rebuild and launch
+
+##@ SETUP
+
+env: ## Copy .env from template (if not set)
+	@if [ ! -f ".env" ]; then \
+		cp .env.example .env; \
+	fi;
+
+certs: ## Generate ssl certificates
+	@if [ ! -f "${CERT_DIR}/cert.crt" ] || [ ! -f "${CERT_DIR}/priv.key" ]; then \
+		mkdir -p "${CERT_DIR}"; \
+		openssl genrsa -out "${CERT_DIR}/priv.key" 2048; \
+   		openssl req -new -x509 -key "${CERT_DIR}/priv.key" \
+			-out "${CERT_DIR}/cert.crt" -days 365 \
+			-subj "/C=US/ST=State/L=City/O=Org/OU=OrgUnit/CN=${DOMAIN_NAME}"; \
+	fi;
+
+secrets:	## Generate temp passwords (if not set)
+	@mkdir -p secrets
+	@python3 -c "from django.core.management.utils import get_random_secret_key; \
+		print(get_random_secret_key())" | tr -d '\n' > secrets/django_secret_key.txt
+
+##@ LISTS
+
+ls_i:	## List images
+	docker images
+
+ls_ci:	## List images used by the created containers
+	docker compose images
+
+ls_v:	## List volumes
+	docker compose volumes
+
+ps:	## List containers
+	docker compose ps
+
+psa:	## Show all containers (running and not running)
+	docker compose ps -a
+
+
+##@ LOGS
+
+logs:	## Show logs for a given service or all services
+	@$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
+	docker compose logs $(service)
+
+#---------------------------------------------------------------------
+# review: temp? should be handled in container entrypoint
 fill_db:
-	@docker compose exec backend python manage.py seed_db
+	docker compose exec api python manage.py seed_db
 
-#### DATABASE CHANGES
 migratels:
-	@docker compose exec backend python manage.py showmigrations
+	docker compose exec api python manage.py showmigrations
 
 migratemk:
-	@docker compose exec backend python manage.py makemigrations
+	docker compose exec api python manage.py makemigrations
 
 migrate:
-	@docker compose exec backend python manage.py migrate
+	docker compose exec api python manage.py migrate
+#---------------------------------------------------------------------
+
+##@ VIRTUAL ENVIRONMENT
+
+venv: ## Create virtual environment and install requirements
+	python3 -m venv $(VENV)
+	source $(VENV)/bin/activate
+	pip install -r req.txt
+	@echo "Run 'source $(VENV)/bin/activate' to activate the virtual environment.
 
 
-#### CODE CHANGES
-up:
-	@docker compose -f docker-compose.yml up -d
+##@ HELP
 
-down:
-	@docker compose -f docker-compose.yml down
+help:	## Display this help info
+	@awk 'BEGIN { \
+		FS = ":.*##"; \
+		printf "$(WHI_B)USAGE$(NC)\n\t$(YEL)make$(NC)$(CYA)\t \
+		<target>$(NC)\n"} \
+		/^[a-zA-Z_0-9-]+:.*?##/ { \
+		if ($$2 ~ /\[destructive\]/) \
+			gsub(/\[destructive\]/, "$(RED)[destructive]$(NC)", $$2); \
+		printf "\t$(CYA_B)%-15s$(NC) %s\n", $$1, $$2 } \
+		/^##@/ { printf "\n$(WHI_B)%s$(NC)\n", \
+		substr($$0, 5) } ' Makefile
+	@echo
 
-status:
-	@$(eval service=$(filter-out $@,$(MAKECMDGOALS)))
-	@docker compose -f docker-compose.yml logs $(service)
+.PHONY: launch up build secrets down downv pruneall rebuild \
+	env certs secrets ls_i ls_ci ls_v ps psa logs venv help \
+	fill_db migratels migratemk migrate # review
 
-vclean:
-	@docker compose -f docker-compose.yml down --rmi all -v
-	@docker system prune -af --volumes
+# ============================================================================ #
+# UTILS: SHELL FORMATTING                                                      #
+# ============================================================================ #
 
-fclean: 
-	@docker compose -f docker-compose.yml down --rmi local -v
+# Reset to default
+NC = \033[0m
 
-re: down all
+# Regular text colors
+RED = \033[0;31m
+YEL = \033[0;33m
+CYA = \033[0;36m
 
-lsd:
-	@docker ps -a
-
-lsv:
-	@docker volume ls
-
-wait:
-	@sleep 10
-
-wait_db:
-	@echo "Waiting for database..."
-	@while ! docker compose exec -T mysql mysqladmin ping -h localhost --silent; do \
-		sleep 2; \
-	done
-	@sleep 3
-
-
-########################################### VIRTUAL ENVIORONMENT ######################################
-venv:
-	@python3 -m venv $(VENV)
-	@source $(VENV)/bin/activate
-	@pip install -r req.txt
-
-
-### it doesnt work in Makefile -.-
-#out:
-#	@deactivate
-
-.PHONY: all build up down status vclean fclean lsd lsv wait superuser venv
+# Bold text colors
+CYA_B = \033[1;36m
+WHI_B = \033[1;37m
