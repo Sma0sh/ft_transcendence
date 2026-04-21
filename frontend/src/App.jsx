@@ -68,25 +68,23 @@ function App() {
                 ? <Navigate to="/home" replace />
                 : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
-		  <Route
+          <Route
             path="/forgot_password"
             element={
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             }/>
-		  <Route
+          <Route
             path="/terms_of_service"
             element={
               <Terms_of_service />
             }/>
-		  <Route
+          <Route
             path="/privacy_policy"
             element={
               <Privacy_policy />
             }/>
-          {/* <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-          <Route path="/register" element={<Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} /> */}
           <Route
             path="/"
             element={
