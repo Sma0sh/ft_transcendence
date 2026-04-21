@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
 
 company_name = 42
 
@@ -67,3 +67,5 @@ class Command(BaseCommand):
         Project_member.objects.get_or_create(user=users[4], project=project3, role='member')
         task, _ = Task.objects.get_or_create(name='important_task', project=project3, created_by=users[3], status='todo')
         task.assigned_to.add(users[3], users[4])
+        comment, _ = Task_Comments.objects.get_or_create(user=users[3], task=task, comment="GANDA COMMENT")
+        

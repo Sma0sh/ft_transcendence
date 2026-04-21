@@ -3,8 +3,8 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -24,109 +24,315 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 # PUT /api/tasks/{id}/ (status, assignees, etc.)
 # DELETE /api/tasks/{id}/
 
+#TOdO:
+#1.Capacidade de adicionar e guardar task
+##1.1.Adicionar&Guardar
+##1.2.Editar
+#2.Confirmar se outro user com permissoes de ve o task (no need for real time)
+#3.Alterar estado da task e atribuir user
+##3.1.Defenir estado e para que serve
+##3.2.Atribuir user?
+##3 forms
+#1 to add new task
+#2 to edit task information
+#3 to assing new users
+
 class CanManageTasks(BasePermission):
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated)
-    def has_object_permission(self, request, view, obj):
-        if request.method in SAFE_METHODS:
-            return True
-        task_obj = obj if isinstance(obj, Task) else None
-        if task_obj is None:
-            return False
-        try:
-            app_user = Users.objects.get(auth_user=request.user)
-        except Users.DoesNotExist:
-            return False
-        if app_user.is_super or task_obj.assigned_to.filter(id=app_user.id).exists() or task_obj.created_by == app_user:
-            return True
-        enterprise_admin = Enterprise_member.objects.filter(
-            user=app_user,
-            role="admin",
-            enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
-        ).exists()
-        workspace_admin = Workspace_member.objects.filter(
-            user=app_user,
-            role="admin",
-            workspace__workspace_projects__tasks=task_obj
-        ).exists()
-        project_admin = Project_member.objects.filter(
-            user=app_user,
-            role='admin',
-            project=task_obj.project,
-        ).exists()
-        return enterprise_admin or workspace_admin or project_admin
+	def has_permission(self, request, view):
+		return bool(request.user and request.user.is_authenticated)
+	def has_object_permission(self, request, view, obj):
+		if request.method in SAFE_METHODS:
+			return True
+		task_obj = obj if isinstance(obj, Task) else None
+		if task_obj is None:
+			return False
+		try:
+			app_user = Users.objects.get(auth_user=request.user)
+		except Users.DoesNotExist:
+			return False
+		if app_user.is_super or task_obj.assigned_to.filter(id=app_user.id).exists() or task_obj.created_by == app_user:
+			return True
+		enterprise_admin = Enterprise_member.objects.filter(
+			user=app_user,
+			role="admin",
+			enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
+		).exists()
+		workspace_admin = Workspace_member.objects.filter(
+			user=app_user,
+			role="admin",
+			workspace__workspace_projects__tasks=task_obj
+		).exists()
+		project_admin = Project_member.objects.filter(
+			user=app_user,
+			role='admin',
+			project=task_obj.project,
+		).exists()
+		return enterprise_admin or workspace_admin or project_admin
+
+class CanManageTaskComments(BasePermission):
+	def has_permission(self, request, view):
+		return bool(request.user and request.user.is_authenticated)
+
+	def has_object_permission(self, request, view, obj):
+		if request.method in SAFE_METHODS:
+			return True
+
+		try:
+			app_user = Users.objects.get(auth_user=request.user)
+		except Users.DoesNotExist:
+			return False
+
+		task_obj = obj.task  # <-- key difference
+
+		if app_user.is_super or \
+		   task_obj.assigned_to.filter(id=app_user.id).exists() or \
+		   task_obj.created_by == app_user:
+			return True
+
+		return (
+			Enterprise_member.objects.filter(
+				user=app_user,
+				role="admin",
+				enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
+			).exists()
+			or Workspace_member.objects.filter(
+				user=app_user,
+				role="admin",
+				workspace__workspace_projects__tasks=task_obj
+			).exists()
+			or Project_member.objects.filter(
+				user=app_user,
+				role="admin",
+				project=task_obj.project
+			).exists()
+		)
 
 @schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
-    queryset = Task.objects.all().order_by("id")
-    serializer_class = TaskSerializer
-    permission_classes = [CanManageTasks | HasAPIKey]
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
-    def get_queryset(self):
-        if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
-            return Task.objects.none()
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-        except Users.DoesNotExist:
-            return Task.objects.none()
-        if app_user.is_super:
-            return Task.objects.all()
-        return Task.objects.filter(
-            Q(created_by=app_user)
-            | Q(assigned_to=app_user)
-            | Q(project__project_members__user=app_user)
-            | Q(project__workspace__workspace_members__user=app_user)
-            | Q(project__workspace__owner=app_user)
-            | Q(project__workspace__enterprise__enterprise_members__user=app_user)
-        ).distinct()
-    
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['action'] = self.action
-        if not self.request.user or not self.request.user.is_authenticated:
-            return context
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-        except Users.DoesNotExist:
-            return context
-        if self.action == "list":
-            if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
-                context['show_all'] = True
-            else:
-                context['project_member'] = True
-        context['requester_user_id'] = app_user.id
-        if self.action == 'retrieve':
-            requested_task_id = self.kwargs.get('pk')
-            if requested_task_id:
-                try:
-                    requested_task = Task.objects.get(id=requested_task_id)
-                except Task.DoesNotExist:
-                    return context
-                if app_user.is_super or Project_member.objects.filter(user=app_user, role='admin', project=requested_task.project).exists():
-                    context['show_all'] = True
-                else:
-                    same_prj = Project_member.objects.filter(
-                        user=app_user,
-                        project=requested_task.project
-                    ).exists()
-                    same_wsp = Workspace_member.objects.filter(
-                        user=app_user,
-                        workspace__workspace_projects__tasks=requested_task
-                    ).exists()
-                    same_wsp_owner = Workspace.objects.filter(
-                        owner=app_user,
-                        workspace_projects__tasks=requested_task
-                    ).exists()
-                    same_ent = Enterprise_member.objects.filter(
-                        user=app_user,
-                        enterprise__enterprise_workspaces__workspace_projects__tasks=requested_task
-                    ).exists()
-                    if same_prj:
-                        context['project_member'] = True
-                    elif same_wsp or same_wsp_owner:
-                        context['workspace_member'] = True
-                    elif same_ent:
-                        context['enterprise_member'] = True
-                context['requester_user_id'] = app_user.id
-        return context
+	queryset = Task.objects.all().order_by("id")
+	serializer_class = TaskSerializer
+	permission_classes = [CanManageTasks]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
+	def get_queryset(self):
+		if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+			return Task.objects.none()
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return Task.objects.none()
+		if app_user.is_super:
+			return Task.objects.all()
+		return Task.objects.filter(
+			Q(created_by=app_user)
+			| Q(assigned_to=app_user)
+			| Q(project__project_members__user=app_user)
+			| Q(project__workspace__workspace_members__user=app_user)
+			| Q(project__workspace__enterprise__enterprise_members__user=app_user)
+		).distinct()
+		
+	def get_serializer_context(self):
+		context = super().get_serializer_context()
+		context['action'] = self.action
+		if not self.request.user or not self.request.user.is_authenticated:
+			return context
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return context
+		if self.action == "list":
+			if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
+				context['show_all'] = True
+			else:
+				context['project_member'] = True
+		context['requester_user_id'] = app_user.id
+		if self.action == 'retrieve':
+			requested_task_id = self.kwargs.get('pk')
+			if requested_task_id:
+				try:
+					requested_task = Task.objects.get(id=requested_task_id)
+				except Task.DoesNotExist:
+					return context
+				if app_user.is_super or Project_member.objects.filter(user=app_user, role='admin', project=requested_task.project).exists():
+					context['show_all'] = True
+				else:
+					same_prj = Project_member.objects.filter(
+						user=app_user,
+						project=requested_task.project
+					).exists()
+					same_wsp = Workspace_member.objects.filter(
+						user=app_user,
+						workspace__workspace_projects__tasks=requested_task
+					).exists()
+					same_ent = Enterprise_member.objects.filter(
+						user=app_user,
+						enterprise__enterprise_workspaces__workspace_projects__tasks=requested_task
+					).exists()
+					if same_prj:
+						context['project_member'] = True
+					elif same_wsp:
+						context['workspace_member'] = True
+					elif same_ent:
+						context['enterprise_member'] = True
+				context['requester_user_id'] = app_user.id
+		return context
+
+#1 a way to add taks and vizualize
+@schema_temp_querys("Task Comments")
+class Task_CommentsViewSet(viewsets.ModelViewSet):
+	queryset = Task_Comments.objects.all().order_by("id")
+	serializer_class = Task_CommentsSerializer
+	permission_classes = [CanManageTaskComments | HasAPIKey]
+	filter_backends = [DjangoFilterBackend]
+	filterset_fields = ['id', 'user', 'task', 'comment']
+
+	def get_queryset(self):
+		if not self.request.user or not self.request.user.is_authenticated:
+			return Task_Comments.objects.none()
+
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return Task_Comments.objects.none()
+
+		if app_user.is_super:
+			return Task_Comments.objects.all()
+
+		return Task_Comments.objects.filter(
+			Q(task__created_by=app_user)
+			| Q(task__assigned_to=app_user)
+			| Q(task__project__project_members__user=app_user)
+			| Q(task__project__workspace__workspace_members__user=app_user)
+			| Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
+		).distinct()
+
+	def get_serializer_context(self):
+		context = super().get_serializer_context()
+
+		if not self.request.user or not self.request.user.is_authenticated:
+			return context
+
+		try:
+			app_user = Users.objects.get(auth_user=self.request.user)
+		except Users.DoesNotExist:
+			return context
+
+		context['requester_user_id'] = app_user.id
+
+		if self.action == "list":
+			if app_user.is_super or Enterprise_member.objects.filter(user=app_user, role='admin').exists():
+				context['show_all'] = True
+			else:
+				context['project_member'] = True
+
+		return context
+
+#criaçao of task 
+@api_view(["POST"])
+def taskCreate(request):
+	email = request.data.get('email')
+	task_name =  request.data.get('name')
+	description =  request.data.get('description')
+	priority =  request.data.get('priority')
+	due_date = request.data.get('dueDate')
+
+	if not email or not task_name or not description or not priority or not due_date:
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	app_user = Users.objects.get(email=email)
+	project= Project.objects.get(name='project3') #por default ja que ainda nao consigo esta informaçao
+	task = Task.objects.create(name=task_name, description=description, priority=priority, project=project, created_by=app_user, status='todo', due_date=due_date)
+	task.assigned_to.add(app_user)
+
+	return Response(
+		{
+			"success": True,
+			"user":
+			{
+				"email": app_user.email
+			},
+			"task":
+			{
+				"name": task.name,
+			}
+		}, status=201
+	)
+
+#edit of task 
+@api_view(["POST"])
+def taskEdit(request):
+	task_id = request.data.get('id')
+	task_name =  request.data.get('name')
+	description =  request.data.get('description')
+	priority =  request.data.get('priority')
+	due_date = request.data.get('dueDate')
+	status = request.data.get('status')
+
+	if not task_id or not task_name or not description or not priority or not due_date or not status:
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	task = Task.objects.get(id=task_id)
+	task.name = task_name
+	task.description = description
+	task.priority = priority
+	task.due_date = due_date
+	task.status = status
+	task.save()
+
+	return Response(
+		{
+			"success": True,
+			"task":
+			{
+				"name": task.name,
+			}
+		}, status=201
+	)
+
+#user manegment
+@api_view(["POST"])
+def userManage(request):
+	task_id = request.data.get('id')
+	new_taskMembers = request.data.get('taskMembers', [])
+
+	if not task_id or not new_taskMembers:
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	task = Task.objects.get(id=task_id)
+	user_ids = [u["id"] for u in new_taskMembers]
+	task.assigned_to.set(user_ids)
+
+	return Response(
+		{
+			"success": True,
+			"task":
+			{
+				"name": task.name,
+			}
+		}, status=201
+	)
+
+#new comment
+@api_view(["POST"])
+def newComment(request):
+	email = request.data.get('userEmail')
+	task_id = request.data.get('taskId')
+	comment = request.data.get('comment')
+
+	if not email or not task_id or not comment:
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	app_user = Users.objects.get(email=email)
+	task = Task.objects.get(id=task_id)
+	New_Comment = Task_Comments.objects.create(user=app_user, task=task, comment=comment)
+
+	return Response(
+		{
+			"success": True,
+			"task_comment":
+			{
+				"user": app_user.email,
+				"coment": New_Comment.comment
+			}
+		}, status=201
+	)
