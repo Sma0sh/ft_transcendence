@@ -1,6 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser } from '../services/api.service'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { connectProjectSocket } from '../services/websocket.service'
 import './styles/Popup.css'
 
 function TaskPage() {
@@ -29,6 +30,25 @@ function TaskPage() {
     //comments
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
+
+    const loadTaskData = useCallback(async () => {
+        const taskData = await getTaskById(taskid)
+        const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
+        setTask(normalizedTask)
+        setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+        setFormDataEditTask({
+            id: normalizedTask?.id,
+            name: normalizedTask?.name || "",
+            description: normalizedTask?.description || "",
+            status: normalizedTask?.status || "todo",
+            priority: normalizedTask?.priority ?? 0,
+            dueDate: normalizedTask?.due_date || "",
+        })
+
+        const commentsData = await getCommentsByTaskId(taskid)
+        setComments(commentsData)
+        return normalizedTask
+    }, [taskid])
 
     const handleAddComment = async (e) => {
         e.preventDefault()
@@ -174,22 +194,9 @@ function TaskPage() {
     useEffect(() => {
         const loadTask = async () => {
             try {
-                const taskData = await getTaskById(taskid)
-                setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
-                const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
-                setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
-                setFormDataEditTask({
-                    id: taskData.id,
-                    name: taskData.name,
-                    description: taskData.description,
-                    status: taskData.status,
-                    priority: taskData.priority,
-                    dueDate: taskData.due_date,
-                })
+                await loadTaskData()
                 const usersData = await getAllUsers()
                 setAllUsers(usersData)
-                const commentsData = await getCommentsByTaskId(taskid)
-                setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -197,7 +204,37 @@ function TaskPage() {
             }
         }
         loadTask()
-    }, [])
+    }, [taskid, loadTaskData])
+
+    useEffect(() => {
+        if (!task?.project?.id) return undefined
+
+        const token = getToken()
+        if (!token) return undefined
+
+        const socket = connectProjectSocket({
+            projectId: task.project.id,
+            token,
+            onMessage: async (message) => {
+                const changedTaskId = message?.task?.id || message?.comment?.task_id
+                if (String(changedTaskId) !== String(taskid)) {
+                    return
+                }
+                try {
+                    await loadTaskData()
+                } catch (error) {
+                    console.error('Failed to refresh task after websocket event', error)
+                }
+            },
+            onError: (event) => {
+                console.error('Websocket error', event)
+            },
+        })
+
+        return () => {
+            if (socket) socket.close()
+        }
+    }, [task?.project?.id, taskid, loadTaskData])
 
   return (
     <div>
