@@ -36,7 +36,7 @@ class GoogleLoginView(APIView):
                 return Response({"error": "Email not available"}, status=400)
 
         except ValueError as e:
-            print("Google verification error:", str(e))  # 👈 IMPORTANT
+            print("Google verification error:", str(e)) 
             return Response(
                 {"error": "Invalid Google token"},
                 status=status.HTTP_400_BAD_REQUEST
