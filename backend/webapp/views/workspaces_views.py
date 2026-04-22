@@ -83,8 +83,16 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         elif is_enterprise_admin:
             enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise', flat=True)
             return Workspace.objects.filter(enterprise__in=enterprises).distinct()
-        return Workspace.objects.filter(Q(owner=app_user) | Q(workspace_members__user=app_user)).distinct() # we dont need duplicates for workspace admins
-    
+        user_enterprises = Enterprise_member.objects.filter(
+            user=app_user
+        ).values_list('enterprise', flat=True)
+
+        return Workspace.objects.filter(
+            Q(enterprise__in=user_enterprises) |
+            Q(owner=app_user) | 
+            Q(workspace_members__user=app_user)
+        ).distinct()
+            
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
