@@ -1,10 +1,13 @@
 Django
+channels
+channels-redis
 gunicorn
 PyMySQL
 cryptography
 google-auth
 requests
 djangorestframework
+djangorestframework-simplejwt
 djangorestframework-api-key
 markdown
 django-filter
