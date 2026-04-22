@@ -61,7 +61,7 @@ services:
     image: nginx:1.29.5
     container_name: nginx
     ports:
-      - 80:80
+      - 81:81
       - 443:443
     networks:
       - frontend

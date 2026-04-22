@@ -69,8 +69,14 @@ def register(request):
 	if errors:
 		return Response(errors, status=400)
 	#endofvalidations
-	
 
+	Users.objects.create(
+		first_name=first_name, 
+		last_name=last_name, 
+		email=email, 
+		password=make_password(password)
+	)
+	app_user = Users.objects.get(email=email)
 	tokens = generate_tokens_for_user(app_user)
 
 	return Response(
