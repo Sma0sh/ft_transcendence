@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser } from '../services/api.service'
+import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import './styles/Popup.css'
 
@@ -175,6 +175,7 @@ function TaskPage() {
         const loadTask = async () => {
             try {
                 const taskData = await getTaskById(taskid)
+                console.log(taskData)
                 setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
                 const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
                 setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
@@ -186,8 +187,8 @@ function TaskPage() {
                     priority: taskData.priority,
                     dueDate: taskData.due_date,
                 })
-                const usersData = await getAllUsers()
-                setAllUsers(usersData)
+                const usersData = await getProjectMembersByProjectId(taskData.project.id)
+                setAllUsers(usersData.map((item) => item.user))
                 const commentsData = await getCommentsByTaskId(taskid)
                 setComments(commentsData)
             } catch (err) {
@@ -330,7 +331,7 @@ function TaskPage() {
                                     <select
                                         autoFocus
                                         onChange={(e) => {
-                                            const user = allUsers.results.find(
+                                            const user = allUsers.find(
                                                 (u) => u.id === parseInt(e.target.value)
                                             );
                                             if (!user) return;
@@ -347,7 +348,7 @@ function TaskPage() {
                                     >
                                         <option value="">Select user</option>
 
-                                        {allUsers.results
+                                        {allUsers
                                             .filter((u) => !taskMembers.some((a) => a.id === u.id))
                                             .map((u) => (
                                                 <option key={u.id} value={u.id}>
