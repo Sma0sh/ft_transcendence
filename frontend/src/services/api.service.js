@@ -405,75 +405,61 @@ export const getUserContextLists = async (userId) => {
     enterpriseMemberships,
     workspaceMemberships,
     projectMemberships,
-    enterprises,
-    workspaces,
-    projects,
     tasks,
   ] = await Promise.all([
     getMembershipList('enterprise_members', userId),
     getMembershipList('workspace_members', userId),
     getMembershipList('project_members', userId),
-    getEnterprise(),
-    getWorkspaces(),
-    getProjects(),
     getTasks()
   ])
 
-  const enterpriseRoles = new Map(
-    ensureArray(enterpriseMemberships)
-      .map((member) => [extractId(member?.enterprise), member?.role ?? null])
-      .filter(([id]) => id)
-  )
+  // const dedupeById = (items) => {
+  //   const byId = new Map()
+  //   ensureArray(items).forEach((item) => {
+  //     if (item?.id) byId.set(item.id, item)
+  //   })
+  //   return Array.from(byId.values())
+  // }
 
-  const workspaceRoles = new Map(
-    ensureArray(workspaceMemberships)
-      .map((member) => [extractId(member?.workspace), member?.role ?? null])
-      .filter(([id]) => id)
-  )
+  const enterpriseItems = ensureArray(enterpriseMemberships).map((member) => {
+      const enterprise = member?.enterprise
+      return {
+        id: extractId(enterprise),
+        name: extractName(enterprise),
+        role: member?.role ?? null,
+      }
+    })
 
-  const projectRoles = new Map(
-    ensureArray(projectMemberships)
-      .map((member) => [extractId(member?.project), member?.role ?? null])
-      .filter(([id]) => id)
-  )
+  const workspaceItems = ensureArray(workspaceMemberships).map((member) => {
+      const workspace = member?.workspace
+      return {
+        id: extractId(workspace),
+        name: extractName(workspace),
+        role: member?.role ?? null,
+        enterpriseId: extractId(workspace?.enterprise),
+      }
+    })
+
+  const projectItems = ensureArray(projectMemberships).map((member) => {
+      const project = member?.project
+      const workspace = typeof project === 'object' ? project?.workspace : null
+      return {
+        id: extractId(project),
+        name: extractName(project),
+        role: member?.role ?? null,
+        workspaceId: extractId(workspace),
+        enterpriseId: typeof workspace === 'object'
+          ? extractId(workspace?.enterprise)
+          : null,
+      }
+    })
+
+  const allowedProjectIds = new Set(projectItems.map((item) => item.id))
 
   return {
-    enterprises: ensureArray(enterprises)
-      .map((obj) => {
-        const id = extractId(obj)
-        return {
-          id,
-          name: extractName(obj),
-          role: enterpriseRoles.get(id) ?? null,
-        }
-      })
-      .filter((item) => item.id),
-    workspaces: ensureArray(workspaces)
-      .map((obj) => {
-        const id = extractId(obj)
-        return {
-          id,
-          name: extractName(obj),
-          role: workspaceRoles.get(id) ?? null,
-          enterpriseId: extractId(obj?.enterprise),
-        }
-      })
-      .filter((item) => item.id),
-    projects: ensureArray(projects)
-      .map((obj) => {
-        const id = extractId(obj)
-        const workspace = typeof obj === 'object' ? obj?.workspace : null
-        return {
-          id,
-          name: extractName(obj),
-          role: projectRoles.get(id) ?? null,
-          workspaceId: extractId(workspace),
-          enterpriseId: typeof workspace === 'object'
-            ? extractId(workspace?.enterprise)
-            : null,
-        }
-      })
-      .filter((item) => item.id),
+    enterprises: enterpriseItems,
+    workspaces: workspaceItems,
+    projects: projectItems,
     tasks: ensureArray(tasks)
       .map((obj) => {
         const project = obj?.project
@@ -488,7 +474,7 @@ export const getUserContextLists = async (userId) => {
             : null,
         }
       })
-      .filter((item) => item.id)
+      .filter((item) => item.id && allowedProjectIds.has(item.projectId))
   }
 }
 

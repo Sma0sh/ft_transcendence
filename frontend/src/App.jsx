@@ -13,8 +13,10 @@ import WorkspacePage from './pages/Workspace'
 import ProjectPage from './pages/Project'
 import TaskPage from './pages/Task'
 import UserPage from './pages/User'
+import AllWorkspacesPage from './pages/WorkspacesAll'
+import AllProjectsPage from './pages/ProjectsAll'
 import './App.css'
-import {clearToken, clearCachedUser} from './services/api.service'
+import { clearToken, clearCachedUser } from './services/api.service'
 
 function RequireAuth({ isAuthenticated, children }) {
   if (!isAuthenticated) {
@@ -24,22 +26,22 @@ function RequireAuth({ isAuthenticated, children }) {
 }
 
 function App() {
-	const [isAuthenticated, setIsAuthenticated] = useState(false)
-	const [user, setUser] = useState(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [user, setUser] = useState(null)
 
-	// Check if user is already logged in
-	useEffect(() => {
-		const storedUser = localStorage.getItem('user')
-		if (storedUser) {
-			try {
-				setUser(JSON.parse(storedUser))
-				setIsAuthenticated(true)
-			} catch (error) {
-				console.error('Error parsing stored user:', error)
-				localStorage.removeItem('user')
-			}
-		}
-	}, [])
+  // Check if user is already logged in
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user')
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser))
+        setIsAuthenticated(true)
+      } catch (error) {
+        console.error('Error parsing stored user:', error)
+        localStorage.removeItem('user')
+      }
+    }
+  }, [])
 
   // Handle logout
   const handleLogout = () => {
@@ -50,7 +52,7 @@ function App() {
     setIsAuthenticated(false)
   }
 
-	return (
+  return (
     <>
       <Router>
         <Routes>
@@ -60,26 +62,26 @@ function App() {
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            }/>
+            } />
           <Route
             path="/register"
             element={
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            }/>
+            } />
           <Route
             path="/forgot_password"
             element={
               isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            }/>
+            } />
           <Route
             path="/terms_of_service"
             element={
               <Terms_of_service />
-            }/>
+            } />
           <Route
             path="/privacy_policy"
             element={
@@ -124,14 +126,14 @@ function App() {
               </RequireAuth>
             }
           />
-          {/* { <Route
-            path="/:enterpriseid/workspaces"
+          <Route
+            path="/workspaces"
             element={
               <RequireAuth isAuthenticated={isAuthenticated}>
-                <WorkspacesAll user={user} onLogout={handleLogout} />
+                <AllWorkspacesPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
-          /> */}
+          />
           <Route
             path="/workspaces/:workspaceid"
             element={
@@ -140,14 +142,14 @@ function App() {
               </RequireAuth>
             }
           />
-          {/* <Route
-            path="/:enterpriseid/projects"
+          <Route
+            path="/projects"
             element={
               <RequireAuth isAuthenticated={isAuthenticated}>
-                <ProjectsAll user={user} onLogout={handleLogout} />
+                <AllProjectsPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
-          />*/}
+          />
           <Route
             path="/projects/:projectid"
             element={

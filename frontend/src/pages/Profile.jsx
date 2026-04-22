@@ -87,7 +87,6 @@ function Profile({ user, onLogout }){
                         ...thisUser,
                         contextLists,
                     }
-                    // Keep both caches in sync so other pages can read enriched user data.
                     saveCachedUser(thisUser)
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
