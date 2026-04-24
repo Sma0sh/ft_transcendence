@@ -20,6 +20,7 @@ function Home({ user, onLogout }) {
 				<button onClick={() => navigate('/profile')}>Go to Profile</button>
 				<button onClick={() => navigate('/workspaces')}>Go to Workspaces</button>
 				<button onClick={() => navigate('/projects')}>Go to Projects</button>
+				<button onClick={() => navigate('/tasks')}>Go to tasks</button>
 			</div>
 		</>
 	)
