@@ -30,6 +30,21 @@ function TaskPage() {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
 
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
+
     const handleAddComment = async (e) => {
         e.preventDefault()
         setLoading(true)
@@ -55,7 +70,7 @@ function TaskPage() {
             if (response.ok){
                 setNewComment('');
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
@@ -93,7 +108,7 @@ function TaskPage() {
             if (response.ok) {
                 setShowPopupEditTask(false);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to edit task'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
@@ -126,7 +141,7 @@ function TaskPage() {
             if (response.ok) {
                 setShowPopupMangUsers(false);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to manage users'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
@@ -155,7 +170,7 @@ function TaskPage() {
                 let errorMessage = 'Failed to delete'
                 try {
                     const data = await response.json()
-                    errorMessage = data
+                    errorMessage = toErrorMessage(data, errorMessage)
                 } catch (e) {}
                 setError(errorMessage)
             }
@@ -165,11 +180,6 @@ function TaskPage() {
             setLoading(false)
         }
     }
-
-    // const handleLogout = () => {
-    //     onLogout()
-    //     window.location.href = '/'
-    // }
 
     useEffect(() => {
         const loadTask = async () => {
@@ -204,7 +214,7 @@ function TaskPage() {
     <div>
         <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error?.detail || error}</p>}
+            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
                 !task ? (
                     <p>No information about the Task.</p>
