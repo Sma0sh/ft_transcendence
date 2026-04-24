@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../index.css'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getWorkspaceProjectsByWorkspaceID } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getProjects } from '../services/api.service'
 
 
 function AllProjectsPage({ user, onLogout }) {
@@ -32,15 +32,8 @@ function AllProjectsPage({ user, onLogout }) {
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
                 setProfileUser(thisUser)
-                if (thisUser?.contextLists) {
-                    const workspacesList = thisUser.contextLists.workspaces || []
-                    const projects = []
-                    for (const workspace of workspacesList) {
-                        const obj = await getWorkspaceProjectsByWorkspaceID(workspace.id)
-                        projects.push(...(obj || []))
-                    }
-                    setProjectsList(projects)
-                }
+                const allVisibleProjects = await getProjects()
+                setProjectsList(Array.isArray(allVisibleProjects) ? allVisibleProjects : [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -49,11 +42,6 @@ function AllProjectsPage({ user, onLogout }) {
         }
         loadUser()
     }, [])
-
-    // prevent undifined behavior from the lists
-    const contextLists = profileUser?.contextLists || {}
-    const enterprises = contextLists.enterprises || []
-    const workspaces = contextLists.workspaces || []
 
 
     return (

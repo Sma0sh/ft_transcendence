@@ -15,10 +15,15 @@ import TaskPage from './pages/Task'
 import UserPage from './pages/User'
 import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
+import AllTasksPage from './pages/TasksAll'
 import './App.css'
-import { clearToken, clearCachedUser } from './services/api.service'
+import { clearToken, clearCachedUser, getToken } from './services/api.service'
 
-function RequireAuth({ isAuthenticated, children }) {
+function RequireAuth({ isAuthenticated, isAuthReady, children }) {
+  if (!isAuthReady) {
+    return null
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
   }
@@ -28,19 +33,26 @@ function RequireAuth({ isAuthenticated, children }) {
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [user, setUser] = useState(null)
+  const [isAuthReady, setIsAuthReady] = useState(false)
 
   // Check if user is already logged in
   useEffect(() => {
     const storedUser = localStorage.getItem('user')
+    const storedToken = getToken()
+
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser))
-        setIsAuthenticated(true)
+        setIsAuthenticated(Boolean(storedToken))
       } catch (error) {
         console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
       }
+    } else if (storedToken) {
+      setIsAuthenticated(true)
     }
+
+    setIsAuthReady(true)
   }, [])
 
   // Handle logout
@@ -59,21 +71,21 @@ function App() {
           <Route
             path="/login"
             element={
-              isAuthenticated
+              isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             } />
           <Route
             path="/register"
             element={
-              isAuthenticated
+              isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             } />
           <Route
             path="/forgot_password"
             element={
-              isAuthenticated
+              isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             } />
@@ -90,7 +102,7 @@ function App() {
           <Route
             path="/"
             element={
-              isAuthenticated
+              isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : (
                   <div className="welcome-container">
@@ -105,7 +117,7 @@ function App() {
           <Route
             path="/home"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <Home user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -113,7 +125,7 @@ function App() {
           <Route
             path="/profile"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <Profile user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -121,7 +133,7 @@ function App() {
           <Route
             path="/enterprise/:enterpriseid"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <EnterprisePage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -129,7 +141,7 @@ function App() {
           <Route
             path="/workspaces"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <AllWorkspacesPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -137,7 +149,7 @@ function App() {
           <Route
             path="/workspaces/:workspaceid"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <WorkspacePage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -145,7 +157,7 @@ function App() {
           <Route
             path="/projects"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <AllProjectsPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -153,23 +165,23 @@ function App() {
           <Route
             path="/projects/:projectid"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <ProjectPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
-          {/* <Route
-            path="/:enterpriseid/tasks"
+          <Route
+            path="/tasks"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
-                <TasksAll user={user} onLogout={handleLogout} />
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <AllTasksPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
-          /> */}
+          />
           <Route
             path="/tasks/:taskid"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <TaskPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
@@ -177,12 +189,11 @@ function App() {
           <Route
             path="/users/:userid"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <UserPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
-          {/* <Route path="*" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} /> */}
         </Routes>
       </Router>
     </>
