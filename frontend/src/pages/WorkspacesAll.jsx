@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../index.css'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getEnterpriseWorkspacesByEnterpriseID } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getWorkspaces } from '../services/api.service'
 
 //  TODO create a page with a filter. default client-s.
 
@@ -35,15 +35,8 @@ function AllWorkspacesPage({ user, onLogout }) {
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
                 setProfileUser(thisUser)
-                if (thisUser?.contextLists) {
-                    const enterpriseList = thisUser.contextLists.enterprises || []
-                    const workspaces = []
-                    for (const enterprise of enterpriseList) {
-                        const ws = await getEnterpriseWorkspacesByEnterpriseID(enterprise.id)
-                        workspaces.push(...(ws || []))
-                    }
-                    setWorkspacesList(workspaces)
-                }
+                const allVisibleWorkspaces = await getWorkspaces()
+                setWorkspacesList(Array.isArray(allVisibleWorkspaces) ? allVisibleWorkspaces : [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -52,12 +45,6 @@ function AllWorkspacesPage({ user, onLogout }) {
         }
         loadUser()
     }, [])
-
-    // prevent undifined behavior from the lists
-    const contextLists = profileUser?.contextLists || {}
-    const enterprises = contextLists.enterprises || []
-    const workspaces = contextLists.workspaces || []
-
 
     return (
         <>
