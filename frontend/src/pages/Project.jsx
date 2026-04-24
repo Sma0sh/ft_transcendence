@@ -1,6 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getProjectById, getProjectMembersByProjectId, getProjectTasksByProjectID } from '../services/api.service'
+import { getProjectById, getProjectMembersByProjectId, getProjectTasksByProjectID, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect } from 'react'
+import { Popup } from '../components/layout/popup/Popup'
 
 function ProjectPage() {
     const navigate = useNavigate()
@@ -9,11 +10,66 @@ function ProjectPage() {
     const [projectTasks, setProjectTasks] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const {enterpriseid, projectid} = useParams()
+    const { projectid } = useParams()
+    const [buttonPopup, setButtonPopup] = useState(false)
+    const [errorPop, setErrorPop] = useState('')
+    const [formDataAddTask, setFormDataAddTask] = useState({
+        email: "",
+        name: "",
+        description: "",
+        priority: 0,
+        dueDate: "",
+        project_id: projectid,
+    })
+    useEffect(() => {
+        const loadUser = async () => {
+            const data = await getSelfUserCached();
 
-    const handleLogout = () => {
-        onLogout()
-        window.location.href = '/'
+            setFormDataAddTask((prev) => ({
+                ...prev,
+                email: data.email,
+            }));
+        };
+        loadUser();
+    }, []);
+
+    function handleChangeAddTask(e) {
+        const { name, value } = e.target;
+        setFormDataAddTask({
+            ...formDataAddTask,
+            [name]: value
+        });
+    }
+
+    const handleSubmitAddTask = async (e) => {
+        e.preventDefault()
+        setLoading(true)
+        setErrorPop('')
+    
+        try {
+            const response = await fetch('/api/taskCreate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formDataAddTask)
+            })
+    
+            const data = await response.json()
+            console.log(data);
+
+            if (response.ok) {
+                setButtonPopup(false);
+                await getSelfUserCached(true);
+                window.location.reload();
+            } else {
+                setErrorPop(data)
+            }
+        } catch (err) {
+            setErrorPop('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+        }
     }
 
     useEffect(() => {
@@ -38,7 +94,9 @@ function ProjectPage() {
 
   return (
     <div>
+        <main>
         <button onClick={() => navigate('/home')}>Home</button>
+        <button onClick={() => setButtonPopup(true)}>Add task</button>
         {loading && <p>Loading...</p>}
             {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
@@ -80,6 +138,45 @@ function ProjectPage() {
                         </ul>
                     </>
       ))}
+      </main>
+        <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
+            <h3>Create Task</h3>
+            <form onSubmit={handleSubmitAddTask}>
+            {error && <div className="error">{error}</div>}
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Name"
+                    value={formDataAddTask.name}
+                    onChange={handleChangeAddTask}
+                    required
+                />
+                <textarea
+                    name="description"
+                    placeholder="Description"
+                    value={formDataAddTask.description}
+                    onChange={handleChangeAddTask}
+                    required
+                />
+                <input
+                    type="number"
+                    name="priority"
+                    value={formDataAddTask.priority}
+                    onChange={handleChangeAddTask}
+                    required
+                />
+                <input
+                    type="date"
+                    name="dueDate"
+                    value={formDataAddTask.dueDate}
+                    onChange={handleChangeAddTask}
+                    required
+                />
+                <div className="buttons">
+                    <button type="submit"> Add </button>
+                </div>
+            </form>
+        </Popup>
     </div>
   )
 }
