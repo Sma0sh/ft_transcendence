@@ -31,6 +31,12 @@ export const clearCachedUser = () => {
 }
 
 export const getSelfUserCached = async (forceRefresh = false) => {
+  if (forceRefresh) {
+    const fresh = await getSelfUser()
+    if (fresh) saveCachedUser(fresh)
+    return fresh
+  }
+
   if (!forceRefresh) {
     const cached = readCachedUser()
     if (cached) return cached
