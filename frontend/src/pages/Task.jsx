@@ -1,7 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
 import { useState, useEffect } from 'react'
-import './styles/Popup.css'
+import '../components/layout/popup/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
@@ -140,6 +140,8 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupMangUsers(false);
+                await getSelfUserCached(true);
+                window.location.reload();
             } else {
                 setError(toErrorMessage(data, 'Failed to manage users'))
             }
@@ -165,7 +167,8 @@ function TaskPage() {
             })
 
             if (response.ok) {
-                navigate('/profile')
+                await getSelfUserCached(true);
+                window.location.reload();
             } else {
                 let errorMessage = 'Failed to delete'
                 try {

@@ -3,8 +3,8 @@ import './Popup.css'
 
 export function Popup(props) {
   return (props.trigger) ? (
-    <div className="popup">
-      <div className="popup-inner">
+    <div className='overlay'>
+      <div className='popup'>
         <button className="close-btn" onClick={() => props.setTrigger(false)}>X</button>
         { props.children }
       </div>
