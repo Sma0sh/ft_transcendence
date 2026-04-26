@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
@@ -17,7 +17,27 @@ import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import './App.css'
-import { clearToken, clearCachedUser, getToken } from './services/api.service'
+import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
+
+const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
+
+export function useAuthToken(isAuthenticated, onExpired) {
+  const intervalRef = useRef(null)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      clearInterval(intervalRef.current)  // stop if logged out
+      return
+    }
+
+    refreshAccessToken(onExpired)  // immediate refresh on login
+    intervalRef.current = setInterval(
+      () => refreshAccessToken(onExpired),
+      REFRESH_INTERVAL_MS
+    )
+    return () => clearInterval(intervalRef.current)
+  }, [isAuthenticated])  // ← restarts when auth state changes
+}
 
 function RequireAuth({ isAuthenticated, isAuthReady, children }) {
   if (!isAuthReady) {
@@ -35,11 +55,17 @@ function App() {
   const [user, setUser] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
 
-  // Check if user is already logged in
+  const handleExpired = () => {
+    clearToken()
+    clearCachedUser()
+    localStorage.removeItem('user')
+    setUser(null)
+    setIsAuthenticated(false)
+  }
+
   useEffect(() => {
     const storedUser = localStorage.getItem('user')
     const storedToken = getToken()
-
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser))
@@ -51,11 +77,11 @@ function App() {
     } else if (storedToken) {
       setIsAuthenticated(true)
     }
-
     setIsAuthReady(true)
   }, [])
 
-  // Handle logout
+  useAuthToken(isAuthenticated, handleExpired)
+
   const handleLogout = () => {
     clearToken()
     clearCachedUser()

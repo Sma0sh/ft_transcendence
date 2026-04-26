@@ -2,6 +2,7 @@
 const API_BASE = '/api'
 const USER_CACHE_KEY = 'selfUserCache'
 const USER_CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
+const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 let selfUserInFlight = null
 
 export const saveCachedUser = (user) => {
@@ -28,6 +29,29 @@ export const readCachedUser = () => {
 
 export const clearCachedUser = () => {
   localStorage.removeItem(USER_CACHE_KEY)
+  localStorage.removeItem('refreshToken')
+}
+
+export const refreshAccessToken = async (onFailure) => {
+  const refresh = localStorage.getItem('refreshToken')
+  if (!refresh) return null
+
+  const res = await fetch(`${API_BASE}/token/refresh/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh }),
+  })
+
+  if (!res.ok) {
+    clearToken()
+    clearCachedUser()
+    onFailure?.()
+    return null
+  }
+
+  const data = await res.json()
+  localStorage.setItem('authToken', data.access)
+  return data.access
 }
 
 export const getSelfUserCached = async (forceRefresh = false) => {
@@ -65,8 +89,7 @@ export const clearToken = () => {
   localStorage.removeItem('authToken')
 }
 
-// Helper to get auth headers
-const getAuthHeaders = () => {
+export const getAuthHeaders = () => {
   const token = getToken()
   const headers = { 'Content-Type': 'application/json' }
 
