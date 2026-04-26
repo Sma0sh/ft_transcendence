@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../index.css'
-import './styles/Popup.css'
 import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 
 function Profile({ user, onLogout }){

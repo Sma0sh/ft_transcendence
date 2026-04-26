@@ -74,6 +74,10 @@ class ProjectViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['id', 'name', 'workspace', 'project_members','description', 'created_at', 'owner', 'due_date', 'tasks']
 
+    def perform_create(self, serializer):
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+        serializer.save(owner=app_user)
+
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
             return Project.objects.none()

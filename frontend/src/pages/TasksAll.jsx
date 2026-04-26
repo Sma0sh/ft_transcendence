@@ -5,10 +5,27 @@ import '../index.css'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
 
+function normalizeErrorMessage(err) {
+    if (!err) return 'Unknown error'
+    if (typeof err === 'string') return err
+    if (Array.isArray(err)) return err.join(', ')
+    if (typeof err === 'object') {
+        if (typeof err.error === 'string') return err.error
+        if (Array.isArray(err.error)) return err.error.join(', ')
+        try {
+            return JSON.stringify(err)
+        } catch {
+            return 'Unexpected error format'
+        }
+    }
+    return String(err)
+}
+
 function AllTasksPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [TasksList, setTasksList] = useState([])
+    const [availableProjectsToAdd, setAvailableProjectsToAdd] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
@@ -19,12 +36,12 @@ function AllTasksPage({ user, onLogout }) {
         description: "",
         priority: 0,
         dueDate: "",
-        project_id: 0,
+        project_id: "",
     })
     useEffect(() => {
         const loadUser = async () => {
-            const data = await getSelfUserCached();
-
+            const data = await getSelfUserCached()
+            setAvailableProjectsToAdd(Array.isArray(data?.project) ? data.project : [])
             setFormDataAddTask((prev) => ({
                 ...prev,
                 email: data.email,
@@ -47,12 +64,16 @@ function AllTasksPage({ user, onLogout }) {
         setErrorPop('')
     
         try {
+            const payload = {
+                ...formDataAddTask,
+                priority: Number(formDataAddTask.priority),
+            }
             const response = await fetch('/api/taskCreate/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formDataAddTask)
+                body: JSON.stringify(payload)
             })
     
             const data = await response.json()
@@ -63,7 +84,7 @@ function AllTasksPage({ user, onLogout }) {
                 await getSelfUserCached(true);
                 window.location.reload();
             } else {
-                setErrorPop(data)
+                setErrorPop(normalizeErrorMessage(data))
             }
         } catch (err) {
             setErrorPop('Network error - is backend running?')
@@ -125,7 +146,7 @@ function AllTasksPage({ user, onLogout }) {
                 <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
                     <h3>Create Task</h3>
                     <form onSubmit={handleSubmitAddTask}>
-                    {error && <div className="error">{error}</div>}
+                    {errorPop && <div className="error">{errorPop}</div>}
                         <input
                             type="text"
                             name="name"
@@ -134,13 +155,19 @@ function AllTasksPage({ user, onLogout }) {
                             onChange={handleChangeAddTask}
                             required
                         />
-                        <input
-                            type="number"
+                        <select
                             name="project_id"
                             value={formDataAddTask.project_id}
                             onChange={handleChangeAddTask}
                             required
-                        />
+                        >
+                            <option value="">Select project</option>
+                            {availableProjectsToAdd.map((obj) => (
+                                <option key={obj.id} value={obj.id}>
+                                    { obj.name }
+                                </option>
+                            ))}
+                        </select>
                         <textarea
                             name="description"
                             placeholder="Description"
@@ -148,13 +175,17 @@ function AllTasksPage({ user, onLogout }) {
                             onChange={handleChangeAddTask}
                             required
                         />
-                        <input
-                            type="number"
+                        <select
                             name="priority"
                             value={formDataAddTask.priority}
                             onChange={handleChangeAddTask}
                             required
-                        />
+                        >
+                            <option value="0">Select priority</option>
+                            <option value="1">High</option>
+                            <option value="2">Medium</option>
+                            <option value="3">Low</option>
+                        </select>
                         <input
                             type="date"
                             name="dueDate"
