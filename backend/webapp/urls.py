@@ -31,5 +31,7 @@ urlpatterns = [
     path("taskCreate/", task_view.taskCreate, name="taskCreate"),
     path("taskEdit/", task_view.taskEdit, name="taskEdit"),
     path("userManage/", task_view.userManage, name="userManage"),
-    path("newComment/", task_view.newComment, name="newComment")
+    path("newComment/", task_view.newComment, name="newComment"),
+    #projects
+    path("projectCreate/", projects_view.projectCreate, name="projectCreate"),
 ]
