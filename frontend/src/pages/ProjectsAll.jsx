@@ -17,6 +17,7 @@ function AllProjectsPage({ user, onLogout }) {
     const [formDataAddProject, setFormDataAddProject] = useState({
         name: "",
         description: "",
+        due_date: "",
         workspace_id: "",
     })
 
@@ -34,7 +35,7 @@ function AllProjectsPage({ user, onLogout }) {
         setErrorPop('')
     
         try {
-            const response = await fetch('/api/projects/', {
+            const response = await fetch('/api/projectCreate/', {
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({
@@ -162,6 +163,13 @@ function AllProjectsPage({ user, onLogout }) {
                         name="description"
                         placeholder="Project description"
                         value={formDataAddProject.description}
+                        onChange={handleChangeAddProject}
+                        required
+                    />
+                    <input
+                        type="date"
+                        name="due_date"
+                        value={formDataAddProject.due_date}
                         onChange={handleChangeAddProject}
                         required
                     />

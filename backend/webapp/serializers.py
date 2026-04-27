@@ -94,16 +94,16 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 	workspace = WorkspaceSerializer(many=False, read_only=True)
 	owner = UsersSerializer(many=False, read_only=True)
-	workspace_id = serializers.PrimaryKeyRelatedField(
-		queryset=Workspace.objects.all(),
-		source='workspace',
-		write_only=True,
-		required=True,
-	)
+	# workspace_id = serializers.PrimaryKeyRelatedField(
+	# 	queryset=Workspace.objects.all(),
+	# 	source='workspace',
+	# 	write_only=True,
+	# 	required=True,
+	# )
 	project_members = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
 	class Meta:
 		model = Project
-		fields = ["id", "workspace", "workspace_id", "name", "description", "owner", "project_members","created_at", "due_date"]
+		fields = ["id", "workspace", "name", "description", "owner", "project_members","created_at", "due_date"]
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
 		context = self.context or {}

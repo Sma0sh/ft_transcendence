@@ -22,6 +22,12 @@ function WorkspacePage() {
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = workspaceMembers.find(obj => obj.user?.id === currentUser?.id)
     const canAddProject = currentMember?.role === 'admin' || currentMember?.role === 'owner'
+    const [formDataAddProject, setFormDataAddProject] = useState({
+        name: "",
+        description: "",
+        due_date: "",
+        workspace_id: "",
+    })
 
     useEffect(() => {
         const loadWorkspace = async () => {
@@ -65,7 +71,7 @@ function WorkspacePage() {
         e.preventDefault()
         setErrorPop('')
         try {
-            const response = await fetch('/api/projects/', {
+            const response = await fetch('/api/projectCreate/', {
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({
@@ -73,9 +79,7 @@ function WorkspacePage() {
                     workspace_id: Number(workspaceid),
                 })
             })
-
             const data = await response.json()
-
             if (response.ok) {
                 setButtonPopup(false)
                 window.location.reload()
@@ -165,7 +169,7 @@ return (
                             )}
       </main>
         <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
-            <h3>Create Task</h3>
+            <h3>Create project</h3>
             <form onSubmit={handleSubmitAddProject}>
             {errorPop && <div className="error">{errorPop}</div>}
                 <input
@@ -180,6 +184,13 @@ return (
                     name="description"
                     placeholder="Description"
                     value={formDataAddProject.description}
+                    onChange={handleChangeAddProject}
+                    required
+                />
+                <input
+                    type="date"
+                    name="due_date"
+                    value={formDataAddProject.due_date}
                     onChange={handleChangeAddProject}
                     required
                 />
