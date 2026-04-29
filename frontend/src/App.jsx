@@ -13,6 +13,7 @@ import WorkspacePage from './pages/Workspace'
 import ProjectPage from './pages/Project'
 import TaskPage from './pages/Task'
 import UserPage from './pages/User'
+import EditProfile from './pages/EditProfile'
 import './App.css'
 import {clearToken, clearCachedUser} from './services/api.service'
 
@@ -113,6 +114,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated}>
                 <Profile user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/edit-profile"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated}>
+                <EditProfile user={user} setUser={setUser} />
               </RequireAuth>
             }
           />

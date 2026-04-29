@@ -5,10 +5,17 @@ from django.contrib.auth import get_user_model
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
 	class Meta:
 		model = Users
-		fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "last_password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
+		fields = ["id", "enterprise", "is_super", 
+				"first_name", "last_name", "email", 
+				"password", "last_password", "login_attempts", 
+				"workspace_owner", "workspaces", 'projects', 
+				"projects_owned", "tasks", "created_tasks", "profile_picture"]
 		
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
+		request = self.context.get('request')
+		if data.get('profile_picture') and request:
+			data['profile_picture'] = request.build_absolute_uri(data['profile_picture'])
 		context = self.context or {}
 		action = context.get('action')
 		if action in ('create', 'update', 'partial_update'):
@@ -21,6 +28,7 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 			'last_name': data.get('last_name'),
 			'email': data.get('email'),
 			'workspaces': data.get('workspaces'),
+			'profile_picture': data.get('profile_picture'),
 		}
 		if context.get('workspace_member') or context.get('project_member'):
 			requester_id = context.get('requester_user_id')
