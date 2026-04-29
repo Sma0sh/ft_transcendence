@@ -11,6 +11,7 @@ class Users(models.Model):
     password = models.CharField(max_length=128, null=True, blank=True)  # null for no password
     last_password = models.CharField(max_length=128, null=True, blank=True)
     is_super = models.BooleanField(null=False, default=False) # super access
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
     # For OAuth users (login with Google, intra42...)
     oauth_provider = models.CharField(max_length=20, null=True, blank=True)
     oauth_id = models.CharField(max_length=100, null=True, blank=True)
