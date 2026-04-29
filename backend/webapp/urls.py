@@ -17,10 +17,13 @@ router.register(r"tasks_comments", task_view.Task_CommentsViewSet)
 urlpatterns = [
     path("", include(router.urls)),
     
-    #login&register&forgot
+    #login
     path("login/", login_views.login, name="login"),
-    path("register/", register_views.register, name="register"),
     path("google-login/", GoogleLoginView.as_view(), name="google-login"),
+    #register
+    path("register/", register_views.register, name="register"),
+    path("setupEnterprise/", register_views.setupEnterprise, name="setupEnterprise"),
+    #forgot
     path("request/", forgot_views.request, name="request"),
     path("reset/", forgot_views.reset, name="reset"),
     path("verify/", forgot_views.verify, name="verify"),
@@ -29,5 +32,5 @@ urlpatterns = [
     path("taskCreate/", task_view.taskCreate, name="taskCreate"),
     path("taskEdit/", task_view.taskEdit, name="taskEdit"),
     path("userManage/", task_view.userManage, name="userManage"),
-    path("newComment/", task_view.newComment, name="newComment")
+    path("newComment/", task_view.newComment, name="newComment"),
 ]

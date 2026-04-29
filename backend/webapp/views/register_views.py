@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
 from webapp.serializers import RegisterRequestSerealizer, RegisterResponseSerealizer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
@@ -41,7 +41,7 @@ def register(request):
 
 	#validations
 	if Users.objects.filter(email=email).exists():
-		errors["email"] = ["User with that email already registered\n"] #return Response({"error": "User with that email already registered"}, status=400)
+		errors["email"] = ["User with that email already registered\n"]
 	
 	if len(password) < 8:
 		errors_pass.append("Password must be at least 8 characters\n")
@@ -89,6 +89,35 @@ def register(request):
 				"email": app_user.email,
 				"first_name": app_user.first_name,
 				"last_name": app_user.last_name
+			}
+		},
+		status=201
+	)
+
+@api_view(["POST"])
+def setupEnterprise(request):
+	email = request.data.get('email')
+	enterprise_name = request.data.get('name')
+
+	if not email or not enterprise_name:
+		return Response({"error": "Invalid Fields."}, status=401)
+
+	app_user = Users.objects.get(email=email)
+	app_user.is_super = True
+	app_user.save()
+
+	if Enterprise.objects.filter(name=enterprise_name).exists():
+		return Response({"error": "Enterprise alredy exists."}, status=401)
+
+	enterprise = Enterprise.objects.create(name=enterprise_name)
+	Enterprise_member.objects.create(enterprise=enterprise, user=app_user, role='admin')
+
+	return Response(
+		{
+			"success": True,
+			"user": {
+				"email": app_user.email,
+				"enterprise": enterprise.name
 			}
 		},
 		status=201
