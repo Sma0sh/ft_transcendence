@@ -17,6 +17,20 @@ from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password
 from webapp.utils.auth import generate_tokens_for_user
+from django.core.cache import cache
+import secrets
+import string
+
+ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+def generate_code(length=8):
+	return ''.join(secrets.choice(ALPHABET) for _ in range(length))
+
+def create_unique_code():
+	while True:
+		code = generate_code(8)
+		if not cache.get(f"invite:{code}"):
+			return code
 
 @extend_schema(
 	summary="User creation trough register Page",
@@ -122,3 +136,57 @@ def setupEnterprise(request):
 		},
 		status=201
 	)
+
+@api_view(["POST"])
+def invCodeCreate(request):
+	enterprise_name = request.data.get('name')
+
+	if not enterprise_name:
+		return Response({"error": "Invalid Fields."}, status=401)
+	
+	if not Enterprise.objects.filter(name=enterprise_name).exists():
+		return Response({"error": "Enterprise dosen't exist."}, status=401)
+
+	code = create_unique_code()
+	cache.set(code, enterprise_name, timeout=21600) # 6 hours
+
+	return Response(
+		{
+			"success": True,
+			"inv_code": code,
+			"enterprise": enterprise_name,
+		},
+		status=201
+	)
+	
+@api_view(["POST"])
+def invCodeVerify(request):
+	email = request.data.get('email')
+	code = request.data.get('code')
+
+	if not email or not code:
+		return Response({"error": "Invalid Fields."}, status=401)
+	
+	enterprise_name = cache.get(code)
+
+	if not enterprise_name:
+		return Response({"error": "Invalid Code."}, status=401)
+
+	app_user = Users.objects.get(email=email)
+
+	if not Enterprise.objects.filter(name=enterprise_name).exists():
+		return Response({"error": "Somehow Enterprise dosen't exist."}, status=401)
+
+	enterprise = Enterprise.objects.get(name=enterprise_name)
+	Enterprise_member.objects.create(enterprise=enterprise, user=app_user, role='member')
+
+	return Response(
+		{
+			"success": True,
+			"email": app_user.email,
+			"code": code,
+			"enterprise": enterprise.name
+		},
+		status=201
+	)
+	

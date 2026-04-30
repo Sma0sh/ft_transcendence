@@ -23,6 +23,8 @@ urlpatterns = [
     #register
     path("register/", register_views.register, name="register"),
     path("setupEnterprise/", register_views.setupEnterprise, name="setupEnterprise"),
+    path("invCodeCreate/", register_views.invCodeCreate, name="invCodeCreate"),
+    path("invCodeVerify/", register_views.invCodeVerify, name="invCodeVerify"),
     #forgot
     path("request/", forgot_views.request, name="request"),
     path("reset/", forgot_views.reset, name="reset"),
