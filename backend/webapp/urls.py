@@ -34,4 +34,6 @@ urlpatterns = [
     path("newComment/", task_view.newComment, name="newComment"),
     #projects
     path("projectCreate/", projects_view.projectCreate, name="projectCreate"),
+    #workspace
+     path("workspaceCreate/", workspaces_views.workspaceCreate, name="workspaceCreate"),
 ]

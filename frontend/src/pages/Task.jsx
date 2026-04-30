@@ -76,6 +76,7 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -107,6 +108,7 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupEditTask(false);
+                await getSelfUserCached(true);
             } else {
                 setError(toErrorMessage(data, 'Failed to edit task'))
             }
@@ -114,6 +116,7 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -141,7 +144,6 @@ function TaskPage() {
             if (response.ok) {
                 setShowPopupMangUsers(false);
                 await getSelfUserCached(true);
-                window.location.reload();
             } else {
                 setError(toErrorMessage(data, 'Failed to manage users'))
             }
@@ -149,6 +151,7 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -181,6 +184,7 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -286,12 +290,17 @@ function TaskPage() {
                             <option value="done">Done</option>
                         </select>
 
-                        <input
-                            type="number"
+                        <select
                             name="priority"
                             value={formDataEditTask.priority}
                             onChange={handleChangeEditTask}
-                        />
+                            required
+                        >
+                            <option value="0">Select priority</option>
+                            <option value="1">High</option>
+                            <option value="2">Medium</option>
+                            <option value="3">Low</option>
+                        </select>
 
                         <input
                             type="date"
@@ -309,8 +318,8 @@ function TaskPage() {
             </div>
         )}
 
-        {/* PopUp 2 to manage users */}
-        {showPopupMangUsers && (
+        {/* PopUp 2 to manage users NOT WORKING ADDING USERS OUTSIDE OF THE PROJECT */ }
+        {showPopupMangUsers && ( 
             <div className="overlay">
                 <div className="popup">
                     <h3>Manage Users</h3>
