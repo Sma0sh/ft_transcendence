@@ -24,12 +24,12 @@ function normalizeErrorMessage(err) {
 function AllTasksPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
-    const [TasksList, setTasksList] = useState([])
-    const [availableProjectsToAdd, setAvailableProjectsToAdd] = useState([])
+    const [tasksList, setTasksList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [availableProjectsToAdd, setAvailableProjectsToAdd] = useState([])
     const [formDataAddTask, setFormDataAddTask] = useState({
         email: "",
         name: "",
@@ -38,31 +38,52 @@ function AllTasksPage({ user, onLogout }) {
         dueDate: "",
         project_id: "",
     })
+
     useEffect(() => {
         const loadUser = async () => {
-            const data = await getSelfUserCached()
-            setAvailableProjectsToAdd(Array.isArray(data?.project) ? data.project : [])
-            setFormDataAddTask((prev) => ({
-                ...prev,
-                email: data.email,
-            }));
-        };
-        loadUser();
-    }, []);
+            try {
+                const data = await getSelfUserCached()
+                let thisUser = Array.isArray(data) ? (data[0] || null) : data
+                if (thisUser && !thisUser.contextLists) {
+                    const contextLists = await getUserContextLists(thisUser.id)
+                    thisUser = { ...thisUser, contextLists }
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
+                }
+
+                const projects = (thisUser?.contextLists?.projects || []).filter(
+                    (p) => p?.id
+                )
+                setAvailableProjectsToAdd(projects)
+
+                setFormDataAddTask((prev) => ({
+                    ...prev,
+                    email: thisUser?.email || '',
+                    project_id: projects[0]?.id || '',
+                }))
+
+                setProfileUser(thisUser)
+                const allVisibleTasks = await getTasks()
+                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
+            } catch (err) {
+                setError(err.message || 'Failed to load user')
+            } finally {
+                setLoading(false)
+            }
+        }
+        loadUser()
+    }, []) 
 
     function handleChangeAddTask(e) {
-        const { name, value } = e.target;
-        setFormDataAddTask({
-            ...formDataAddTask,
-            [name]: value
-        });
+        const { name, value } = e.target
+        setFormDataAddTask({ ...formDataAddTask, [name]: value })
     }
 
     const handleSubmitAddTask = async (e) => {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
-    
+
         try {
             const payload = {
                 ...formDataAddTask,
@@ -70,19 +91,16 @@ function AllTasksPage({ user, onLogout }) {
             }
             const response = await fetch('/api/taskCreate/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-    
+
             const data = await response.json()
-            console.log(data);
 
             if (response.ok) {
-                setButtonPopup(false);
-                await getSelfUserCached(true);
-                window.location.reload();
+                setButtonPopup(false)
+                await getSelfUserCached(true)
+                window.location.reload()
             } else {
                 setErrorPop(normalizeErrorMessage(data))
             }
@@ -93,60 +111,33 @@ function AllTasksPage({ user, onLogout }) {
         }
     }
 
-    useEffect(() => {
-        const loadUser = async () => {
-            try {
-                const data = await getSelfUserCached()
-                let thisUser = Array.isArray(data) ? (data[0] || null) : data
-                if (thisUser && !thisUser.contextLists) {
-                    const contextLists = await getUserContextLists(thisUser.id)
-                    thisUser = {
-                        ...thisUser,
-                        contextLists,
-                    }
-                    saveCachedUser(thisUser)
-                    localStorage.setItem('user', JSON.stringify(thisUser))
-                }
-                setProfileUser(thisUser)
-                const allVisibleTasks = await getTasks()
-                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
-            } catch (err) {
-                setError(err.message || 'Failed to load self user')
-            } finally {
-                setLoading(false)
-            }
-        }
-        loadUser()
-    }, [])
-
-
     return (
         <>
             <div>
                 <main>
-                <button onClick={() => navigate('/home')}>Home</button>
-                <button onClick={() => setButtonPopup(true)}>Add task</button>
-                <h1>Welcome to all Tasks page</h1>
-                {loading && <p>Loading...</p>}
-                {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-                {!loading && !error && (
-                    !profileUser ? (
-                        <p>No information about user.</p>
-                    ) : (
-                        <ul>
-                            {TasksList.map((obj) => (
-                                <li key={obj.id}>
-                                    <Link to={`/Tasks/${obj.id}`}>{obj.name}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    )
-                )}
+                    <button onClick={() => navigate('/home')}>Home</button>
+                    <button onClick={() => setButtonPopup(true)}>Add task</button>
+                    <h1>Welcome to all Tasks page</h1>
+                    {loading && <p>Loading...</p>}
+                    {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+                    {!loading && !error && (
+                        !profileUser ? (
+                            <p>No information about user.</p>
+                        ) : (
+                            <ul>
+                                {tasksList.map((obj) => (
+                                    <li key={obj.id}>
+                                        <Link to={`/tasks/${obj.id}`}>{obj.name}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )
+                    )}
                 </main>
                 <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
                     <h3>Create Task</h3>
                     <form onSubmit={handleSubmitAddTask}>
-                    {errorPop && <div className="error">{errorPop}</div>}
+                        {errorPop && <div className="error">{errorPop}</div>}
                         <input
                             type="text"
                             name="name"
@@ -164,7 +155,7 @@ function AllTasksPage({ user, onLogout }) {
                             <option value="">Select project</option>
                             {availableProjectsToAdd.map((obj) => (
                                 <option key={obj.id} value={obj.id}>
-                                    { obj.name }
+                                    {obj.name}
                                 </option>
                             ))}
                         </select>
@@ -194,7 +185,7 @@ function AllTasksPage({ user, onLogout }) {
                             required
                         />
                         <div className="buttons">
-                            <button type="submit"> Add </button>
+                            <button type="submit">Add</button>
                         </div>
                     </form>
                 </Popup>
@@ -204,4 +195,3 @@ function AllTasksPage({ user, onLogout }) {
 }
 
 export default AllTasksPage
-

@@ -178,10 +178,9 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
 @permission_classes([IsAuthenticated])
 def workspaceCreate(request):
     name = request.data.get('name')
-    description = request.data.get('description')
     enterprise_id = request.data.get('enterprise_id')
 
-    if not name or not description or not enterprise_id:
+    if not name or not enterprise_id:
         return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
@@ -200,17 +199,15 @@ def workspaceCreate(request):
         return Response({"error": "Enterprise not found."}, status=status.HTTP_404_NOT_FOUND)
 
     can_manage_enterprise = (
-        enterprise.owner_id == owner.id
-        or owner.is_super 
-        or Enterprise_member.objects.filter(workspace=workspace, user=owner, role='admin').exists()
-        or Enterprise_member.objects.filter(workspace=workspace, user=owner, role='editor').exists()
+        owner.is_super 
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='admin').exists()
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='editor').exists()
     )
     if not can_manage_enterprise:
         return Response({"error": "You do not have permission to create workspaces in this workspace."}, status=status.HTTP_403_FORBIDDEN)
 
     workspace = Workspace.objects.create(
         name=name,
-        description=description,
         enterprise=enterprise,
         owner=owner,
     )

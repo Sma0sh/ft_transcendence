@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getAuthHeaders } from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import { Popup } from '../components/layout/popup/Popup'
 
@@ -8,20 +8,22 @@ function WorkspacePage() {
     const navigate = useNavigate()
     const [workspace, setWorkspace] = useState(null)
     const [workspaceMembers, setWorkspaceMembers] = useState([])
+    const [enterpriseMembers, setEnterpriseMembers] = useState([])
     const [workspaceProjects, setWorkspaceProjects] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const { workspaceid } = useParams()
     const [buttonPopup, setButtonPopup] = useState(false)
-    const [formDataAddProject, setFormDataAddProject] = useState({ name: '', description: '' })
+    const [buttonEdit, setButtonEdit] = useState(false)
+    const [buttonDelete, setButtonDelete] = useState(false)
+    const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
     const [formDataAddMember, setFormDataAddMember] = useState({ user_id: '', role: 'member' })
     const [errorPopMember, setErrorPopMember] = useState('')
-    const [availableUsersToAdd, setAvailableUsersToAdd] = useState([])
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = workspaceMembers.find(obj => obj.user?.id === currentUser?.id)
-    const canAddProject = currentMember?.role === 'admin' || currentMember?.role === 'owner'
+    const canManage = currentMember?.role === 'admin' || currentMember?.role === 'owner'
     const [formDataAddProject, setFormDataAddProject] = useState({
         name: "",
         description: "",
@@ -32,14 +34,14 @@ function WorkspacePage() {
     useEffect(() => {
         const loadWorkspace = async () => {
             try {
-                const [workspaceData, workspaceMembers, workspaceProjects] = await Promise.all([
+                const [workspaceData, members, projects] = await Promise.all([
                     getWorkspaceById(workspaceid),
                     getWorkspaceMembersByWorkspaceId(workspaceid),
                     getWorkspaceProjectsByWorkspaceID(workspaceid)
                 ])
                 setWorkspace(Array.isArray(workspaceData) ? (workspaceData[0] || null) : workspaceData)
-                setWorkspaceMembers(Array.isArray(workspaceMembers) ? workspaceMembers : [])
-                setWorkspaceProjects(Array.isArray(workspaceProjects) ? workspaceProjects : [])
+                setWorkspaceMembers(Array.isArray(members) ? members : [])
+                setWorkspaceProjects(Array.isArray(projects) ? projects : [])
             } catch (err) {
                 setError(err.message || 'Failed to load workspace')
             } finally {
@@ -49,19 +51,6 @@ function WorkspacePage() {
         loadWorkspace()
     }, [])
 
-    useEffect(() => {
-        if (!buttonPopupMember) return
-        const loadUsers = async () => {
-            try {
-                const allUsers = await getUsers()
-                const memberUserIds = new Set(workspaceMembers.map(m => m.user?.id))
-                setAvailableUsersToAdd(allUsers.filter(u => !memberUserIds.has(u.id)))
-            } catch (err) {
-                setErrorPopMember('Failed to load users')
-            }
-        }
-        loadUsers()
-    }, [buttonPopupMember])
 
     const handleChangeAddProject = (e) => {
         setFormDataAddProject(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -82,12 +71,13 @@ function WorkspacePage() {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopup(false)
-                window.location.reload()
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
         } catch (err) {
             setErrorPop('Network error - is backend running?')
+        } finally {
+            window.location.reload()
         }
     }
 
@@ -114,17 +104,144 @@ function WorkspacePage() {
             if (!response.ok) throw new Error('Failed to add member')
             const newMember = await response.json()
             setButtonPopupMember(false)
-            await getSelfUserCached(true);
-            window.location.reload();
+            await getSelfUserCached(true)
         } catch (err) {
             setErrorPopMember(err.message || 'Failed to add member')
+        } finally {
+            window.location.reload()
         }
     }
+
+     const handleRemoveMember = async (workspaceMemberId) => {
+        const confirmed = window.confirm('Remove this user from the workspace?')
+        if (!confirmed) return
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch(`/api/workspace_members/${workspaceMemberId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
+
+            if (response.ok) {
+                setWorkspaceMembers((prev) => prev.filter((member) => member.id !== workspaceMemberId))
+            } else {
+                let message = 'Failed to remove member'
+                try {
+                    const data = await response.json()
+                    message = toErrorMessage(data, message)
+                } catch {
+                    // Keep fallback message when response has no JSON body.
+                }
+                setError(message)
+            }
+        } catch {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            window.location.reload();
+        }
+    }
+
+    const handleDeleteProject = async (projectId) => {
+        const confirmed = window.confirm('Delete this project permanently?')
+        if (!confirmed) return
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch(`/api/project/${projectId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
+
+            if (response.ok) {
+                setWorkspaceProjects((prev) => prev.filter((project) => project.id !== projectId)) 
+            } else {
+                let message = 'Failed to delete project'
+                try {
+                    const data = await response.json()
+                    message = typeof data === 'string' ? data : JSON.stringify(data)
+                } catch {
+                    // Keep fallback message when response has no JSON body.
+                }
+                setError(message)
+            }
+        } catch {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            window.location.reload()
+        }
+    }
+
+    const handleDelete = async (workspaceId) => {
+        const confirmed = window.confirm('Delete this workspace permanently?')
+        if (!confirmed) return
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch(`/api/workspaces/${workspaceId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
+            if (response.ok) {
+                    navigate('/workspaces/', { replace: true })
+            } else {
+                let message = 'Failed to delete workspace'
+                try {
+                    const data = await response.json()
+                    message = typeof data === 'string' ? data : JSON.stringify(data)
+                } catch {
+                    // Keep fallback message when response has no JSON body.
+                }
+                setError(message)
+            }
+        } catch {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            window.location.reload()
+        }
+    }
+
+    useEffect(() => {
+        if (!workspace?.enterprise?.id) return
+        const loadEnterpriseMembers = async () => {
+            try {
+                const members = await getEnterpriseMembersByEnterpriseId(workspace.enterprise.id)
+                setEnterpriseMembers(Array.isArray(members) ? members : [])
+            } catch {
+                // ...
+            }
+        }
+        loadEnterpriseMembers()
+    }, [workspace])
+
+    const workspaceMemberUserIds = new Set(workspaceMembers.map(m => m.user?.id))
+    const availableUsersToAdd = enterpriseMembers
+        .map((member) => member?.user)
+        .filter((user) => user && typeof user.id === 'number' && !workspaceMemberUserIds.has(user.id))
 
 return (
     <div>
         <main>
             <button onClick={() => navigate('/home')}>Home</button>
+            {canManage && (
+                !editMode ? (
+                    <button onClick={() => setEditMode(true)}>Edit</button>
+                ) : (
+                    <>
+                        <button onClick={() => handleDelete(workspace?.id)}>Delete</button>
+                        <button onClick={() => setEditMode(false)}>Done</button>
+                    </>
+                )
+            )}
             {loading && <p>Loading...</p>}
                 {error && <p style={{ color: 'red' }}>Error: {error}</p>}
                 {!loading && !error && (
@@ -135,23 +252,29 @@ return (
                             <h1><strong>workspace name</strong> {workspace.name || '-'}</h1>
                             <strong>Workspace </strong> {workspace.id || '-'}
                             <li>
+                                <strong>Workspace owner</strong> {<Link to={`/users/${workspace.owner?.id}`}>{[workspace.owner?.first_name, workspace.owner?.last_name].filter(Boolean).join(' ') || '-'}</Link>}<br></br>
                                 <strong>Members: </strong>
-                                {canAddProject && (
+                                {editMode && (
                                     <button onClick={() => setButtonPopupMember(true)}>Add</button>
                                 )}
                                 <br></br>
                                 {workspaceMembers.length > 0 ? (
                                     <ul>
-                                        {workspaceMembers.map((member) => (
-                                            <li key={member.id}> {/* TODO distinguish member from owner */}
-                                                <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'}</Link>
+                                        {workspaceMembers
+                                            .filter((member) => member?.user?.id !== workspace?.owner?.id)
+                                            .map((member) => (
+                                            <li key={member.id}>
+                                                <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}</Link>
+                                                    {canManage && editMode && (
+                                                        <button onClick={() => handleRemoveMember(member.id)}>X</button>
+                                                    )}
                                             </li>
                                         ))}
                                     </ul>
                                 ) : '-'}
 
                                 <strong>Projects: </strong>
-                                {canAddProject && (
+                                {editMode && (
                                     <button onClick={() => setButtonPopup(true)}>Add</button>
                                 )}<br></br>
                                 {workspaceProjects.length > 0 ? (
@@ -159,6 +282,9 @@ return (
                                         {workspaceProjects.map((project) => (
                                             <li key={project.id}>
                                                 <Link to={`/projects/${project.id}`}>{project.name || '-'}</Link>
+                                                {editMode && (
+                                                    <button onClick={() => handleDeleteProject(project.id)}>X</button>
+                                                )}
                                             </li>
                                         ))}
                                     </ul>

@@ -15,9 +15,14 @@ function ProjectPage() {
     const [isEditMode, setIsEditMode] = useState(false)
     const [buttonPopup, setButtonPopup] = useState(false)
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
+    const [buttonEdit, setButtonEdit] = useState(false)
+    const [buttonDelete, setButtonDelete] = useState(false)
+    const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
     const [errorPopMember, setErrorPopMember] = useState('')
-    const [currentUserId, setCurrentUserId] = useState(null)
+    const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
+    const currentMember = projectMembers.find(obj => obj.user?.id === currentUser?.id)
+    const canManage = currentMember?.role === 'admin'
     const [formDataAddTask, setFormDataAddTask] = useState({
         email: "",
         name: "",
@@ -47,7 +52,6 @@ function ProjectPage() {
     useEffect(() => {
         const loadUser = async () => {
             const data = await getSelfUserCached();
-            setCurrentUserId(data.id)
             setFormDataAddTask((prev) => ({
                 ...prev,
                 email: data.email,
@@ -56,20 +60,11 @@ function ProjectPage() {
         loadUser();
     }, []);
 
-    function handleChangeAddTask(e) {
-        const { name, value } = e.target;
-        setFormDataAddTask({
-            ...formDataAddTask,
-            [name]: value
-        });
+    const handleChangeAddMember = (e) => {
+        setFormDataAddMember(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
-
-    function handleChangeAddMember(e) {
-        const { name, value } = e.target;
-        setFormDataAddMember({
-            ...formDataAddMember,
-            [name]: value
-        });
+    const handleChangeAddTask = (e) => {
+        setFormDataAddTask(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
 
     const handleSubmitAddTask = async (e) => {
@@ -237,14 +232,6 @@ function ProjectPage() {
         loadWorkspaceMembers()
     }, [project])
 
-    const isProjectOwner = Boolean(currentUserId) && project?.owner?.id === currentUserId
-    const currentProjectMember = projectMembers.find(
-        (member) => member?.user?.id === currentUserId
-    )
-    const canManageMembers = isProjectOwner || (
-        currentProjectMember && currentProjectMember.role !== 'member'
-    )
-
     const projectMemberUserIds = new Set(
         projectMembers
             .map((member) => member?.user?.id)
@@ -255,10 +242,52 @@ function ProjectPage() {
         .map((member) => member?.user)
         .filter((user) => user && typeof user.id === 'number' && !projectMemberUserIds.has(user.id))
 
+    const handleDelete = async (projectId) => {
+        const confirmed = window.confirm('Delete this project permanently?')
+        if (!confirmed) return
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch(`/api/projects/${projectId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
+            if (response.ok) {
+                    navigate('/projects/', { replace: true })
+            } else {
+                let message = 'Failed to delete project'
+                try {
+                    const data = await response.json()
+                    message = typeof data === 'string' ? data : JSON.stringify(data)
+                } catch {
+                    // ...
+                }
+                setError(message)
+            }
+        } catch {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            window.location.reload()
+        }
+    }
+
   return (
     <div>
         <main>
         <button onClick={() => navigate('/home')}>Home</button>
+            {canManage && (
+                !editMode ? (
+                    <button onClick={() => setEditMode(true)}>Edit</button>
+                ) : (
+                    <>
+                        <button onClick={() => handleDelete(project?.id)}>Delete</button>
+                        <button onClick={() => setEditMode(false)}>Done</button>
+                    </>
+                )
+            )}
         {loading && <p>Loading...</p>}
             {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
@@ -274,20 +303,22 @@ function ProjectPage() {
                             <li><strong>Created at:</strong> {project.created_at || '-'} . <strong>Due date:</strong> {project.due_date || 'to be defined'}</li>
                             <li>
                                 <strong>Project members:</strong>
-                                {canManageMembers && (
+                                {editMode && (
                                     <button onClick={() => setButtonPopupMember(true)}>Add</button>
                                 )}
                                 <br></br>
                                 {projectMembers.length > 0 ? (
                                     <ul>
-                                        {projectMembers.map((member) => (
-                                            <li key={member.id}> {/* TODO identify owner*/}
-                                                <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || 'No visible member'}</Link>
-                                                { canManageMembers && (
-                                                    <button onClick={() => handleRemoveMember(member.id)}>X</button>
-                                                )}
-                                            </li>
-                                        ))}
+                                        {projectMembers
+                                            .filter((member) => member?.user?.id !== project?.owner?.id)
+                                            .map((member) => (
+                                                <li key={member.id}>
+                                                    <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || 'No visible member'}</Link>
+                                                    {editMode && (
+                                                        <button onClick={() => handleRemoveMember(member.id)}>X</button>
+                                                    )}
+                                                </li>
+                                            ))}
                                     </ul>
                                 ) : 'No visible members'}
                             </li>
@@ -300,7 +331,7 @@ function ProjectPage() {
                                         {projectTasks.map((obj) => (
                                             <li key={obj.id}>
                                                 <Link to={`/tasks/${obj.id}`}>{[obj.name] || 'Nameless tasks'}</Link>
-                                                {canManageMembers && (
+                                                {editMode && (
                                                     <button onClick={() => handleDeleteTask(obj.id)}>X</button>
                                                 )}
                                             </li>
