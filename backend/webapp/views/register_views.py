@@ -117,8 +117,6 @@ def setupEnterprise(request):
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
-	app_user.is_super = True
-	app_user.save()
 
 	if Enterprise.objects.filter(name=enterprise_name).exists():
 		return Response({"error": "Enterprise alredy exists."}, status=401)
