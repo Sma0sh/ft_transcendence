@@ -55,7 +55,7 @@ function Register({ setIsAuthenticated, setUser }){
 					console.log('Register successful:', data)
 					// Save token from response
 					if (data.token) {
-						setToken(data.token)
+						setToken(data.token, data.refresh)
 					}
 					// Save user data
 					localStorage.setItem('user', JSON.stringify(data.user))
