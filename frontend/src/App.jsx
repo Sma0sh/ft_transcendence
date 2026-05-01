@@ -111,7 +111,7 @@ function App() {
             element={
               isAuthenticated
                 ? <Navigate to="/post_register" replace />
-                : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             } />
           <Route
             path="/forgot_password"
