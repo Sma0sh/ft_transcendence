@@ -74,14 +74,33 @@ class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
 class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to remember this is the relationship of a user in a workspace
 	user = UsersSerializer(many=False, read_only=True)
 	workspace = WorkspaceSerializer(many=False, read_only=True)
+	workspace_id = serializers.PrimaryKeyRelatedField(
+		queryset=Workspace.objects.all(),
+		source='workspace',
+		write_only=True,
+		required=True,
+	)
+	user_id = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='user',
+		write_only=True,
+		required=True,
+	)
 
 	class Meta:
 		model = Workspace_member
-		fields = ["id", "workspace", "user", "role", "joined_at"]
+		fields = ["id", "workspace", "workspace_id", "user", "user_id", "role", "joined_at"]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 	workspace = WorkspaceSerializer(many=False, read_only=True)
 	owner = UsersSerializer(many=False, read_only=True)
+	# workspace_id = serializers.PrimaryKeyRelatedField(
+	# 	queryset=Workspace.objects.all(),
+	# 	source='workspace',
+	# 	write_only=True,
+	# 	required=True,
+	# )
+	project_members = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
 	class Meta:
 		model = Project
 		fields = ["id", "workspace", "name", "description", "owner", "project_members","created_at", "due_date"]
@@ -111,17 +130,48 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 class Project_memberSerializer(serializers.HyperlinkedModelSerializer):
 	user = UsersSerializer(many=False, read_only=True)
 	project = ProjectSerializer(many=False, read_only=True)
+	user_id = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='user',
+		write_only=True,
+		required=True,
+	)
+	project_id = serializers.PrimaryKeyRelatedField(
+		queryset=Project.objects.all(),
+		source='project',
+		write_only=True,
+		required=True,
+	)
 	class Meta:
 		model = Project_member
-		fields = ["id", "user", "project", "role"]
+		fields = ["id", "user", "user_id", "project", "project_id", "role"]
 
 class TaskSerializer(serializers.HyperlinkedModelSerializer):
 	project = ProjectSerializer(many=False, read_only=True)
 	assigned_to = UsersSerializer(many=True, read_only=True)
 	created_by = UsersSerializer(many=False, read_only = True)
+	project_id = serializers.PrimaryKeyRelatedField(
+		queryset=Project.objects.all(),
+		source='project',
+		write_only=True,
+		required=False,
+	)
+	assigned_to_ids = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='assigned_to',
+		many=True,
+		write_only=True,
+		required=False,
+	)
+	created_by_id = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='created_by',
+		write_only=True,
+		required=False,
+	)
 	class Meta:
 		model = Task
-		fields = ["id", "project", "assigned_to", "created_by", "name", "description", "status", "priority", "created_at", "updated_at", "due_date"]
+		fields = ["id", "project", "project_id", "assigned_to", "assigned_to_ids", "created_by", "created_by_id", "name", "description", "status", "priority", "created_at", "updated_at", "due_date"]
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
 		context = self.context or {}
