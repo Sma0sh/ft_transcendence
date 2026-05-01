@@ -1,7 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID } from '../services/api.service'
 import { useState, useEffect } from 'react'
-import './styles/Popup.css'
+import '../components/layout/popup/Popup.css'
 
 
 function EnterprisePage() {
