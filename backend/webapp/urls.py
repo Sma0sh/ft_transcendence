@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework import routers
+from rest_framework_simplejwt.views import TokenRefreshView
 from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
 from webapp.views.google_register import GoogleLoginView
 
@@ -16,6 +17,7 @@ router.register(r"tasks_comments", task_view.Task_CommentsViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     
     #login
     path("login/", login_views.login, name="login"),
@@ -35,4 +37,8 @@ urlpatterns = [
     path("taskEdit/", task_view.taskEdit, name="taskEdit"),
     path("userManage/", task_view.userManage, name="userManage"),
     path("newComment/", task_view.newComment, name="newComment"),
+    #projects
+    path("projectCreate/", projects_view.projectCreate, name="projectCreate"),
+    #workspace
+    path("workspaceCreate/", workspaces_views.workspaceCreate, name="workspaceCreate"),
 ]

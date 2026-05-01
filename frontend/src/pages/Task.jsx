@@ -1,7 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
 import { useState, useEffect } from 'react'
-import './styles/Popup.css'
+import '../components/layout/popup/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
@@ -30,6 +30,21 @@ function TaskPage() {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
 
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
+
     const handleAddComment = async (e) => {
         e.preventDefault()
         setLoading(true)
@@ -55,12 +70,13 @@ function TaskPage() {
             if (response.ok){
                 setNewComment('');
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -92,13 +108,15 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupEditTask(false);
+                await getSelfUserCached(true);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to edit task'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -125,13 +143,15 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupMangUsers(false);
+                await getSelfUserCached(true);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to manage users'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -150,12 +170,13 @@ function TaskPage() {
             })
 
             if (response.ok) {
-                navigate('/profile')
+                await getSelfUserCached(true);
+                window.location.reload();
             } else {
                 let errorMessage = 'Failed to delete'
                 try {
                     const data = await response.json()
-                    errorMessage = data
+                    errorMessage = toErrorMessage(data, errorMessage)
                 } catch (e) {}
                 setError(errorMessage)
             }
@@ -163,13 +184,9 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
-
-    // const handleLogout = () => {
-    //     onLogout()
-    //     window.location.href = '/'
-    // }
 
     useEffect(() => {
         const loadTask = async () => {
@@ -204,7 +221,7 @@ function TaskPage() {
     <div>
         <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error?.detail || error}</p>}
+            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
                 !task ? (
                     <p>No information about the Task.</p>
@@ -273,12 +290,17 @@ function TaskPage() {
                             <option value="done">Done</option>
                         </select>
 
-                        <input
-                            type="number"
+                        <select
                             name="priority"
                             value={formDataEditTask.priority}
                             onChange={handleChangeEditTask}
-                        />
+                            required
+                        >
+                            <option value="0">Select priority</option>
+                            <option value="1">High</option>
+                            <option value="2">Medium</option>
+                            <option value="3">Low</option>
+                        </select>
 
                         <input
                             type="date"
@@ -296,8 +318,8 @@ function TaskPage() {
             </div>
         )}
 
-        {/* PopUp 2 to manage users */}
-        {showPopupMangUsers && (
+        {/* PopUp 2 to manage users NOT WORKING ADDING USERS OUTSIDE OF THE PROJECT */ }
+        {showPopupMangUsers && ( 
             <div className="overlay">
                 <div className="popup">
                     <h3>Manage Users</h3>
