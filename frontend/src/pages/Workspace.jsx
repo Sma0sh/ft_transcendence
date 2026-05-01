@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached} from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached, getValueFromLink} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import { Popup } from '../components/layout/popup/Popup'
 
@@ -30,6 +30,21 @@ function WorkspacePage() {
         due_date: "",
         workspace_id: "",
     })
+
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
 
     useEffect(() => {
         const loadWorkspace = async () => {
@@ -88,23 +103,26 @@ function WorkspacePage() {
     const handleSubmitAddMember = async (e) => {
         e.preventDefault()
         setErrorPopMember('')
-        try {
-            const response = await fetch(`/api/workspace_members`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...getAuthHeaders()
-                },
-                body: JSON.stringify({
-                    workspace_id: workspaceid,
-                    member_id: formDataAddMember.user_id,
+        const payload = {
+                    workspace_id: Number(workspaceid),
+                    user_id: Number(formDataAddMember.user_id),
                     role: formDataAddMember.role
-                })
+                }
+        console.log(payload)
+        try {
+            const response = await fetch(`/api/workspace_members/`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
             })
-            if (!response.ok) throw new Error('Failed to add member')
-            const newMember = await response.json()
-            setButtonPopupMember(false)
-            await getSelfUserCached(true)
+            const data = await response.json()
+            console.log(data)
+            if (response.ok) {
+                setButtonPopupMember(false)
+                await getSelfUserCached(true)
+            } else {
+                setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
+            }
         } catch (err) {
             setErrorPopMember(err.message || 'Failed to add member')
         } finally {
@@ -211,10 +229,10 @@ function WorkspacePage() {
     }
 
     useEffect(() => {
-        if (!workspace?.enterprise?.id) return
         const loadEnterpriseMembers = async () => {
             try {
-                const members = await getEnterpriseMembersByEnterpriseId(workspace.enterprise.id)
+                const enterprise = await getValueFromLink(currentUser.enterprise)
+                const members = await getEnterpriseMembersByEnterpriseId(enterprise.id)
                 setEnterpriseMembers(Array.isArray(members) ? members : [])
             } catch {
                 // ...
