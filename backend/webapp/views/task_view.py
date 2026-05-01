@@ -222,12 +222,13 @@ def taskCreate(request):
 	description =  request.data.get('description')
 	priority =  request.data.get('priority')
 	due_date = request.data.get('dueDate')
+	project_id = request.data.get('project_id')
 
-	if not email or not task_name or not description or not priority or not due_date:
+	if not email or not task_name or not description or not priority or not due_date or not project_id:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
-	project= Project.objects.get(name='project3') #por default ja que ainda nao consigo esta informaçao
+	project= Project.objects.get(id=project_id) #por default ja que ainda nao consigo esta informaçao. #claro que consegues tens que acreditar mais em ti
 	task = Task.objects.create(name=task_name, description=description, priority=priority, project=project, created_by=app_user, status='todo', due_date=due_date)
 	task.assigned_to.add(app_user)
 

@@ -10,13 +10,13 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view, action
+from rest_framework.decorators import api_view, action, permission_classes
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
 
 # GET /api/workspaces/ → list workspaces for current user
 # POST /api/workspaces/ → create workspace
@@ -83,8 +83,16 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         elif is_enterprise_admin:
             enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise', flat=True)
             return Workspace.objects.filter(enterprise__in=enterprises).distinct()
-        return Workspace.objects.filter(Q(owner=app_user) | Q(workspace_members__user=app_user)).distinct() # we dont need duplicates for workspace admins
-    
+        user_enterprises = Enterprise_member.objects.filter(
+            user=app_user
+        ).values_list('enterprise', flat=True)
+
+        return Workspace.objects.filter(
+            Q(enterprise__in=user_enterprises) |
+            Q(owner=app_user) | 
+            Q(workspace_members__user=app_user)
+        ).distinct()
+            
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
@@ -164,3 +172,53 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
             except Users.DoesNotExist:
                 pass
         return context
+    
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def workspaceCreate(request):
+    name = request.data.get('name')
+    enterprise_id = request.data.get('enterprise_id')
+
+    if not name or not enterprise_id:
+        return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        owner = Users.objects.get(auth_user=request.user)
+    except Users.DoesNotExist:
+        owner = Users.objects.filter(email=request.user.email).first()
+        if owner and owner.auth_user_id is None:
+            owner.auth_user = request.user
+            owner.save(update_fields=["auth_user"])
+
+    if not owner:
+        return Response({"error": "Authenticated user profile not found."}, status=status.HTTP_403_FORBIDDEN)
+
+    enterprise = Enterprise.objects.filter(id=enterprise_id).first()
+    if not enterprise:
+        return Response({"error": "Enterprise not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    can_manage_enterprise = (
+        owner.is_super 
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='admin').exists()
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='editor').exists()
+    )
+    if not can_manage_enterprise:
+        return Response({"error": "You do not have permission to create workspaces in this workspace."}, status=status.HTTP_403_FORBIDDEN)
+
+    workspace = Workspace.objects.create(
+        name=name,
+        enterprise=enterprise,
+        owner=owner,
+    )
+    Workspace_member.objects.create(user=owner, workspace=workspace, role='admin')
+    return Response(
+        {
+            "success": True,
+            "workspace": {
+                "id": workspace.id,
+                "name": workspace.name,
+            },
+        },
+        status=201,
+    )
