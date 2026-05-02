@@ -19,10 +19,15 @@ urlpatterns = [
     path("", include(router.urls)),
     path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     
-    #login&register&forgot
+    #login
     path("login/", login_views.login, name="login"),
-    path("register/", register_views.register, name="register"),
     path("google-login/", GoogleLoginView.as_view(), name="google-login"),
+    #register
+    path("register/", register_views.register, name="register"),
+    path("setupEnterprise/", register_views.setupEnterprise, name="setupEnterprise"),
+    path("invCodeCreate/", register_views.invCodeCreate, name="invCodeCreate"),
+    path("invCodeVerify/", register_views.invCodeVerify, name="invCodeVerify"),
+    #forgot
     path("request/", forgot_views.request, name="request"),
     path("reset/", forgot_views.reset, name="reset"),
     path("verify/", forgot_views.verify, name="verify"),
@@ -35,5 +40,5 @@ urlpatterns = [
     #projects
     path("projectCreate/", projects_view.projectCreate, name="projectCreate"),
     #workspace
-     path("workspaceCreate/", workspaces_views.workspaceCreate, name="workspaceCreate"),
+    path("workspaceCreate/", workspaces_views.workspaceCreate, name="workspaceCreate"),
 ]

@@ -32,6 +32,9 @@ urlpatterns = [
     path("api/login/", views.login_views.login, name='login'),
     
     path("api/register/", views.register_views.register, name='register'),
+    path("api/setupEnterprise/", views.register_views.setupEnterprise, name="setupEnterprise"),
+    path("api/invCodeCreate/", register.views.invCodeCreate. name="invCodeCreate"),
+    path("api/invCodeVerify/", register_views.invCodeVerify, name="invCodeVerify"),
 
     path("api/request/", views.forgot_views.request, name='request'),
     path("api/reset/", views.forgot_views.reset, name='reset'),

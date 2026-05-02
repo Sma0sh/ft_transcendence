@@ -7,6 +7,7 @@ import Privacy_policy from './pages/Privacy_policy'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
+import PostRegister from './pages/Post_Register'
 import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
@@ -51,8 +52,9 @@ function RequireAuth({ isAuthenticated, isAuthReady, children }) {
 }
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [user, setUser] = useState(null)
+	const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isSetup, setIsSetup] = useState(false)
+	const [user, setUser] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
 
   const handleExpired = () => {
@@ -68,8 +70,10 @@ function App() {
     const storedToken = getToken()
     if (storedUser) {
       try {
-        setUser(JSON.parse(storedUser))
-        setIsAuthenticated(Boolean(storedToken))
+        const parsedUser = JSON.parse(storedUser)
+        setUser(parsedUser)
+				setIsAuthenticated(true)
+        setIsSetup(parsedUser?.isSetup)
       } catch (error) {
         console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
@@ -88,6 +92,7 @@ function App() {
     localStorage.removeItem('user')
     setUser(null)
     setIsAuthenticated(false)
+    setIsSetup(false)
   }
 
   return (
@@ -99,13 +104,13 @@ function App() {
             element={
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
-                : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            } />
+                : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} setIsSetup={setIsSetup}/>
+            }/>
           <Route
             path="/register"
             element={
-              isAuthReady && isAuthenticated
-                ? <Navigate to="/home" replace />
+              isAuthenticated
+                ? <Navigate to="/post_register" replace />
                 : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
             } />
           <Route
@@ -113,8 +118,15 @@ function App() {
             element={
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
-                : <ForgotPassword setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
-            } />
+                : <ForgotPassword />
+            }/>
+          <Route
+            path="/post_register"
+            element={
+              isAuthenticated && isSetup
+                ? <Navigate to="/home" replace />
+                : <PostRegister setIsSetup={setIsSetup} />
+            }/>
           <Route
             path="/terms_of_service"
             element={
