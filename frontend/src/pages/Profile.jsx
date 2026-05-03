@@ -90,7 +90,7 @@ function Profile({ user, onLogout }){
                 }
 
                 const data = await res.json()
-
+                console.log("API RESPONSE:", data)
                 setProfileUser(data)
             } catch (e) {
                 console.error(e)
@@ -129,7 +129,10 @@ function Profile({ user, onLogout }){
                         <p>No information about user.</p>
                     ) : (
                         <ul>
-                            <img src={profileUser?.profile_picture || "https://via.placeholder.com/120"} alt="profile" />
+                            <img
+                                src={profileUser?.profile_picture}
+                                alt="profile"
+                            />
                             <li><strong>First name:</strong> {profileUser?.first_name || '-'}</li>
                             <li><strong>Last name:</strong> {profileUser?.last_name || '-'}</li>
                             <li><strong>Email:</strong> {profileUser?.email || '-'}</li>

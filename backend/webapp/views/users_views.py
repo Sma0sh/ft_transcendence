@@ -79,6 +79,7 @@ class UsersViewSet(viewsets.ModelViewSet):
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action
+        context['request'] = self.request
 
         if not self.request.user or not self.request.user.is_authenticated:
             return context
