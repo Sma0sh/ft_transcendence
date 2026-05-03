@@ -3,6 +3,7 @@
 ssl/
 secrets/
 
+
 # Django
 *.pyc
 __pycache__/
@@ -33,3 +34,5 @@ logs/
 *.njsproj
 *.sln
 *.sw?
+
+./backend/media
