@@ -34,9 +34,12 @@ class CanManageProjects(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method in SAFE_METHODS:
             return True
+
         project_obj = obj if isinstance(obj, Project) else getattr(obj, 'project', None)
+
         if project_obj is None:
             return False
+
         try:
             app_user = get_app_user(request)
         except Users.DoesNotExist:
