@@ -35,4 +35,4 @@ logs/
 *.sln
 *.sw?
 
-./backend/media
+/backend/media
