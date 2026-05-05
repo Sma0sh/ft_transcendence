@@ -25,19 +25,6 @@ from webapp.utils.auth import get_app_user
 # PUT /api/tasks/{id}/ (status, assignees, etc.)
 # DELETE /api/tasks/{id}/
 
-#TOdO:
-#1.Capacidade de adicionar e guardar task
-##1.1.Adicionar&Guardar
-##1.2.Editar
-#2.Confirmar se outro user com permissoes de ve o task (no need for real time)
-#3.Alterar estado da task e atribuir user
-##3.1.Defenir estado e para que serve
-##3.2.Atribuir user?
-##3 forms
-#1 to add new task
-#2 to edit task information
-#3 to assing new users
-
 class CanManageTasks(BasePermission):
 	def has_permission(self, request, view):
 		return bool(request.user and request.user.is_authenticated)
@@ -238,12 +225,13 @@ def taskCreate(request):
 	description =  request.data.get('description')
 	priority =  request.data.get('priority')
 	due_date = request.data.get('dueDate')
+	project_id = request.data.get('project_id')
 
-	if not email or not task_name or not description or not priority or not due_date:
+	if not email or not task_name or not description or not priority or not due_date or not project_id:
 		return Response({"error": "Invalid Fields."}, status=401)
 
 	app_user = Users.objects.get(email=email)
-	project= Project.objects.get(name='project3') #por default ja que ainda nao consigo esta informaçao
+	project= Project.objects.get(id=project_id) #por default ja que ainda nao consigo esta informaçao. #claro que consegues tens que acreditar mais em ti
 	task = Task.objects.create(name=task_name, description=description, priority=priority, project=project, created_by=app_user, status='todo', due_date=due_date)
 	task.assigned_to.add(app_user)
 

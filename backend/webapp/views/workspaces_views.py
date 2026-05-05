@@ -10,14 +10,14 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view, action
+from rest_framework.decorators import api_view, action, permission_classes
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from rest_framework.permissions import BasePermission, SAFE_METHODS
 from webapp.utils.auth import get_app_user
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
 
 # GET /api/workspaces/ → list workspaces for current user
 # POST /api/workspaces/ → create workspace
@@ -100,11 +100,19 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
                 enterprise_id__in=enterprises
             ).distinct()
 
+        elif is_enterprise_admin:
+            enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise', flat=True)
+            return Workspace.objects.filter(enterprise__in=enterprises).distinct()
+        user_enterprises = Enterprise_member.objects.filter(
+            user=app_user
+        ).values_list('enterprise', flat=True)
+
         return Workspace.objects.filter(
-            Q(owner=app_user) |
+            Q(enterprise__in=user_enterprises) |
+            Q(owner=app_user) | 
             Q(workspace_members__user=app_user)
         ).distinct()
-
+            
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context['action'] = self.action

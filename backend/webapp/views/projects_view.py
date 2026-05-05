@@ -10,14 +10,14 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from rest_framework.permissions import BasePermission, SAFE_METHODS
 from webapp.utils.auth import get_app_user
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
 
 # GET /api/projects/?workspace={workspace_id} → list by workspace
 # POST /api/projects/ → create project
@@ -77,6 +77,10 @@ class ProjectViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, CanManageProjects]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['id', 'name', 'workspace', 'project_members','description', 'created_at', 'owner', 'due_date', 'tasks']
+
+    def perform_create(self, serializer):
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+        serializer.save(owner=app_user)
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:
@@ -231,5 +235,64 @@ class Project_memberViewSet(viewsets.ModelViewSet):
 
             if app_user:
                 context['requester_user_id'] = app_user.id
-
+            except Users.DoesNotExist:
+                pass
         return context
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def projectCreate(request):
+    name = request.data.get('name')
+    description = request.data.get('description')
+    due_date = request.data.get('dueDate') or request.data.get('due_date')
+    workspace_id = request.data.get('workspace_id')
+
+    if not name or not description or not due_date or not workspace_id:
+        return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        owner = Users.objects.get(auth_user=request.user)
+    except Users.DoesNotExist:
+        owner = Users.objects.filter(email=request.user.email).first()
+        if owner and owner.auth_user_id is None:
+            owner.auth_user = request.user
+            owner.save(update_fields=["auth_user"])
+
+    if not owner:
+        return Response({"error": "Authenticated user profile not found."}, status=status.HTTP_403_FORBIDDEN)
+
+    workspace = Workspace.objects.filter(id=workspace_id).first()
+    if not workspace:
+        return Response({"error": "Workspace not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    can_manage_workspace = (
+        workspace.owner_id == owner.id
+        or owner.is_super 
+        or Workspace_member.objects.filter(workspace=workspace, user=owner, role='admin').exists()
+        or Enterprise_member.objects.filter(
+            user=owner,
+            role='admin',
+            enterprise=workspace.enterprise,
+        ).exists()
+    )
+    if not can_manage_workspace:
+        return Response({"error": "You do not have permission to create projects in this workspace."}, status=status.HTTP_403_FORBIDDEN)
+
+    project = Project.objects.create(
+        name=name,
+        description=description,
+        workspace=workspace,
+        owner=owner,
+        due_date=due_date,
+    )
+    Project_member.objects.create(user=owner, project=project, role='admin')
+    return Response(
+        {
+            "success": True,
+            "project": {
+                "id": project.id,
+                "name": project.name,
+            },
+        },
+        status=201,
+    )

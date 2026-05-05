@@ -1,7 +1,7 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID } from '../services/api.service'
 import { useState, useEffect } from 'react'
-
+import '../components/layout/popup/Popup.css'
 
 
 function EnterprisePage() {
@@ -12,6 +12,35 @@ function EnterprisePage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {enterpriseid} = useParams()
+    const [code, setCode] = useState("")
+
+    const handleInviteToken = async (e) => {
+        e.preventDefault()
+        setError('')
+        
+        try {
+            const response = await fetch('/api/invCodeCreate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: enterprise.name
+                })
+            })
+
+            const data = await response.json()
+            console.log(data)
+
+            if (response.ok) {
+                setCode(data.inv_code)
+            } else {
+                setError(data.error || 'Failed to create an invite code')
+            }
+        } catch (err) {
+            setError("Network error - is backend running?");
+        }
+    }
 
     const handleLogout = () => {
         onLogout()
@@ -40,7 +69,13 @@ function EnterprisePage() {
 
   return (
     <div>
-        <button onClick={() => navigate('/home')}>Home</button>
+        <div className="buttons">
+            <button onClick={() => navigate('/home')}>Home</button>
+            <button onClick={handleInviteToken}>Invite Token</button>
+        </div>
+        <div>
+            <p>CODE: {code}</p>
+        </div>
         {loading && <p>Loading...</p>}
             {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
