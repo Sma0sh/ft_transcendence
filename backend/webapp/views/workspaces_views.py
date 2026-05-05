@@ -217,3 +217,52 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
         context['workspace_member'] = True
 
         return context
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def workspaceCreate(request):
+    name = request.data.get('name')
+    enterprise_id = request.data.get('enterprise_id')
+
+    if not name or not enterprise_id:
+        return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        owner = Users.objects.get(auth_user=request.user)
+    except Users.DoesNotExist:
+        owner = Users.objects.filter(email=request.user.email).first()
+        if owner and owner.auth_user_id is None:
+            owner.auth_user = request.user
+            owner.save(update_fields=["auth_user"])
+
+    if not owner:
+        return Response({"error": "Authenticated user profile not found."}, status=status.HTTP_403_FORBIDDEN)
+
+    enterprise = Enterprise.objects.filter(id=enterprise_id).first()
+    if not enterprise:
+        return Response({"error": "Enterprise not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    can_manage_enterprise = (
+        owner.is_super 
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='admin').exists()
+        or Enterprise_member.objects.filter(enterprise=enterprise, user=owner, role='editor').exists()
+    )
+    if not can_manage_enterprise:
+        return Response({"error": "You do not have permission to create workspaces in this workspace."}, status=status.HTTP_403_FORBIDDEN)
+
+    workspace = Workspace.objects.create(
+        name=name,
+        enterprise=enterprise,
+        owner=owner,
+    )
+    Workspace_member.objects.create(user=owner, workspace=workspace, role='admin')
+    return Response(
+        {
+            "success": True,
+            "workspace": {
+                "id": workspace.id,
+                "name": workspace.name,
+            },
+        },
+        status=201,
+    )

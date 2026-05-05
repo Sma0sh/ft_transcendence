@@ -231,10 +231,11 @@ class Project_memberViewSet(viewsets.ModelViewSet):
         context['project_member'] = True
 
         if self.request.user and self.request.user.is_authenticated:
-            app_user = get_app_user(self.request)
+            try:
+                app_user = get_app_user(self.request)
 
-            if app_user:
-                context['requester_user_id'] = app_user.id
+                if app_user:
+                    context['requester_user_id'] = app_user.id
             except Users.DoesNotExist:
                 pass
         return context

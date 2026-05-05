@@ -172,7 +172,7 @@ function App() {
           <Route
             path="/edit-profile"
             element={
-              <RequireAuth isAuthenticated={isAuthenticated}>
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <EditProfile user={user} setUser={setUser} />
               </RequireAuth>
             }

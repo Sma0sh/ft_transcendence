@@ -72,7 +72,7 @@ function Profile({ user, onLogout }){
                         <ul>
                             <img
                                 src={profileUser?.profile_picture}
-                                alt="profile"
+                                alt="profile" width="150" height="150"
                             />
                             <li><strong>First name:</strong> {profileUser?.first_name || '-'}</li>
                             <li><strong>Last name:</strong> {profileUser?.last_name || '-'}</li>
