@@ -14,6 +14,7 @@ import WorkspacePage from './pages/Workspace'
 import ProjectPage from './pages/Project'
 import TaskPage from './pages/Task'
 import UserPage from './pages/User'
+import EditProfile from './pages/EditProfile'
 import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
@@ -165,6 +166,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <Profile user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/edit-profile"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <EditProfile user={user} setUser={setUser} />
               </RequireAuth>
             }
           />

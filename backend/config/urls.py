@@ -19,11 +19,14 @@ from rest_framework.permissions import IsAdminUser
 from django.urls import path, include
 from webapp import views
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include('webapp.urls')),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+    path("api/", include("webapp.urls")),
 
     #documentation for client (api_key)
     path("api/schema/public/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_public", custom_settings={'TITLE': 'Public API', 'DESCRIPTION': 'Public endpoints only'}), name='schema_public'),
@@ -35,3 +38,6 @@ urlpatterns = [
     path("api/docs/admin/", SpectacularSwaggerView.as_view(url_name='schema_admin', permission_classes=[IsAdminUser]),  name='swagger_ui_admin'),
     path("api/redoc/admin/", SpectacularRedocView.as_view(url_name="schema_admin", permission_classes=[IsAdminUser]), name="redoc_admin"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -33,80 +33,92 @@ def create_unique_code():
 			return code
 
 @extend_schema(
-	summary="User creation trough register Page",
-	description="Creates a new User if email isn't already used.",
-	request=RegisterRequestSerealizer,
-	responses={
-		201: RegisterResponseSerealizer,
-		401: None,
-		404: None,
-	}
+    summary="User creation through register page",
+    description="Creates a new user if email isn't already used.",
+    request=RegisterRequestSerealizer,
+    responses={
+        201: RegisterResponseSerealizer,
+        400: None,
+    }
 )
 @api_view(["POST"])
 def register(request):
-	email = request.data.get('email')
-	password = request.data.get('password')
-	password_confirm = request.data.get("password_confirm")
-	first_name = request.data.get('first_name')
-	last_name = request.data.get('last_name')
+    email = request.data.get("email")
+    password = request.data.get("password")
+    password_confirm = request.data.get("password_confirm")
+    first_name = request.data.get("first_name")
+    last_name = request.data.get("last_name")
 
-	errors = {}
-	errors_pass = []
+    errors = {}
 
-	#validations
-	if Users.objects.filter(email=email).exists():
-		errors["email"] = ["User with that email already registered\n"]
-	
-	if len(password) < 8:
-		errors_pass.append("Password must be at least 8 characters\n")
+    if not email or not password:
+        return Response({"detail": "Email and password required"}, status=400)
 
-	special_chars = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
+    if password != password_confirm:
+        errors["password"] = ["Passwords do not match"]
 
-	if not any(c.isupper() for c in password):
-		errors_pass.append("Password must include at least 1 uppercase letter\n")
+    if Users.objects.filter(email=email).exists():
+        errors["email"] = ["User with that email already exists"]
 
-	if not any(c.islower() for c in password):
-		errors_pass.append("Password must include at least 1 lowercase letter\n")
+    if len(password) < 8:
+        errors.setdefault("password", []).append("Password must be at least 8 characters")
 
-	if not any(c.isdigit() for c in password):
-		errors_pass.append("Password must include at least 1 number\n")
+    special_chars = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
 
-	if not any(c in special_chars for c in password):
-		errors_pass.append("Password must include at least 1 special character\n")
+    if not any(c.isupper() for c in password):
+        errors.setdefault("password", []).append("Must include uppercase letter")
 
-	if password != password_confirm:
-		errors_pass.append("Passwords do not match\n")
+    if not any(c.islower() for c in password):
+        errors.setdefault("password", []).append("Must include lowercase letter")
 
-	if errors_pass:
-		errors["password"] = errors_pass
+    if not any(c.isdigit() for c in password):
+        errors.setdefault("password", []).append("Must include number")
 
-	if errors:
-		return Response(errors, status=400)
-	#endofvalidations
+    if not any(c in special_chars for c in password):
+        errors.setdefault("password", []).append("Must include special character")
 
-	Users.objects.create(
-		first_name=first_name, 
-		last_name=last_name, 
-		email=email, 
-		password=make_password(password)
-	)
-	app_user = Users.objects.get(email=email)
-	tokens = generate_tokens_for_user(app_user)
+    if errors:
+        return Response(errors, status=400)
 
-	return Response(
-		{
-			"success": True,
-			"token": tokens["access"],
-			"refresh": tokens["refresh"],
-			"user": {
-				"id": app_user.id,
-				"email": app_user.email,
-				"first_name": app_user.first_name,
-				"last_name": app_user.last_name
-			}
-		},
-		status=201
-	)
+    django_user, created = User.objects.get_or_create(
+        username=email,
+        defaults={"email": email}
+    )
+
+
+    django_user.set_password(password)
+    django_user.save()
+
+    app_user, created = Users.objects.get_or_create(
+        email=email,
+        defaults={
+            "first_name": first_name,
+            "last_name": last_name,
+            "auth_user": django_user,
+            "password": make_password(password),
+        }
+    )
+
+    if not app_user.auth_user:
+        app_user.auth_user = django_user
+        app_user.save()
+
+    tokens = generate_tokens_for_user(app_user)
+
+    return Response(
+        {
+            "success": True,
+            "token": tokens["access"],
+            "refresh": tokens["refresh"],
+            "user": {
+                "id": app_user.id,
+                "email": app_user.email,
+                "first_name": app_user.first_name,
+                "last_name": app_user.last_name
+            }
+        },
+        status=201
+    )
 
 @api_view(["POST"])
 def setupEnterprise(request):

@@ -2,10 +2,13 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 
+import requests as http_requests
+from google.auth.transport import requests as google_requests
+from django.core.files.base import ContentFile
 
 from google.oauth2 import id_token
-from google.auth.transport import requests
 
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -24,13 +27,14 @@ class GoogleLoginView(APIView):
         try:
             idinfo = id_token.verify_oauth2_token(
                 token,
-                requests.Request(),
+                google_requests.Request(),
                 "946874993488-osueo2g9cnsndc8go16kui27ejbj25vg.apps.googleusercontent.com"
             )
 
             email = idinfo.get("email")
             first_name = idinfo.get("given_name", "")
             last_name = idinfo.get("family_name", "")
+            picture_url = idinfo.get("picture")
 
             if not email:
                 return Response({"error": "Email not available"}, status=400)
@@ -42,18 +46,51 @@ class GoogleLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        django_user, _ = User.objects.get_or_create(
+            username=email,
+            defaults={"email": email}
+        )
+
         user, created = Users.objects.get_or_create(
             email=email,
             defaults={
                 "first_name": first_name,
                 "last_name": last_name,
                 "is_google_user": True,
+                "auth_user": django_user,
+                "profile_picture": picture_url,
             }
         )
 
+        if picture_url and not user.profile_picture_file:
+            try:
+                img_response = http_requests.get(picture_url, timeout=5)
+                if img_response.status_code == 200:
+                    user.profile_picture_file.save(
+                        f"{user.id}_google.jpg",
+                        ContentFile(img_response.content),
+                        save=False
+                    )
+                    user.save()
+            except Exception as e:
+                if not user.profile_picture:
+                    user.profile_picture = picture_url
+                    user.save()
+
+        if not user.auth_user:
+            user.auth_user = django_user
+            
+        user.save()
+
         tokens = generate_tokens_for_user(user)
 
-        serializer = UsersSerializer(user, context={'show_all': True})
+        serializer = UsersSerializer(
+            user,
+            context={
+                'request': request,
+                'show_all': True
+            }
+        )
 
         return Response({
             "user": serializer.data,

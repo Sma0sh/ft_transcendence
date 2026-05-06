@@ -5,31 +5,63 @@ from webapp.models import Workspace, Users, Project, Project_member, Task, Works
 
 company_name = 42
 
-def user_create(user_firstname, user_lastname, user_email, user_password, is_superuser=False):
-    try:
-        return Users.objects.get(first_name=user_firstname, last_name=user_lastname)
-    except Users.DoesNotExist:
-        user, created = Users.objects.get_or_create(
-            first_name=user_firstname, 
-            last_name=user_lastname, 
-            email=user_email, 
-            password=make_password(user_password)
-        )
+# def user_create(user_firstname, user_lastname, user_email, user_password, is_superuser=False):
+#     try:
+#         return Users.objects.get(first_name=user_firstname, last_name=user_lastname)
+#     except Users.DoesNotExist:
+#         user, created = Users.objects.get_or_create(
+#             first_name=user_firstname, 
+#             last_name=user_lastname, 
+#             email=user_email, 
+#             password=make_password(user_password)
+#         )
         
-        # Link to Django User for authentication
-        if is_superuser:
-            django_user, _ = User.objects.get_or_create(
-                username=user_email,
-                defaults={'email': user_email, 'is_superuser': True, 'is_staff': True}
-            )
-            django_user.set_password(user_password)
-            django_user.save()
-            user.auth_user = django_user
-            user.is_super = True
-            user.save()
+#         # Link to Django User for authentication
+#         if is_superuser:
+#             django_user, _ = User.objects.get_or_create(
+#                 username=user_email,
+#                 defaults={'email': user_email, 'is_superuser': True, 'is_staff': True}
+#             )
+#             django_user.set_password(user_password)
+#             django_user.save()
+#             user.auth_user = django_user
+#             user.is_super = True
+#             user.save()
         
-        return user
+#         return user
 
+
+def user_create(user_firstname, user_lastname, user_email, user_password=None, is_superuser=False, is_oauth=False):
+    django_user, created = User.objects.get_or_create(
+        username=user_email,
+        defaults={
+            "email": user_email,
+            "is_superuser": is_superuser,
+            "is_staff": is_superuser,
+        }
+    )
+
+    if not is_oauth and user_password:
+        django_user.set_password(user_password)
+        django_user.save()
+
+    user, created = Users.objects.get_or_create(
+        email=user_email,
+        defaults={
+            "first_name": user_firstname,
+            "last_name": user_lastname,
+            "password": make_password(user_password) if user_password else None,
+            "auth_user": django_user,
+            "is_super": is_superuser,
+            "is_google_user": is_oauth,
+        }
+    )
+
+    if not user.auth_user:
+        user.auth_user = django_user
+        user.save()
+
+    return user
 
 class Command(BaseCommand):
     def handle(self, *args, **options):

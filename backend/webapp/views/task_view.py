@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, SAFE_METHODS
+from webapp.utils.auth import get_app_user
 
 # GET /api/tasks/?project={project_id} → list by project
 # POST /api/tasks/
@@ -34,7 +35,7 @@ class CanManageTasks(BasePermission):
 		if task_obj is None:
 			return False
 		try:
-			app_user = Users.objects.get(auth_user=request.user)
+			app_user = get_app_user(request)
 		except Users.DoesNotExist:
 			return False
 		if app_user.is_super or task_obj.assigned_to.filter(id=app_user.id).exists() or task_obj.created_by == app_user:
@@ -65,7 +66,7 @@ class CanManageTaskComments(BasePermission):
 			return True
 
 		try:
-			app_user = Users.objects.get(auth_user=request.user)
+			app_user = get_app_user(request)
 		except Users.DoesNotExist:
 			return False
 
@@ -102,14 +103,17 @@ class TaskViewSet(viewsets.ModelViewSet):
 	filter_backends = [DjangoFilterBackend]
 	filterset_fields = ['id', 'name', 'project', 'assigned_to', 'created_by', 'status', 'description', 'priority', 'due_date', 'updated_at'] 
 	def get_queryset(self):
-		if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+		if not self.request.user or not self.request.user.is_authenticated:
 			return Task.objects.none()
-		try:
-			app_user = Users.objects.get(auth_user=self.request.user)
-		except Users.DoesNotExist:
+
+		app_user = Users.objects.filter(auth_user=self.request.user).first()
+
+		if not app_user:
 			return Task.objects.none()
+
 		if app_user.is_super:
 			return Task.objects.all()
+
 		return Task.objects.filter(
 			Q(created_by=app_user)
 			| Q(assigned_to=app_user)
@@ -117,14 +121,14 @@ class TaskViewSet(viewsets.ModelViewSet):
 			| Q(project__workspace__workspace_members__user=app_user)
 			| Q(project__workspace__enterprise__enterprise_members__user=app_user)
 		).distinct()
-		
+			
 	def get_serializer_context(self):
 		context = super().get_serializer_context()
 		context['action'] = self.action
 		if not self.request.user or not self.request.user.is_authenticated:
 			return context
 		try:
-			app_user = Users.objects.get(auth_user=self.request.user)
+			app_user = Users.objects.filter(auth_user=self.request.user).first()
 		except Users.DoesNotExist:
 			return context
 		if self.action == "list":
@@ -177,9 +181,9 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 		if not self.request.user or not self.request.user.is_authenticated:
 			return Task_Comments.objects.none()
 
-		try:
-			app_user = Users.objects.get(auth_user=self.request.user)
-		except Users.DoesNotExist:
+		app_user = Users.objects.filter(auth_user=self.request.user).first()
+
+		if not app_user:
 			return Task_Comments.objects.none()
 
 		if app_user.is_super:
@@ -199,9 +203,8 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 		if not self.request.user or not self.request.user.is_authenticated:
 			return context
 
-		try:
-			app_user = Users.objects.get(auth_user=self.request.user)
-		except Users.DoesNotExist:
+		app_user = Users.objects.filter(auth_user=self.request.user).first()
+		if not app_user:
 			return context
 
 		context['requester_user_id'] = app_user.id
