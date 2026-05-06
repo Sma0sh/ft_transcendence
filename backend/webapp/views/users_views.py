@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, SAFE_METHODS
+from webapp.utils.auth import get_app_user
 
 
 class CanManageUser(BasePermission):
@@ -26,7 +27,7 @@ class CanManageUser(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         try:
-            app_user = Users.objects.get(auth_user=request.user)
+            app_user = get_app_user(request)
         except Users.DoesNotExist:
             return False
         if app_user.is_super or app_user == obj:
@@ -49,71 +50,93 @@ class UsersViewSet(viewsets.ModelViewSet):
     serializer_class = UsersSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageUser]
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['id', "is_super", 'first_name', 'last_name', 'email', 'password', 'last_password', 'workspaces', 'projects', 'projects_owned', 'tasks', 'created_tasks']
-    
+    filterset_fields = [
+        'id', "is_super", 'first_name', 'last_name', 'email',
+        'password', 'last_password', 'workspaces', 'projects',
+        'projects_owned', 'tasks', 'created_tasks'
+    ]
+
     def get_queryset(self):
-        '''Only shows user if the same enterprise'''
-        if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+        if not self.request.user or not self.request.user.is_authenticated:
             return Users.objects.none()
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-        except Users.DoesNotExist:
+
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+        if not app_user:
             return Users.objects.none()
+
         if app_user.is_super:
             return Users.objects.all()
-        user_enterprises = Enterprise_member.objects.filter(user=app_user).values_list('enterprise_id', flat=True)
-        return Users.objects.filter(enterprise__enterprise_id__in=user_enterprises).distinct()
+
+        user_enterprises = Enterprise_member.objects.filter(
+            user=app_user
+        ).values_list('enterprise_id', flat=True)
+
+        return Users.objects.filter(
+            Q(id=app_user.id) |
+            Q(enterprise__id__in=user_enterprises)
+        ).distinct()
 
     def get_serializer_context(self):
-        """
-        Override to add relationship context flags:
-        - show_all: if requesting self or admin
-        - workspace_member: if in same workspace
-        - enterprise_member: if in same enterprise only
-        """
         context = super().get_serializer_context()
         context['action'] = self.action
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-            context['requester_user_id'] = app_user.id
-        except Users.DoesNotExist:
+        context['request'] = self.request
+
+        if not self.request.user or not self.request.user.is_authenticated:
             return context
+
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+        if not app_user:
+            return context
+
+        context['requester_user_id'] = app_user.id
+
         if self.action == 'list':
-            if app_user.is_super:
-                context['show_all'] = True
-            else:
-                context['enterprise_member'] = True
+            context['show_all'] = bool(app_user.is_super)
+            context['enterprise_member'] = not app_user.is_super
             return context
+
         if self.action == 'retrieve':
             requested_user_id = self.kwargs.get('pk')
+
             if requested_user_id:
                 try:
                     requested_user = Users.objects.get(id=requested_user_id)
-                except Users.DoesNotExist:
-                    return context
-                if requested_user.id == app_user.id or app_user.is_super :
-                    context['show_all'] = True
-                else:
-                    # Check if in same workspace
-                    same_workspace = Workspace_member.objects.filter(
-                        workspace__workspace_members__user=app_user,
-                        user=requested_user
-                    ).exists()
-                    if same_workspace:
-                        context['workspace_member'] = True
+
+                    if requested_user.id == app_user.id or app_user.is_super:
+                        context['show_all'] = True
                     else:
-                        context['enterprise_member'] = True
+                        same_workspace = Workspace_member.objects.filter(
+                            workspace__workspace_members__user=app_user,
+                            user=requested_user
+                        ).exists()
+
+                        if same_workspace:
+                            context['workspace_member'] = True
+                        else:
+                            context['enterprise_member'] = True
+
+                except Users.DoesNotExist:
+                    pass
+
         return context
 
-# self resquest must have /me
     @action(detail=False, methods=['get'], url_path='me')
     def me(self, request):
         try:
-            app_user = Users.objects.get(auth_user=request.user)
+            app_user = get_app_user(request)
         except Users.DoesNotExist:
-            return Response({"error": "User profile not found"}, status=404)
+            return Response(
+                {"detail": "User profile not found or not linked"},
+                status=404
+            )
+
         serializer = self.get_serializer(
             app_user,
-            context={**self.get_serializer_context(), 'show_all': True, 'requester_user_id': app_user.id}
+            context={
+                **self.get_serializer_context(),
+                "show_all": True,
+                "requester_user_id": app_user.id
+            }
         )
+
         return Response(serializer.data)

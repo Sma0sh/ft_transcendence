@@ -3,12 +3,51 @@ from webapp.models import Workspace, Users, Project, Project_member, Task, Works
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
+	profile_picture = serializers.SerializerMethodField()
 	class Meta:
 		model = Users
-		fields = ["id", "enterprise", "is_super", "first_name", "last_name", "email", "password", "last_password", "login_attempts", "workspace_owner", "workspaces", 'projects', "projects_owned", "tasks", "created_tasks"]
-		
+		fields = ["id", "enterprise", "is_super", 
+				"first_name", "last_name", "email", 
+				"password", "last_password", "login_attempts", 
+				"workspace_owner", "workspaces", 'projects', 
+				"projects_owned", "tasks", "created_tasks", "profile_picture"]
+	
+	def get_profile_picture(self, obj):
+		request = self.context.get("request")
+
+        # 1. Prefer uploaded file (always safest)
+		if obj.profile_picture_file:
+			url = obj.profile_picture_file.url
+			return request.build_absolute_uri(url) if request else url
+
+        # 2. Fallback to stored URL (Google or legacy)
+		if obj.profile_picture:
+			return obj.profile_picture
+
+        # 3. Nothing set
+		return None
+
+	def update(self, instance, validated_data):
+		request = self.context.get("request")
+		file = request.FILES.get("profile_picture") if request else None
+
+		if file:
+			instance.profile_picture_file = file
+			instance.profile_picture = None  # IMPORTANT: prevent Google URL fallback
+
+		return super().update(instance, validated_data)
+
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
+		request = self.context.get('request')
+		if instance.profile_picture_file:
+			url = instance.profile_picture_file.url
+			data['profile_picture'] = request.build_absolute_uri(url) if request else url
+		elif instance.profile_picture:
+			data['profile_picture'] = instance.profile_picture
+		else:
+			data['profile_picture'] = None
+
 		context = self.context or {}
 		action = context.get('action')
 		if action in ('create', 'update', 'partial_update'):
@@ -21,6 +60,7 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 			'last_name': data.get('last_name'),
 			'email': data.get('email'),
 			'workspaces': data.get('workspaces'),
+			'profile_picture': data.get('profile_picture'),
 		}
 		if context.get('workspace_member') or context.get('project_member'):
 			requester_id = context.get('requester_user_id')
@@ -30,7 +70,11 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 		if context.get('enterprise_member'):
 			return result
 		requester_id = context.get('requester_user_id')
-		return {'id': data.get('id'),} ## if necessary change to return id and email
+		return {
+			'id': data.get('id'),
+			'profile_picture': data.get('profile_picture'),
+		} ## if necessary change to return id and email
+		
 
 class EnterpriseSerializer(serializers.HyperlinkedModelSerializer):
 	class Meta:
