@@ -58,6 +58,7 @@ function EnterprisePage() {
                 setEnterprise(Array.isArray(enterpriseData) ? (enterpriseData[0] || null) : enterpriseData)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
                 setEnterpriseWorkspaces(Array.isArray(workspacesData) ? workspacesData : [])
+                console.log(enterpriseData)
             } catch (err) {
                 setError(err.message || 'Failed to load enterprise')
             } finally {
