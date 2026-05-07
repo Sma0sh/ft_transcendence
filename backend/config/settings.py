@@ -91,17 +91,11 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
-
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    #rate_limits
     "DEFAULT_THROTTLE_CLASSES": [
-        #"rest_framework.throttling.AnonRateThrottle",
-        #"rest_framework.throttling.UserRateThrottle",
         "webapp.api_key.throttle.APIKeyRateThrottle"
     ],
     "DEFAULT_THROTTLE_RATES": {
-        #"anon": "100000/day",
-        #"user": "100000/day",
         "api_key": "2/day"
     },
 }
@@ -211,7 +205,3 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_SUPPORT')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_SUPPORT_PASSWORD')
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-
-# EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
-# EMAIL_FILE_PATH = '/app/email'
-# DEFAULT_FROM_EMAIL = 'noreply@07.com'

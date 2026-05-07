@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID } from '../services/api.service'
+import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID, getSelfUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import '../components/layout/popup/Popup.css'
 
@@ -19,13 +19,15 @@ function EnterprisePage() {
         setError('')
         
         try {
+            const user = await getSelfUser()
             const response = await fetch('/api/invCodeCreate/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    name: enterprise.name
+                    name: enterprise.name,
+                    email: user.email
                 })
             })
 
