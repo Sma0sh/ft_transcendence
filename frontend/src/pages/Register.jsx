@@ -62,7 +62,7 @@ function Register({ setIsAuthenticated, setUser }){
 					//Update auth state and navigate
 					setUser(data.user)
 					setIsAuthenticated(true)
-					navigate('/Post_Register')
+					navigate('/post_register')
 			} else {
 				setErrors(data)
 			}

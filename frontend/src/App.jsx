@@ -104,7 +104,7 @@ function App() {
             path="/login"
             element={
               isAuthReady && isAuthenticated
-                ? <Navigate to="/home" replace />
+                ? <Navigate to="/post_register" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} setIsSetup={setIsSetup}/>
             }/>
           <Route

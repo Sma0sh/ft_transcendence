@@ -104,9 +104,23 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
       }
 
       localStorage.setItem('user', JSON.stringify(data.user))
-      setUser(data.user)
+      if (data.user) {
+        const contextLists = await getUserContextLists(data.user.id)
+        const sessionUser = {
+          ...data.user,
+          contextLists,
+          isSetup: data.is_seted
+        }
+        localStorage.setItem('user', JSON.stringify(sessionUser))
+        saveCachedUser(sessionUser)
+        setUser(data.user)
+      }
       setIsAuthenticated(true)
-      navigate('/home')
+      setIsSetup(data.is_seted)
+       if (data.is_seted === true)
+        navigate('/home')
+      else
+        navigate('/post_register')
 
     } catch (err) {
       setError("Google login failed")
