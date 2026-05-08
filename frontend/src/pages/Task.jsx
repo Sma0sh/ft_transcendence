@@ -1,8 +1,8 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getAllUsers, getTaskById, getToken, getCommentsByTaskId, getSelfUser } from '../services/api.service'
+import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
 import { useState, useEffect, useCallback } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
-import './styles/Popup.css'
+import '../components/layout/popup/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
@@ -30,6 +30,21 @@ function TaskPage() {
     //comments
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
+
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
 
     const loadTaskData = useCallback(async () => {
         const taskData = await getTaskById(taskid)
@@ -75,12 +90,13 @@ function TaskPage() {
             if (response.ok){
                 setNewComment('');
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -112,13 +128,15 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupEditTask(false);
+                await getSelfUserCached(true);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to edit task'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -145,13 +163,15 @@ function TaskPage() {
 
             if (response.ok) {
                 setShowPopupMangUsers(false);
+                await getSelfUserCached(true);
             } else {
-                setError(data)
+                setError(toErrorMessage(data, 'Failed to manage users'))
             }
         } catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
 
@@ -170,12 +190,13 @@ function TaskPage() {
             })
 
             if (response.ok) {
-                navigate('/profile')
+                await getSelfUserCached(true);
+                window.location.reload();
             } else {
                 let errorMessage = 'Failed to delete'
                 try {
                     const data = await response.json()
-                    errorMessage = data
+                    errorMessage = toErrorMessage(data, errorMessage)
                 } catch (e) {}
                 setError(errorMessage)
             }
@@ -183,20 +204,30 @@ function TaskPage() {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
+            window.location.reload();
         }
     }
-
-    // const handleLogout = () => {
-    //     onLogout()
-    //     window.location.href = '/'
-    // }
 
     useEffect(() => {
         const loadTask = async () => {
             try {
-                await loadTaskData()
-                const usersData = await getAllUsers()
-                setAllUsers(usersData)
+                const taskData = await getTaskById(taskid)
+                console.log(taskData)
+                setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
+                const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
+                setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+                setFormDataEditTask({
+                    id: taskData.id,
+                    name: taskData.name,
+                    description: taskData.description,
+                    status: taskData.status,
+                    priority: taskData.priority,
+                    dueDate: taskData.due_date,
+                })
+                const usersData = await getProjectMembersByProjectId(taskData.project.id)
+                setAllUsers(usersData.map((item) => item.user))
+                const commentsData = await getCommentsByTaskId(taskid)
+                setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -240,7 +271,7 @@ function TaskPage() {
     <div>
         <button onClick={() => navigate('/profile')}>Profile</button>
         {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error?.detail || error}</p>}
+            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
             {!loading && !error && (
                 !task ? (
                     <p>No information about the Task.</p>
@@ -309,12 +340,17 @@ function TaskPage() {
                             <option value="done">Done</option>
                         </select>
 
-                        <input
-                            type="number"
+                        <select
                             name="priority"
                             value={formDataEditTask.priority}
                             onChange={handleChangeEditTask}
-                        />
+                            required
+                        >
+                            <option value="0">Select priority</option>
+                            <option value="1">High</option>
+                            <option value="2">Medium</option>
+                            <option value="3">Low</option>
+                        </select>
 
                         <input
                             type="date"
@@ -332,8 +368,8 @@ function TaskPage() {
             </div>
         )}
 
-        {/* PopUp 2 to manage users */}
-        {showPopupMangUsers && (
+        {/* PopUp 2 to manage users NOT WORKING ADDING USERS OUTSIDE OF THE PROJECT */ }
+        {showPopupMangUsers && ( 
             <div className="overlay">
                 <div className="popup">
                     <h3>Manage Users</h3>
@@ -367,7 +403,7 @@ function TaskPage() {
                                     <select
                                         autoFocus
                                         onChange={(e) => {
-                                            const user = allUsers.results.find(
+                                            const user = allUsers.find(
                                                 (u) => u.id === parseInt(e.target.value)
                                             );
                                             if (!user) return;
@@ -384,7 +420,7 @@ function TaskPage() {
                                     >
                                         <option value="">Select user</option>
 
-                                        {allUsers.results
+                                        {allUsers
                                             .filter((u) => !taskMembers.some((a) => a.id === u.id))
                                             .map((u) => (
                                                 <option key={u.id} value={u.id}>
