@@ -108,7 +108,6 @@ function WorkspacePage() {
                     user_id: Number(formDataAddMember.user_id),
                     role: formDataAddMember.role
                 }
-        console.log(payload)
         try {
             const response = await fetch(`/api/workspace_members/`, {
                 method: 'POST',
@@ -116,7 +115,6 @@ function WorkspacePage() {
                 body: JSON.stringify(payload)
             })
             const data = await response.json()
-            console.log(data)
             if (response.ok) {
                 setButtonPopupMember(false)
                 await getSelfUserCached(true)
@@ -359,15 +357,6 @@ return (
                             {[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || `User ${user.id}`}
                         </option>
                     ))}
-                </select>
-                <select
-                    name="role"
-                    value={formDataAddMember.role}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="member">member</option>
-                    <option value="admin">admin</option>
                 </select>
                 <div className="buttons">
                     <button type="submit" disabled={availableUsersToAdd.length === 0}> Add </button>
