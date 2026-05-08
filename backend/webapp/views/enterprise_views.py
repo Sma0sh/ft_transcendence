@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, SAFE_METHODS
+from webapp.utils.auth import get_app_user
 
 class CanManageEnterprise(BasePermission):
     def has_permission(self, request, view):
@@ -27,7 +28,7 @@ class CanManageEnterprise(BasePermission):
         if enterprise_obj is None:
             return False
         try:
-            app_user = Users.objects.get(auth_user=request.user)
+            app_user = get_app_user(request)
         except Users.DoesNotExist:
             return False
         if app_user.is_super:
@@ -47,15 +48,20 @@ class EnterpriseViewSet(viewsets.ModelViewSet):
     filterset_fields = ['id', 'name', 'enterprise_members', 'enterprise_workspaces']
 
     def get_queryset(self):
-        if not self.request.user or not self.request.user.is_authenticated: #FOR API KEY
+        if not self.request.user or not self.request.user.is_authenticated:
             return Enterprise.objects.none()
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-        except Users.DoesNotExist:
+
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+
+        if not app_user:
             return Enterprise.objects.none()
+
         if app_user.is_super:
             return Enterprise.objects.all()
-        return Enterprise.objects.filter(enterprise_members__user=app_user).distinct()
+
+        return Enterprise.objects.filter(
+            enterprise_members__user=app_user
+        ).distinct()
 
 @schema_temp_querys("Enterprise Member")
 class Enterprise_memberViewSet(viewsets.ModelViewSet):
@@ -68,10 +74,12 @@ class Enterprise_memberViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:
             return Enterprise_member.objects.none()
-        try:
-            app_user = Users.objects.get(auth_user=self.request.user)
-        except Users.DoesNotExist:
+
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+
+        if not app_user:
             return Enterprise_member.objects.none()
+
         if app_user.is_super:
             return Enterprise_member.objects.all().order_by("id")
 
@@ -87,10 +95,11 @@ class Enterprise_memberViewSet(viewsets.ModelViewSet):
         context = super().get_serializer_context()
         context['action'] = self.action
         context['enterprise_member'] = True
+
         if self.request.user and self.request.user.is_authenticated:
-            try:
-                app_user = Users.objects.get(auth_user=self.request.user)
+            app_user = Users.objects.filter(auth_user=self.request.user).first()
+
+            if app_user:
                 context['requester_user_id'] = app_user.id
-            except Users.DoesNotExist:
-                pass
+
         return context

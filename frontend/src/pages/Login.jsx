@@ -14,7 +14,7 @@ async function getIP() {
 
 getIP();
 
-function Login({ setIsAuthenticated, setUser }) {
+function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
     email: '',
@@ -59,12 +59,14 @@ function Login({ setIsAuthenticated, setUser }) {
           const sessionUser = {
             ...data.user,
             contextLists,
+            isSetup: true
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
           saveCachedUser(sessionUser)
           setUser(sessionUser)
         }
         setIsAuthenticated(true)
+        setIsSetup(true)
         navigate('/home')
       } else {
         setError(data.error || 'Login failed')
