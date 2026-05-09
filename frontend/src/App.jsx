@@ -8,6 +8,7 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
 import PostRegister from './pages/Post_Register'
+import ChatPage from './pages/Chat'
 import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
@@ -238,6 +239,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <UserPage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <ChatPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
