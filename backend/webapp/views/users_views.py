@@ -53,8 +53,8 @@ class UsersViewSet(viewsets.ModelViewSet):
     filterset_fields = [
         'id', "is_super", 'first_name', 'last_name', 'email',
         'password', 'last_password', 'workspaces', 'projects',
-        'projects_owned', 'tasks', 'created_tasks'
-    ]
+        'projects_owned', 'tasks', 'created_tasks', 'enterprise'
+        ]
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:

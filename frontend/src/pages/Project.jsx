@@ -12,11 +12,8 @@ function ProjectPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const { projectid } = useParams()
-    const [isEditMode, setIsEditMode] = useState(false)
     const [buttonPopup, setButtonPopup] = useState(false)
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
-    const [buttonEdit, setButtonEdit] = useState(false)
-    const [buttonDelete, setButtonDelete] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
     const [errorPopMember, setErrorPopMember] = useState('')
@@ -402,15 +399,6 @@ function ProjectPage() {
                             {[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || `User ${user.id}`}
                         </option>
                     ))}
-                </select>
-                <select
-                    name="role"
-                    value={formDataAddMember.role}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="member">member</option>
-                    <option value="admin">admin</option>
                 </select>
                 <div className="buttons">
                     <button type="submit" disabled={availableUsersToAdd.length === 0}> Add </button>

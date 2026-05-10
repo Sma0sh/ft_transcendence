@@ -2,11 +2,17 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../index.css'
-import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
+import { getUserContextLists } from '../services/api.service'
 
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
+    const [contextLists, setContextLists] = useState({
+        enterprises: [],
+        workspaces: [],
+        projects: [],
+        tasks: []
+    })
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
@@ -27,13 +33,16 @@ function Profile({ user, onLogout }){
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}))
                     throw new Error(err.detail || 'Failed to load user')
-                    saveCachedUser(thisUser)
-                    localStorage.setItem('user', JSON.stringify(thisUser))
                 }
 
                 const data = await res.json()
                 console.log("API RESPONSE:", data)
                 setProfileUser(data)
+
+                // Fetch live context lists using the returned user id
+                const lists = await getUserContextLists(data.id)
+                setContextLists(lists)
+
             } catch (e) {
                 console.error(e)
                 setError(e.message || 'Failed to load user')
@@ -45,8 +54,8 @@ function Profile({ user, onLogout }){
         load()
     }, [])
 
+
     // prevent undifined behavior from the lists
-    const contextLists = profileUser?.contextLists || {}
     const enterprises = contextLists.enterprises || []
     const workspaces = contextLists.workspaces || []
     const projects = contextLists.projects || []
