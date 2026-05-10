@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -134,6 +134,26 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 	class Meta:
 		model = Workspace_member
 		fields = ["id", "workspace", "workspace_id", "user", "user_id", "role", "joined_at"]
+
+class WorkspaceFileSerializer(serializers.ModelSerializer):
+    uploaded_by = UsersSerializer(read_only=True)
+
+    class Meta:
+        model = WorkspaceFile
+        fields = [
+            'id',
+            'workspace',
+            'uploaded_by',
+            'file',
+            'original_name',
+            'uploaded_at'
+        ]
+
+        read_only_fields = [
+            'uploaded_by',
+            'original_name',
+            'uploaded_at'
+        ]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 	workspace = WorkspaceSerializer(many=False, read_only=True)
