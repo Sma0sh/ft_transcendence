@@ -27,7 +27,7 @@ const chats = [
 ];
 
 function ChatWidget() {
-    const [open, setOpen] = useState(true);
+    const [open, setOpen] = useState(false);
     const [selectedChat, setSelectedChat] = useState(chats[0]);
 
     if (!open) {

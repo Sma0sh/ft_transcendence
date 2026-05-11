@@ -21,6 +21,7 @@ import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import './App.css'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
+import ChatWidget from "./components/layout/Chat_widget"
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -252,6 +253,7 @@ function App() {
           />
         </Routes>
       </Router>
+      {isAuthenticated && isAuthReady && <ChatWidget />}
     </>
   )
 }
