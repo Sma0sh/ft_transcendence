@@ -89,7 +89,7 @@ function EditProfile({ user, setUser }) {
 
         <div>
           <img
-            src={preview || "https://via.placeholder.com/120"}
+            src={preview || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
             alt="Profile"
             style={{
               width: "120px",
@@ -98,7 +98,7 @@ function EditProfile({ user, setUser }) {
               objectFit: "cover"
             }}
           />
-          <input type="file" accept="image/*" onChange={handleImageChange} />
+          <input type="file" accept="image/png, image/jpeg" onChange={handleImageChange} />
         </div>
 
         <input

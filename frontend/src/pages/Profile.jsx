@@ -32,7 +32,6 @@ function Profile({ user, onLogout }){
                 }
 
                 const data = await res.json()
-                console.log("API RESPONSE:", data)
                 setProfileUser(data)
             } catch (e) {
                 console.error(e)
@@ -71,7 +70,7 @@ function Profile({ user, onLogout }){
                     ) : (
                         <ul>
                             <img
-                                src={profileUser?.profile_picture}
+                                src={profileUser?.profile_picture || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                                 alt="profile" width="150" height="150"
                             />
                             <li><strong>First name:</strong> {profileUser?.first_name || '-'}</li>
