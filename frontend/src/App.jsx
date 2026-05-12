@@ -19,6 +19,7 @@ import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import './App.css'
+import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
@@ -198,6 +199,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <WorkspacePage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/workspaces/:workspaceid/files"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <WorkspaceFilesPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
