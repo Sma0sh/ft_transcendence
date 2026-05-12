@@ -18,6 +18,7 @@ from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from webapp.utils.auth import get_app_user
+import django_filters
 
 class CanManageEnterprise(BasePermission):
     def has_permission(self, request, view):
@@ -39,6 +40,14 @@ class CanManageEnterprise(BasePermission):
             role="admin",
             enterprise=enterprise_obj
         ).exists()
+
+class EnterpriseMemberFilter(django_filters.FilterSet):
+    enterprise = django_filters.NumberFilter(field_name='enterprise__id')
+    user = django_filters.NumberFilter(field_name='user__id')
+
+    class Meta:
+        model = Enterprise_member
+        fields = ['enterprise', 'user']
 
 @schema_temp_querys("Enterprise")
 class EnterpriseViewSet(viewsets.ModelViewSet):
@@ -70,7 +79,7 @@ class Enterprise_memberViewSet(viewsets.ModelViewSet):
     serializer_class = Enterprise_memberSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageEnterprise]
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['id', 'enterprise', 'user']
+    filterset_class = EnterpriseMemberFilter
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:

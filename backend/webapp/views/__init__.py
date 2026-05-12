@@ -1,5 +1,5 @@
 from .users_views import UsersViewSet
-from .workspaces_views import WorkspaceViewSet, Workspace_memberViewSet
+from .workspaces_views import WorkspaceViewSet, Workspace_memberViewSet, WorkspaceFileViewSet
 from .projects_view import ProjectViewSet, Project_memberViewSet
 from .task_view import TaskViewSet
 from .enterprise_views import EnterpriseViewSet, Enterprise_memberViewSet
@@ -9,6 +9,7 @@ __all__ = [
     'UsersViewSet',
     'WorkspaceViewSet',
     'Workspace_memberViewSet',
+    'WorkspaceFileViewSet',
     'ProjectViewSet',
     'Project_memberViewSet',
     'TaskViewSet',
