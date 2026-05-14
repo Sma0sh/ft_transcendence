@@ -20,6 +20,7 @@ import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import './App.css'
+import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
 import ChatWidget from "./components/layout/Chat_widget"
 
@@ -200,6 +201,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <WorkspacePage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/workspaces/:workspaceid/files"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <WorkspaceFilesPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
