@@ -250,6 +250,7 @@ return (
     <div>
         <main>
             <button onClick={() => navigate('/home')}>Home</button>
+            <button onClick={() => navigate(`/workspaces/${workspace.id}/files`)}>File share</button>
             {canManage && (
                 !editMode ? (
                     <button onClick={() => setEditMode(true)}>Edit</button>
