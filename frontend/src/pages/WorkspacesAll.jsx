@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import '../index.css'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getWorkspaces, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
 

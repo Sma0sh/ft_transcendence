@@ -101,6 +101,9 @@ function App() {
 
   return (
     <>
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"></meta>
+    </head>
       <Router>
         <Routes>
           <Route
@@ -148,10 +151,22 @@ function App() {
                 ? <Navigate to="/home" replace />
                 : (
                   <div className="welcome-container">
-                    <h1>Welcome to OL'7</h1>
-                    <p>A collaborative workspace and project management tool</p>
-                    <a href="/login"><button>Go to Login</button></a>
-                    <a href="/register"><button>Register</button></a>
+
+                    <h1 className="welcome-title">Welcome to OL'7</h1>
+
+                    <p className="welcome-text">A collaborative workspace and project management tool</p>
+
+                    <div className="welcome-buttons">
+
+                      <a href="/login" className="login&register-btn">
+                        Go to Login
+                      </a>
+
+                      <a href="/register" className="login&register-btn">
+                        Register
+                      </a>
+
+                    </div>
                   </div>
                 )
             }
@@ -263,6 +278,7 @@ function App() {
         </Routes>
       </Router>
       {isAuthenticated && isAuthReady && <ChatWidget />}
+      <Footer />
     </>
   )
 }
