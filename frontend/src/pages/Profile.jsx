@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import '../index.css'
 import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 
 function Profile({ user, onLogout }){
@@ -30,7 +29,7 @@ function Profile({ user, onLogout }){
                     saveCachedUser(thisUser)
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
-
+www
                 const data = await res.json()
                 console.log("API RESPONSE:", data)
                 setProfileUser(data)

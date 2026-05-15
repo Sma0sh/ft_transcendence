@@ -6,6 +6,7 @@ COPY package*.json ./
 RUN npm install
 RUN npm install @react-oauth/google@latest
 RUN npm install jwt-decode
+run npm install tailwindcss @tailwindcss/vite
 
 COPY . .
 

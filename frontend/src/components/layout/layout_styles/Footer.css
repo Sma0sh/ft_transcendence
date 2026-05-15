@@ -1,11 +1,1 @@
-/* * {
-  outline: 1px solid red;
-} */
-
-.footer {
-  width: 100%;
-  background: #333;
-  color: white;
-  padding: 40px 0;
-  text-align: center;
-}
+@import "tailwindcss";
