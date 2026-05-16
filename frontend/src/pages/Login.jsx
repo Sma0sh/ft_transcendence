@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
-import '../index.css'
 
 async function getIP() {
   fetch('https://api.ipify.org/')
@@ -128,44 +127,60 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   }
 
   return (
-    <div className="login-container">
-      <label>Login to OL'7</label>
-      <form onSubmit={handleSubmit}>
-        {error && <div className="error">{error}</div>}
-        <div>
+    <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+      <div className="w-full max-w-sm flex flex-col gap-6">
+
+        <h1 className="text-2xl font-semibold text-white text-center">
+          Login to OL'7
+        </h1>
+
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
           <input
             type="text"
             name="email"
-            placeholder='email'
+            placeholder="Email"
             value={formData.email}
             onChange={handleChange}
-            required />
-        </div>
-        <div>
+            required
+            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+          />
+
           <input
             type="password"
             name="password"
-            placeholder='password'
+            placeholder="Password"
             value={formData.password}
             onChange={handleChange}
-            required />
-        </div>
+            required
+            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+          />
 
-        <GoogleLogin
-          onSuccess={handleGoogleLogin}
-          onError={() => console.log("Login failed")}
-        />
-        
-        <div className="forgot-pass">
-						<span>
-						  <a href="/forgot_password">Forgot Password?</a>
-						</span>
-				</div>
+          <a href="/forgot_password" className="text-gray-500 text-xs hover:text-gray-300 transition-colors text-right">
+            Forgot Password?
+          </a>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Signing In...' : 'Sign In'}
-        </button>
-      </form>
+          <GoogleLogin
+            onSuccess={handleGoogleLogin}
+            onError={() => console.log("Login failed")}
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-white text-black font-medium py-2.5 rounded-lg text-sm hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? 'Signing In...' : 'Sign In'}
+          </button>
+
+        </form>
+      </div>
     </div>
   )
 }
