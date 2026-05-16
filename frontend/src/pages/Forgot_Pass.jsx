@@ -3,16 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
 import '../index.css'
 
-async function getIP() {
-  fetch('https://api.ipify.org/')
-  .then((res) => res.text())
-  .then((ip) => console.log(ip))
-  .catch((err) => console.log(err))
-}
-
-getIP();
-
-
 function ForgotPassword() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
@@ -84,8 +74,6 @@ function ForgotPassword() {
 			  })
 
 			  const data = await response.json()
-
-        console.log(data)
         
         if (response.ok) {
           setStep(2)
@@ -105,7 +93,6 @@ function ForgotPassword() {
 
 			  const data = await response.json()
 
-        console.log(data)
 
         if (response.ok) {
           setStep(3)
@@ -124,8 +111,6 @@ function ForgotPassword() {
 			  })
 
 			  const data = await response.json()
-
-        console.log(data)
 
         if (response.ok) {
           navigate('/login')
