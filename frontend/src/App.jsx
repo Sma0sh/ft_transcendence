@@ -8,7 +8,6 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
 import PostRegister from './pages/Post_Register'
-import ChatPage from './pages/Chat'
 import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
@@ -19,10 +18,10 @@ import EditProfile from './pages/EditProfile'
 import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
-import './App.css'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
 import ChatWidget from "./components/layout/Chat_widget"
+import './App.css'
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -150,23 +149,24 @@ function App() {
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : (
-                  <div className="welcome-container">
+                  <div>
 
-                    <h1 className="welcome-title">Welcome to OL'7</h1>
+                    <h1>Welcome to OL'7</h1>
 
-                    <p className="welcome-text">A collaborative workspace and project management tool</p>
+                    <p>A collaborative workspace and project management tool</p>
 
-                    <div className="welcome-buttons">
+                    <div>
 
-                      <a href="/login" className="login&register-btn">
+                      <a href="/login">
                         Go to Login
                       </a>
 
-                      <a href="/register" className="login&register-btn">
+                      <a href="/register">
                         Register
                       </a>
 
                     </div>
+                    
                   </div>
                 )
             }
@@ -264,14 +264,6 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <UserPage user={user} onLogout={handleLogout} />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/chat"
-            element={
-              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <ChatPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
