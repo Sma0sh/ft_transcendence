@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getProjects, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
+import '../index.css'
 
 
 function AllProjectsPage({ user, onLogout }) {

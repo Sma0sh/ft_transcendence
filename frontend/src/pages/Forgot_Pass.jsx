@@ -1,6 +1,7 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
+import '../index.css'
 
 async function getIP() {
   fetch('https://api.ipify.org/')

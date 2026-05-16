@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
+import '../index.css'
 
 async function getIP() {
   fetch('https://api.ipify.org/')

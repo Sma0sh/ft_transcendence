@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
 import { getSelfUser } from '../services/api.service'
 import '../components/layout/popup/Popup.css'
+import '../index.css'
 
 function PostRegister({ setIsSetup }){
     const navigate = useNavigate()

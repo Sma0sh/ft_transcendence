@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
+import '../index.css'
 
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
