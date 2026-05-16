@@ -61,8 +61,6 @@ function WorkspaceFilesPage() {
 
         const data = await response.json()
 
-        console.log(data)
-
         if (response.ok) {
             setSelectedFile(null)
             await loadFiles()
@@ -107,7 +105,7 @@ function WorkspaceFilesPage() {
 
             <form onSubmit={handleUpload}>
                 <input
-                    type="file"
+                    type="file" accept=".doc, .docx, .pdf, .rar, .zip, .xlsx, .png, .jpeg"
                     onChange={(e) => setSelectedFile(e.target.files[0])}
                 />
 
