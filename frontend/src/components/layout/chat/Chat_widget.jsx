@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./layout_styles/Chat.css";
+import "./Chat.css";
 
 const chats = [
   {

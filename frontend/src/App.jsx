@@ -8,7 +8,6 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
 import PostRegister from './pages/Post_Register'
-import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
 import ProjectPage from './pages/Project'
@@ -20,8 +19,12 @@ import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
-import ChatWidget from "./components/layout/Chat_widget"
+import ChatWidget from "./components/layout/chat/Chat_widget"
+import Footer from './components/layout/footer/Footer';
+import Sidebar from './components/layout/sidebar/Sidebar';
+import AppLayout from './components/layout/app/App_layout';
 import './App.css'
+import LinkButton from "./components/layout/btn/Button_Link"
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -100,9 +103,6 @@ function App() {
 
   return (
     <>
-    <head>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0"></meta>
-    </head>
       <Router>
         <Routes>
           <Route
@@ -149,25 +149,24 @@ function App() {
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : (
-                  <div>
+                  <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+                        <div className="text-center flex flex-col items-center gap-6 px-4">
 
-                    <h1>Welcome to OL'7</h1>
+                          <h1 className="text-5xl font-semibold text-white tracking-tight">
+                            Welcome to OL'7
+                          </h1>
 
-                    <p>A collaborative workspace and project management tool</p>
+                          <p className="text-gray-400 text-lg max-w-md">
+                            A collaborative workspace and project management tool
+                          </p>
 
-                    <div>
+                          <div className="flex gap-3 mt-2">
+                            <LinkButton href="/login">Go to Login</LinkButton>
+                            <LinkButton href="/register" variant="outline">Register</LinkButton>
+                          </div>
 
-                      <a href="/login">
-                        Go to Login
-                      </a>
-
-                      <a href="/register">
-                        Register
-                      </a>
-
+                      </div>
                     </div>
-                    
-                  </div>
                 )
             }
           />
@@ -175,7 +174,7 @@ function App() {
             path="/home"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <Home user={user} onLogout={handleLogout} />
+                <Home user={user} onLogout={handleLogout} isAuthenticated={isAuthenticated} isAuthReady={isAuthReady} />
               </RequireAuth>
             }
           />
@@ -268,9 +267,8 @@ function App() {
             }
           />
         </Routes>
+        <Footer />
       </Router>
-      {isAuthenticated && isAuthReady && <ChatWidget />}
-      <Footer />
     </>
   )
 }

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-:root {
+/*:root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -72,7 +72,7 @@ button:focus-visible {
 .login-container {
   max-width: 5000px;
 
-  /* margin: 10px auto; */
+  **margin: 10px auto;
   padding: 120px;
   border: 1px solid #ccc;
   border-radius: 0px;
@@ -169,4 +169,4 @@ button:disabled {
   font-size: 14px;
   font-family: Arial, sans-serif;
   text-align: left;
-}
+}*/
