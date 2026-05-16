@@ -1,64 +1,6 @@
 @import "tailwindcss";
 
-.welcome-container {
-  @apply min-h-screen
-         flex
-         flex-col
-         justify-center
-         items-center
-         text-center
-         px-6
-         bg-gray-100;
-}
 
-.welcome-title {
-  @apply text-4xl
-         md:text-6xl
-         font-bold
-         text-gray-900
-         mb-4;
-}
-
-.welcome-text {
-  @apply text-lg
-         md:text-2xl
-         text-gray-600
-         max-w-2xl
-         mb-8;
-}
-
-.welcome-buttons {
-  @apply flex
-         flex-col
-         sm:flex-row
-         gap-4;
-}
-
-.login-btn {
-  @apply bg-blue-600
-         hover:bg-blue-700
-         text-white
-         px-6
-         py-3
-         rounded-lg
-         transition
-         duration-200
-         w-48
-         text-center;
-}
-
-.register-btn {
-  @apply bg-gray-800
-         hover:bg-gray-900
-         text-white
-         px-6
-         py-3
-         rounded-lg
-         transition
-         duration-200
-         w-48
-         text-center;
-}
 
 /* #root {
   max-width: 1280px;
