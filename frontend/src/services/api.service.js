@@ -95,9 +95,24 @@ export const clearToken = () => {
   localStorage.removeItem('authToken')
 }
 
-export const getAuthHeaders = () => {
+// export const getAuthHeaders = () => {
+//   const token = getToken()
+//   const headers = { 'Content-Type': 'application/json' }
+
+//   if (token) {
+//     headers['Authorization'] = `Bearer ${token}`
+//   }
+
+//   return headers
+// }
+
+export const getAuthHeaders = (isFormData = false) => {
   const token = getToken()
-  const headers = { 'Content-Type': 'application/json' }
+  const headers = {}
+
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json'
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`

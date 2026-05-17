@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -12,19 +12,35 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 				"workspace_owner", "workspaces", 'projects', 
 				"projects_owned", "tasks", "created_tasks", "profile_picture"]
 	
+	def validate(self, attrs):
+		request = self.context.get("request")
+
+		if request and request.FILES.get("profile_picture"):
+			file = request.FILES["profile_picture"]
+
+			allowed_types = ["image/jpeg", "image/png"]
+
+			if file.content_type not in allowed_types:
+				raise serializers.ValidationError({
+					"profile_picture": "Only PNG and JPEG images are allowed."
+				})
+
+			if file.size > 5 * 1024 * 1024:
+				raise serializers.ValidationError({
+					"profile_picture": "Image size must be under 5MB."
+			})
+		return attrs
+
 	def get_profile_picture(self, obj):
 		request = self.context.get("request")
 
-        # 1. Prefer uploaded file (always safest)
 		if obj.profile_picture_file:
 			url = obj.profile_picture_file.url
 			return request.build_absolute_uri(url) if request else url
 
-        # 2. Fallback to stored URL (Google or legacy)
 		if obj.profile_picture:
 			return obj.profile_picture
 
-        # 3. Nothing set
 		return None
 
 	def update(self, instance, validated_data):
@@ -33,7 +49,7 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 
 		if file:
 			instance.profile_picture_file = file
-			instance.profile_picture = None  # IMPORTANT: prevent Google URL fallback
+			instance.profile_picture = None 
 
 		return super().update(instance, validated_data)
 
@@ -140,6 +156,26 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 	class Meta:
 		model = Workspace_member
 		fields = ["id", "workspace", "workspace_id", "user", "user_id", "role", "joined_at"]
+
+class WorkspaceFileSerializer(serializers.ModelSerializer):
+    uploaded_by = UsersSerializer(read_only=True)
+
+    class Meta:
+        model = WorkspaceFile
+        fields = [
+            'id',
+            'workspace',
+            'uploaded_by',
+            'file',
+            'original_name',
+            'uploaded_at'
+        ]
+
+        read_only_fields = [
+            'uploaded_by',
+            'original_name',
+            'uploaded_at'
+        ]
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 	workspace = WorkspaceSerializer(many=False, read_only=True)
