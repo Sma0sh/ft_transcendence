@@ -103,7 +103,10 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
       localStorage.setItem('user', JSON.stringify(data.user))
       setUser(data.user)
       setIsAuthenticated(true)
-      navigate('/home')
+      // if (response.status === 201)
+      //   navigate('/post_register')
+      // else
+        navigate('/home')
 
     } catch (err) {
       setError("Google login failed")
