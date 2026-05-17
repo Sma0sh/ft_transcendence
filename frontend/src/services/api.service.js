@@ -442,14 +442,6 @@ export const getUserContextLists = async (userId) => {
     getTasks()
   ])
 
-  // const dedupeById = (items) => {
-  //   const byId = new Map()
-  //   ensureArray(items).forEach((item) => {
-  //     if (item?.id) byId.set(item.id, item)
-  //   })
-  //   return Array.from(byId.values())
-  // }
-
   const enterpriseItems = ensureArray(enterpriseMemberships).map((member) => {
       const enterprise = member?.enterprise
       return {
@@ -496,6 +488,8 @@ export const getUserContextLists = async (userId) => {
         return {
           id: extractId(obj),
           name: obj?.name ?? '',
+          created_by: extractId(obj?.created_by),
+          assigned_to: ensureArray(obj?.assigned_to).map(user => extractId(user)),
           projectId: extractId(project),
           workspaceId: extractId(workspace),
           enterpriseId: typeof workspace === 'object'
