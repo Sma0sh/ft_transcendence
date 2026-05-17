@@ -15,9 +15,13 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
+from rest_framework.exceptions import PermissionDenied
 from webapp.utils.schema_temp import schema_temp_querys
 from webapp.utils.auth import get_app_user
 from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
+from webapp.models import WorkspaceFile
+from webapp.serializers import WorkspaceFileSerializer
+from rest_framework.parsers import MultiPartParser, FormParser
 
 # GET /api/workspaces/ → list workspaces for current user
 # POST /api/workspaces/ → create workspace
@@ -62,6 +66,78 @@ class CanManageWorkspace(BasePermission):
             role="admin",
             workspace=workspace_obj
         ).exists()
+
+class IsWorkspaceMember(BasePermission):
+    def has_permission(self, request, view):
+            if not request.user or not request.user.is_authenticated:
+                return False
+
+            if request.method == "POST":
+                workspace_id = request.data.get("workspace")
+
+                if not workspace_id:
+                    return False
+
+                try:
+                    app_user = get_app_user(request)
+                except Users.DoesNotExist:
+                    return False
+
+                return Workspace_member.objects.filter(
+                    workspace_id=workspace_id,
+                    user=app_user
+                ).exists()
+
+            return True
+
+    def has_object_permission(self, request, view, obj):
+        try:
+            app_user = get_app_user(request)
+        except Users.DoesNotExist:
+            return False
+
+        return Workspace_member.objects.filter(
+            workspace=obj.workspace,
+            user=app_user
+        ).exists()
+
+class WorkspaceFileViewSet(viewsets.ModelViewSet):
+    queryset = WorkspaceFile.objects.all().order_by('-uploaded_at')
+    serializer_class = WorkspaceFileSerializer
+    permission_classes = [permissions.IsAuthenticated, IsWorkspaceMember]
+    parser_classes = [MultiPartParser, FormParser]
+    
+    def get_queryset(self):
+        app_user = get_app_user(self.request)
+
+        workspace_id = self.request.query_params.get('workspace')
+
+        allowed_workspaces = Workspace_member.objects.filter(
+            user=app_user
+        ).values_list('workspace_id', flat=True)
+
+        qs = WorkspaceFile.objects.filter(
+            workspace_id__in=allowed_workspaces
+        )
+
+        if workspace_id:
+            qs = qs.filter(workspace_id=workspace_id)
+
+        return qs
+
+    def perform_create(self, serializer):
+        app_user = get_app_user(self.request)
+
+        workspace_id = self.request.data.get('workspace')
+        workspace = Workspace.objects.get(id=workspace_id)
+
+        uploaded_file = self.request.FILES.get('file')
+
+        serializer.save(
+            workspace=workspace,   # 🔥 THIS IS MISSING IN YOUR CODE
+            uploaded_by=app_user,
+            original_name=uploaded_file.name
+        )
 
 @schema_temp_querys("Workspace")
 class WorkspaceViewSet(viewsets.ModelViewSet):

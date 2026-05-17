@@ -43,6 +43,28 @@ class Workspace_member(models.Model): #to remember this is the relationship of a
     class Meta:
         unique_together = ['workspace', 'user'] #prevent duplicated members
 
+class WorkspaceFile(models.Model):
+    workspace = models.ForeignKey(
+        Workspace,
+        on_delete=models.CASCADE,
+        related_name='files'
+        )
+    
+    uploaded_by = models.ForeignKey(
+        Users,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='uploaded_workspace_files'
+    )
+
+    file = models.FileField(upload_to='workspace_files/')
+    original_name = models.CharField(max_length=255)
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
+
 class Project(models.Model):
     name = models.CharField(max_length=100, default='nonexisting')
     description = models.TextField(blank=True)

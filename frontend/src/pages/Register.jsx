@@ -3,15 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
 import '../index.css'
 
-async function getIP() {
-	fetch('https://api.ipify.org/')
-	.then((res) => res.text())
-	.then((ip) => console.log(ip))
-	.catch((err) => console.log(err))
-}
-
-getIP();
-
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
 	const [formData, setFormData] = useState({

@@ -5,15 +5,6 @@ import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
 import '../index.css'
 
-async function getIP() {
-  fetch('https://api.ipify.org/')
-    .then((res) => res.text())
-    .then((ip) => console.log(ip))
-    .catch((err) => console.log(err))
-}
-
-getIP();
-
 function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
@@ -45,10 +36,7 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
       })
 
       const data = await response.json()
-      console.log(data.token)
-
       if (response.ok) {
-        console.log('Login successful:', data)
         // Save token from response
         if (data.token) {
           setToken(data.token, data.refresh)
@@ -76,7 +64,6 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   }
 
   const handleGoogleLogin = async (credentialResponse) => {
-    console.log(credentialResponse)
     try {
       const response = await fetch('/api/google-login/', {
         method: 'POST',

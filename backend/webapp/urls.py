@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework import routers
 from rest_framework_simplejwt.views import TokenRefreshView
-from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views
+from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views, WorkspaceFileViewSet
 from webapp.views.google_register import GoogleLoginView
 
 router = routers.DefaultRouter()
@@ -14,6 +14,7 @@ router.register(r"projects", projects_view.ProjectViewSet)
 router.register(r"project_members", projects_view.Project_memberViewSet)
 router.register(r"tasks", task_view.TaskViewSet)
 router.register(r"tasks_comments", task_view.Task_CommentsViewSet)
+router.register(r'workspace-files', WorkspaceFileViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),
