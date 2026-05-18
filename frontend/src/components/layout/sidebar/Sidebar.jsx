@@ -17,7 +17,7 @@ function Sidebar({ onLogout, onClose}) {
   }
 
   return (
-    <aside className="h-full w-64 bg-gray-900 border-r border-white/10 flex flex-col px-4 py-6">
+    <aside className="h-full w-64 bg-slate-900 border-r border-white/10 flex flex-col px-4 py-6">
 
       <div className="flex items-center justify-between px-2 mb-8">
         <h1 className="text-white font-semibold text-xl">OL'7</h1>

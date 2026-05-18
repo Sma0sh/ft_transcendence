@@ -6,7 +6,7 @@ function AppLayout({ user, onLogout, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-slate-800 flex flex-col md:flex-row">
 
       <div className={`
         fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 md:relative md:translate-x-0

@@ -3,7 +3,7 @@ import { getUserById, getValueFromLink } from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
 import '../index.css'
 
-function Home({ user, onLogout, isAuthenticated, isAuthReady }) {
+function Home({ user, onLogout}) {
 	return (
 		<AppLayout user={user} onLogout={onLogout}>
 
@@ -15,7 +15,7 @@ function Home({ user, onLogout, isAuthenticated, isAuthReady }) {
 			</p>
 
 			<div className="block md:hidden text-red-500">MOBILE</div>
-<div className="hidden md:block text-green-500">DESKTOP</div>
+			<div className="hidden md:block text-green-500">DESKTOP</div>
 
 		</AppLayout>
 	)
