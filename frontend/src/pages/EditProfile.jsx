@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import AppLayout from '../components/layout/app/App_layout';
+import LinkButton from "../components/layout/btn/Button_Link"
 
-function EditProfile({ user, setUser }) {
+function EditProfile({ user, setUser, onLogout }) {
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
@@ -80,48 +82,84 @@ function EditProfile({ user, setUser }) {
   }
 
   return (
-    <div className="login-container">
-      <h2>Edit Profile</h2>
+    <AppLayout user={user} onLogout={onLogout}>
+      <div className="flex flex-col gap-8 max-w-md">
 
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
-
-        {errors.general && <p>{errors.general}</p>}
-
-        <div>
-          <img
-            src={preview || "https://via.placeholder.com/120"}
-            alt="Profile"
-            style={{
-              width: "120px",
-              height: "120px",
-              borderRadius: "50%",
-              objectFit: "cover"
-            }}
-          />
-          <input type="file" accept="image/*" onChange={handleImageChange} />
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-semibold text-slate-100">Edit Profile</h1>
+          <LinkButton href="/profile" variant="outline">Cancel</LinkButton>
         </div>
 
-        <input
-          type="text"
-          name="first_name"
-          value={formData.first_name}
-          onChange={handleChange}
-          required
-        />
+        {errors.general && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+            {errors.general}
+          </div>
+        )}
 
-        <input
-          type="text"
-          name="last_name"
-          value={formData.last_name}
-          onChange={handleChange}
-          required
-        />
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col gap-6">
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Saving..." : "Save"}
-        </button>
-      </form>
-    </div>
+          <div className="flex flex-col items-center gap-3">
+            {preview ? (
+              <img
+                src={preview}
+                alt="Profile"
+                className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
+              />
+            ) : (
+              <div className="w-24 h-24 rounded-full bg-sky-500 border-2 border-slate-700 flex items-center justify-center"></div>
+            )}
+            <label className="cursor-pointer text-sm text-slate-400 hover:text-slate-200 transition-colors">
+              Change photo
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-slate-400 text-xs font-medium uppercase tracking-wider">
+                First Name
+              </label>
+              <input
+                type="text"
+                name="first_name"
+                value={formData.first_name}
+                onChange={handleChange}
+                required
+                className="bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-slate-400 text-xs font-medium uppercase tracking-wider">
+                Last Name
+              </label>
+              <input
+                type="text"
+                name="last_name"
+                value={formData.last_name}
+                onChange={handleChange}
+                required
+                className="bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className=" bg-sky-500 hover:bg-sky-600 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? 'Saving...' : 'Save Changes'}
+          </button>
+
+        </form>
+      </div>
+    </AppLayout>
   )
 }
 

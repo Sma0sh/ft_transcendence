@@ -127,7 +127,7 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-slate-800 flex items-center justify-center px-4">
       <div className="w-full max-w-sm flex flex-col gap-6">
 
         <h1 className="text-2xl font-semibold text-white text-center">

@@ -19,10 +19,7 @@ import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
-import ChatWidget from "./components/layout/chat/Chat_widget"
 import Footer from './components/layout/footer/Footer';
-import Sidebar from './components/layout/sidebar/Sidebar';
-import AppLayout from './components/layout/app/App_layout';
 import './App.css'
 import LinkButton from "./components/layout/btn/Button_Link"
 
@@ -149,7 +146,7 @@ function App() {
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : (
-                  <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+                  <div className="min-h-screen bg-slate-800 flex items-center justify-center">
                         <div className="text-center flex flex-col items-center gap-6 px-4">
 
                           <h1 className="text-5xl font-semibold text-white tracking-tight">
@@ -161,7 +158,7 @@ function App() {
                           </p>
 
                           <div className="flex gap-3 mt-2">
-                            <LinkButton href="/login">Go to Login</LinkButton>
+                            <LinkButton href="/login">Login</LinkButton>
                             <LinkButton href="/register" variant="outline">Register</LinkButton>
                           </div>
 
@@ -174,7 +171,7 @@ function App() {
             path="/home"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <Home user={user} onLogout={handleLogout} isAuthenticated={isAuthenticated} isAuthReady={isAuthReady} />
+                <Home user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
@@ -190,7 +187,7 @@ function App() {
             path="/edit-profile"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <EditProfile user={user} setUser={setUser} />
+                <EditProfile user={user} setUser={setUser} onLogout={handleLogout}/>
               </RequireAuth>
             }
           />
