@@ -8,8 +8,8 @@ function LinkButton({ href, children, variant = "primary" }) {
 
   return (
     <a
-      href={href}
-      className={`px-5 py-2.5 rounded-lg font-medium text-sm transition-colors ${styles[variant]}`}
+    href={href}
+    className={`px-5 py-2.5 rounded-lg font-medium text-sm transition-colors ${styles[variant]}`}
     >
       {children}
     </a>
