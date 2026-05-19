@@ -129,7 +129,13 @@ class WorkspaceFileViewSet(viewsets.ModelViewSet):
         app_user = get_app_user(self.request)
 
         workspace_id = self.request.data.get('workspace')
-        workspace = Workspace.objects.get(id=workspace_id)
+        workspace = Workspace.objects.filter(
+            id=workspace_id,
+            workspace_members__user=app_user
+        ).first()
+
+        if not workspace:
+            raise PermissionDenied("You do not have access to this workspace.")
 
         uploaded_file = self.request.FILES.get('file')
 
