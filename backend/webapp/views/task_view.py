@@ -3,8 +3,8 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer
+from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments, TaskFile
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer, TaskFileSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -18,6 +18,7 @@ from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from webapp.utils.auth import get_app_user
+from rest_framework.parsers import MultiPartParser, FormParser
 
 # GET /api/tasks/?project={project_id} → list by project
 # POST /api/tasks/
@@ -94,6 +95,85 @@ class CanManageTaskComments(BasePermission):
 				project=task_obj.project
 			).exists()
 		)
+
+class IsTaskMember(BasePermission):
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+        if request.method == "POST":
+            task_id = request.data.get("task")
+            if not task_id:
+                return False
+            try:
+                app_user = get_app_user(request)
+            except Users.DoesNotExist:
+                return False
+            return (
+                Task.objects.filter(
+                    id=task_id,
+                ).filter(
+                    Q(created_by=app_user)
+                    | Q(assigned_to=app_user)
+                    | Q(project__project_members__user=app_user)
+                    | Q(project__workspace__workspace_members__user=app_user)
+                ).exists()
+            )
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        try:
+            app_user = get_app_user(request)
+        except Users.DoesNotExist:
+            return False
+        return (
+            obj.task.created_by == app_user
+            or obj.task.assigned_to.filter(id=app_user.id).exists()
+            or Project_member.objects.filter(
+                user=app_user,
+                project=obj.task.project
+            ).exists()
+            or Workspace_member.objects.filter(
+                user=app_user,
+                workspace=obj.task.project.workspace
+            ).exists()
+        )
+
+class TaskFileViewSet(viewsets.ModelViewSet):
+    queryset = TaskFile.objects.all().order_by('-uploaded_at')
+    serializer_class = TaskFileSerializer
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsTaskMember
+    ]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get_queryset(self):
+        app_user = get_app_user(self.request)
+        task_id = self.request.query_params.get('task')
+        allowed_tasks = Task.objects.filter(
+            Q(created_by=app_user)
+            | Q(assigned_to=app_user)
+            | Q(project__project_members__user=app_user)
+            | Q(project__workspace__workspace_members__user=app_user)
+            | Q(project__workspace__enterprise__enterprise_members__user=app_user)
+        ).distinct().values_list('id', flat=True)
+        qs = TaskFile.objects.filter(
+            task_id__in=allowed_tasks
+        )
+        if task_id:
+            qs = qs.filter(task_id=task_id)
+        return qs
+
+    def perform_create(self, serializer):
+        app_user = get_app_user(self.request)
+        task_id = self.request.data.get('task')
+        task = Task.objects.get(id=task_id)
+        uploaded_file = self.request.FILES.get('file')
+        serializer.save(
+            task=task,
+            uploaded_by=app_user,
+            original_name=uploaded_file.name
+        )
 
 @schema_temp_querys("Task")
 class TaskViewSet(viewsets.ModelViewSet):
