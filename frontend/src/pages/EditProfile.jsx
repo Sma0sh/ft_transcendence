@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
+import Button from "../components/layout/btn/Button"
 
 function EditProfile({ user, setUser, onLogout }) {
   const navigate = useNavigate()
@@ -99,21 +100,13 @@ function EditProfile({ user, setUser, onLogout }) {
         <form onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col gap-6">
 
           <div className="flex flex-col items-center gap-3">
-            {preview ? (
+
               <img
                 src={preview || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                 alt="Profile"
-                style={{
-                  width: "120px",
-                  height: "120px",
-                  borderRadius: "50%",
-                  objectFit: "cover"
-                }}
-                //className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
+                className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
               />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-sky-500 border-2 border-slate-700 flex items-center justify-center"></div>
-            )}
+
             <label className="cursor-pointer text-sm text-slate-400 hover:text-slate-200 transition-colors">
               Change photo
               <input
@@ -155,13 +148,7 @@ function EditProfile({ user, setUser, onLogout }) {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className=" bg-sky-500 hover:bg-sky-600 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Saving...' : 'Save Changes'}
-          </button>
+          <Button type="submit" disabled={loading} variant="submit">{loading ? 'Saving...' : 'Save Changes'}</Button>
 
         </form>
       </div>
