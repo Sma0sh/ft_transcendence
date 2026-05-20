@@ -1,7 +1,6 @@
 import { useState, useRef } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
-import '../index.css'
 import Button from "../components/layout/btn/Button"
 
 function Register({ setIsAuthenticated, setUser }){
