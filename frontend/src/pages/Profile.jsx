@@ -28,7 +28,6 @@ function Profile({ user, onLogout }){
                 }
 
                 const data = await res.json()
-                console.log("API RESPONSE:", data)
                 setProfileUser(data)
             } catch (e) {
                 console.error(e)
@@ -74,7 +73,7 @@ function Profile({ user, onLogout }){
                         <div className="flex items-center gap-5">
                             {profileUser?.profile_picture ? (
                                 <img
-                                src={profileUser.profile_picture}
+                                src={profileUser?.profile_picture || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                                 alt="profile"
                                 className="w-20 h-20 rounded-full object-cover border-2 border-white/10"
                                 />

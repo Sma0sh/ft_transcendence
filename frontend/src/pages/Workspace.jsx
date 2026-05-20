@@ -229,16 +229,21 @@ function WorkspacePage() {
     }
 
     useEffect(() => {
-        const loadEnterpriseMembers = async () => {
-            try {
-                const enterprise = await getValueFromLink(currentUser.enterprise)
-                const members = await getEnterpriseMembersByEnterpriseId(enterprise.id)
-                setEnterpriseMembers(Array.isArray(members) ? members : [])
-            } catch {
-                // ...
-            }
+    const loadEnterpriseMembers = async () => {
+        try {
+            if (!currentUser?.enterprise?.id) return
+
+            const members = await getEnterpriseMembersByEnterpriseId(
+                currentUser.enterprise.id
+            )
+
+            setEnterpriseMembers(Array.isArray(members) ? members : [])
+        } catch (err) {
+            console.error(err)
         }
-        loadEnterpriseMembers()
+    }
+
+    loadEnterpriseMembers()
     }, [workspace])
 
     const workspaceMemberUserIds = new Set(workspaceMembers.map(m => m.user?.id))

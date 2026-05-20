@@ -32,7 +32,6 @@ function EnterprisePage() {
             })
 
             const data = await response.json()
-            console.log(data)
 
             if (response.ok) {
                 setCode(data.inv_code)
