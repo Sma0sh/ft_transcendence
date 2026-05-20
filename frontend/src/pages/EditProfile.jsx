@@ -101,9 +101,15 @@ function EditProfile({ user, setUser, onLogout }) {
           <div className="flex flex-col items-center gap-3">
             {preview ? (
               <img
-                src={preview}
+                src={preview || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                 alt="Profile"
-                className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
+                style={{
+                  width: "120px",
+                  height: "120px",
+                  borderRadius: "50%",
+                  objectFit: "cover"
+                }}
+                //className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
               />
             ) : (
               <div className="w-24 h-24 rounded-full bg-sky-500 border-2 border-slate-700 flex items-center justify-center"></div>
@@ -112,7 +118,7 @@ function EditProfile({ user, setUser, onLogout }) {
               Change photo
               <input
                 type="file"
-                accept="image/*"
+                accept="image/png, image/jpeg"
                 onChange={handleImageChange}
                 className="hidden"
               />

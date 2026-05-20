@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
 
 function WorkspaceFilesPage() {
     const { workspaceid } = useParams()
-
+    const navigate = useNavigate()
     const [files, setFiles] = useState([])
+    const [uploading, setUploading] = useState(false)
     const [selectedFile, setSelectedFile] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -47,7 +48,7 @@ function WorkspaceFilesPage() {
 
     try {
         setError('')
-
+        setUploading(true)
         const formData = new FormData()
 
         formData.append('file', selectedFile)
@@ -61,18 +62,18 @@ function WorkspaceFilesPage() {
 
         const data = await response.json()
 
-        console.log(data)
-
         if (response.ok) {
             setSelectedFile(null)
             await loadFiles()
         } else {
             setError(JSON.stringify(data))
         }
-    } catch (err) {
-        console.error(err)
-        setError('Upload failed')
-    }
+        } catch (err) {
+            console.error(err)
+            setError('Upload failed')
+        } finally {
+            setUploading(false)
+        }
 }
 
     const handleDelete = async (id) => {
@@ -101,18 +102,20 @@ function WorkspaceFilesPage() {
 
     return (
         <div>
+            <style>{styles}</style>
+            <button onClick={() => navigate(`/workspaces/${workspaceid}`)}>Back</button>
             <h1>Workspace Files</h1>
 
             {error && <p>{error}</p>}
 
             <form onSubmit={handleUpload}>
                 <input
-                    type="file"
+                    type="file" accept=".doc, .docx, .pdf, .rar, .zip, .xlsx, .png, .jpeg"
                     onChange={(e) => setSelectedFile(e.target.files[0])}
                 />
 
-                <button type="submit">
-                    Upload
+                <button type="submit" disabled={uploading}>
+                    {uploading ? 'Uploading...' : 'Upload'}
                 </button>
             </form>
 
@@ -135,6 +138,15 @@ function WorkspaceFilesPage() {
                                 {file.original_name}
                             </a>
 
+                            {' '}
+                                <small>
+                                    uploaded by{' '}
+                                    {file.uploaded_by?.first_name}
+                                    {' '}
+                                    {file.uploaded_by?.last_name}
+                                </small>
+                            {' '}
+
                             <button onClick={() => handleDelete(file.id)}>
                                 Delete
                             </button>
@@ -143,8 +155,48 @@ function WorkspaceFilesPage() {
                 </ul>
             </>
         )}
+            {uploading && (
+                <div
+                    style={{
+                        width: '100%',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        marginTop: '15px',
+                    }}
+                >
+                    <div
+                        style={{
+                            width: '300px',
+                            height: '10px',
+                            backgroundColor: '#ddd',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                        }}
+                    >
+                        <div
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                backgroundColor: '#4caf50',
+                                animation: 'loadingBar 1s linear infinite',
+                            }}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
+
+const styles = `
+@keyframes loadingBar {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+`
 
 export default WorkspaceFilesPage

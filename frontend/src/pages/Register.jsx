@@ -4,15 +4,6 @@ import { setToken } from '../services/api.service'
 import '../index.css'
 import Button from "../components/layout/btn/Button"
 
-async function getIP() {
-	fetch('https://api.ipify.org/')
-	.then((res) => res.text())
-	.then((ip) => console.log(ip))
-	.catch((err) => console.log(err))
-}
-
-getIP();
-
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
 	const [formData, setFormData] = useState({

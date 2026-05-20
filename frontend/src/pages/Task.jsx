@@ -65,7 +65,6 @@ function TaskPage() {
             })
     
             const data = await response.json()
-            console.log(data);
 
             if (response.ok){
                 setNewComment('');
@@ -104,7 +103,6 @@ function TaskPage() {
             })
     
             const data = await response.json()
-            console.log(data);
 
             if (response.ok) {
                 setShowPopupEditTask(false);
@@ -139,8 +137,6 @@ function TaskPage() {
             })
     
             const data = await response.json()
-            console.log(data);
-
             if (response.ok) {
                 setShowPopupMangUsers(false);
                 await getSelfUserCached(true);
@@ -192,7 +188,6 @@ function TaskPage() {
         const loadTask = async () => {
             try {
                 const taskData = await getTaskById(taskid)
-                console.log(taskData)
                 setTask(Array.isArray(taskData) ? (taskData[0] || null) : taskData)
                 const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
                 setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
@@ -256,6 +251,7 @@ function TaskPage() {
             </button>
 
             <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
+            <button onClick={() => navigate(`/tasks/${task.id}/files`)}>File share</button>
         </div>
 
         {/* PopUp 1 to edit */}
