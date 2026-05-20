@@ -251,6 +251,7 @@ function TaskPage() {
             </button>
 
             <button onClick={() => setShowPopupMangUsers(true)}> Manage Users </button>
+            <button onClick={() => navigate(`/tasks/${task.id}/files`)}>File share</button>
         </div>
 
         {/* PopUp 1 to edit */}

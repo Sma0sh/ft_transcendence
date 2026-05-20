@@ -100,3 +100,26 @@ class Task_Comments(models.Model):
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='tasks_comments')
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='tasks_comments')
     comment = models.TextField(blank=True)
+
+class TaskFile(models.Model):
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name='files'
+    )
+
+    uploaded_by = models.ForeignKey(
+        Users,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='uploaded_task_files'
+    )
+
+    file = models.FileField(upload_to='task_files/')
+
+    original_name = models.CharField(max_length=255)
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name

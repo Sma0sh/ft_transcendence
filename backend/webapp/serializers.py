@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -90,7 +90,18 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 			'id': data.get('id'),
 			'profile_picture': data.get('profile_picture'),
 		} ## if necessary change to return id and email
-		
+
+class FileUserSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Users
+        fields = [
+            'id',
+            'first_name',
+            'last_name',
+            'email',
+            'profile_picture',
+        ]
 
 class EnterpriseSerializer(serializers.HyperlinkedModelSerializer):
 	class Meta:
@@ -158,7 +169,7 @@ class Workspace_memberSerializer(serializers.HyperlinkedModelSerializer): #to re
 		fields = ["id", "workspace", "workspace_id", "user", "user_id", "role", "joined_at"]
 
 class WorkspaceFileSerializer(serializers.ModelSerializer):
-    uploaded_by = UsersSerializer(read_only=True)
+    uploaded_by = FileUserSerializer(read_only=True)
 
     class Meta:
         model = WorkspaceFile
@@ -285,6 +296,49 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
 		if context.get('requester_user_id'):
 			return result
 		return {'id': data.get('id'),}
+
+class TaskFileSerializer(serializers.ModelSerializer):
+    uploaded_by = FileUserSerializer(read_only=True)
+
+    class Meta:
+        model = TaskFile
+
+        fields = [
+            'id',
+            'task',
+            'uploaded_by',
+            'file',
+            'original_name',
+            'uploaded_at'
+        ]
+
+        read_only_fields = [
+            'uploaded_by',
+            'original_name',
+            'uploaded_at'
+        ]
+
+    def validate_file(self, value):
+        max_size = 20 * 1024 * 1024
+        if value.size > max_size:
+            raise serializers.ValidationError(
+                "File size must be under 20MB."
+            )
+
+        allowed_types = [
+            "application/pdf",
+            "image/png",
+            "image/jpeg",
+            "text/plain",
+            "application/zip",
+        ]
+
+        if value.content_type not in allowed_types:
+            raise serializers.ValidationError(
+                "Unsupported file type."
+            )
+
+        return value
 
 class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
 	user = UsersSerializer(many=False, read_only=True)
