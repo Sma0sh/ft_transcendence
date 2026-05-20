@@ -71,15 +71,13 @@ function Profile({ user, onLogout }){
                     <div className="flex flex-col gap-6">
 
                         <div className="flex items-center gap-5">
-                            {profileUser?.profile_picture ? (
-                                <img
-                                src={profileUser?.profile_picture || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
-                                alt="profile"
-                                className="w-20 h-20 rounded-full object-cover border-2 border-white/10"
-                                />
-                            ) : (
-                                <div className="w-20 h-20 rounded-full bg-sky-500 border-2 border-white/10 flex items-center justify-center"> </div>
-                            )}
+
+                            <img
+                            src={profileUser?.profile_picture || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
+                            alt="profile"
+                            className="w-20 h-20 rounded-full object-cover border-2 border-white/10"
+                            />
+                            
                             <div>
                                 <h2 className="text-white font-medium text-lg">
                                     {[profileUser?.first_name, profileUser?.last_name].filter(Boolean).join(' ') || '-'}
