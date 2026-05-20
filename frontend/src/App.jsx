@@ -18,6 +18,7 @@ import EditProfile from './pages/EditProfile'
 import AllWorkspacesPage from './pages/WorkspacesAll'
 import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
+import TaskFilesPage from './pages/TaskFiles'
 import './App.css'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
@@ -239,6 +240,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <TaskPage user={user} onLogout={handleLogout} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/tasks/:taskid/files"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <TaskFilesPage user={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
