@@ -118,9 +118,11 @@ function PostRegister({ setIsSetup }){
 
             {step === "choose" && (
                 <div className="space-y-8">
-                    <h1 className="text-2xl font-semibold text-white text-center">
-                        You Are?
-                    </h1>
+                    <div>
+                        <h2 className="text-white text-lg font-medium mb-1">Hello.</h2>
+                        <p className="text-gray-500 text-sm">How would you like to get started?
+                            Whether you're creating a new enterprise or joining an existing one, we'll get you set up.</p>
+                    </div>
                     <div className="grid grid-cols-2 gap-4">
                         <Button action={() => setStep("enteForm")}> Enterprise </Button>
                         <Button action={() => setStep("collForm")} variant="outline"> Collaborator </Button>
@@ -133,6 +135,11 @@ function PostRegister({ setIsSetup }){
                     <p className="text-2xl font-semibold text-white text-center">Create an Enterprise</p>
                     <form onSubmit={handleSubmitEnterprise} className="space-y-4">
                         {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
+
+                        <div>
+                            <p className="text-gray-500 text-sm">Start your enterprise.
+                                Set up your space and start inviting people.</p>
+                        </div>
 
                         <input
                             type="text"
@@ -163,6 +170,11 @@ function PostRegister({ setIsSetup }){
                     <p className="text-2xl font-semibold text-white text-center">Join an Enterprise</p>
                     <form onSubmit={handleSubmitCollaborator} className="space-y-4">
                         {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
+
+                        <div>
+                            <p className="text-gray-500 text-sm">Join a enterprise.
+                                Ask your owner for an invite code to get started.</p>
+                        </div>
 
                         <input
                             type="text"
