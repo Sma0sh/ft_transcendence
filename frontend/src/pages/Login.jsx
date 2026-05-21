@@ -1,8 +1,10 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin } from '@react-oauth/google'
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
+import Button from "../components/layout/btn/Button"
+import LinkButton from "../components/layout/btn/Button_Link"
 
 function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const navigate = useNavigate()
@@ -149,22 +151,16 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
             className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
           />
 
-          <a href="/forgot_password" className="text-gray-500 text-xs hover:text-gray-300 transition-colors text-right">
-            Forgot Password?
-          </a>
+          <p className="text-right">
+            <LinkButton href="/forgot_password" variant="inline">Forgot Password?</LinkButton>
+          </p>
 
           <GoogleLogin
             onSuccess={handleGoogleLogin}
             onError={() => console.log("Login failed")}
           />
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-white text-black font-medium py-2.5 rounded-lg text-sm hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Signing In...' : 'Sign In'}
-          </button>
+          <Button type="submit" disabled={loading} variant="submit">{loading ? 'Signing In...' : 'Sign In'}</Button>
 
         </form>
       </div>

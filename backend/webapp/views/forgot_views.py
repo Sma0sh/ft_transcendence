@@ -193,7 +193,7 @@ def reset(request):
 			errors_pass.append("Password is the same as last password\n")
 	
 	if check_password(password, app_user.password):
-		errors_pass.append("Wow you found your current password!\n")
+		errors_pass.append("That's your current password!\n")
 
 	if errors_pass:
 		errors["password"] = errors_pass

@@ -120,7 +120,7 @@ function Register({ setIsAuthenticated, setUser }){
 						placeholder='last name'
 						value={formData.last_name}
 						onChange={handleChange}
-						require
+						required
 						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
 						/>
 				</div>
