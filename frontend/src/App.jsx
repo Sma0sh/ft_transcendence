@@ -127,9 +127,13 @@ function App() {
           <Route
             path="/post_register"
             element={
-              isAuthenticated && isSetup
-                ? <Navigate to="/home" replace />
-                : <PostRegister setIsSetup={setIsSetup} />
+              !isAuthenticated ? (
+                <Navigate to="/login" replace />
+              ) : isSetup ? (
+                <Navigate to="/home" replace />
+              ) : (
+                <PostRegister setIsSetup={setIsSetup} />
+              )
             }/>
           <Route
             path="/terms_of_service"

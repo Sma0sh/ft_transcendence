@@ -52,11 +52,6 @@ function Profile({ user, onLogout }){
                 setProjects(projData.map(p => ({ id: p.project?.id || p.id, name: p.project?.name || p.name })))
                 setTasks(taskData.map(t => ({ id: t.task?.id || t.id, name: t.task?.name || t.name })))
 
-                console.log("enter", enterprises)
-                console.log("works", workspaces)
-                console.log("proje", projects)
-                console.log("tasks", tasks)
-
             } catch (e) {
                 console.error(e)
                 setError(e.message || 'Failed to load user')
