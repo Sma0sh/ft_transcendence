@@ -10,25 +10,53 @@ function Profile({ user, onLogout }){
     const [profileUser, setProfileUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [enterprises, setEnterprises] = useState([])
+    const [workspaces, setWorkspaces] = useState([])
+    const [projects, setProjects] = useState([])
+    const [tasks, setTasks] = useState([])
+
+    const fetchItems = async (urls, headers) => {
+    return Promise.all(
+        urls.map(url =>
+        fetch(url, { headers }).then(r => r.json())
+        )
+    )
+    }
 
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch('/api/users/me/', {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem('authToken')}`
-                    }
-                })
+                const headers = { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
+                const res = await fetch('/api/users/me/', { headers })
 
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}))
                     throw new Error(err.detail || 'Failed to load user')
-                    saveCachedUser(thisUser)
-                    localStorage.setItem('user', JSON.stringify(thisUser))
+                    //saveCachedUser(thisUser)
+                    //localStorage.setItem('user', JSON.stringify(thisUser))
                 }
 
                 const data = await res.json()
                 setProfileUser(data)
+
+                // Fetch all lists in parallel
+                const [entData, wsData, projData, taskData] = await Promise.all([
+                    fetchItems(data.enterprise  || [], headers),
+                    fetchItems(data.workspaces  || [], headers),
+                    fetchItems(data.projects    || [], headers),
+                    fetchItems(data.tasks       || [], headers),
+                ])
+                // Map to {id, name} — adjust the fields based on each API response shape
+                setEnterprises(entData.map(e => ({ id: e.enterprise.id, name: e.enterprise.name })))
+                setWorkspaces(wsData.map(w => ({ id: w.workspace?.id || w.id, name: w.workspace?.name || w.name })))
+                setProjects(projData.map(p => ({ id: p.project?.id || p.id, name: p.project?.name || p.name })))
+                setTasks(taskData.map(t => ({ id: t.task?.id || t.id, name: t.task?.name || t.name })))
+
+                console.log("enter", enterprises)
+                console.log("works", workspaces)
+                console.log("proje", projects)
+                console.log("tasks", tasks)
+
             } catch (e) {
                 console.error(e)
                 setError(e.message || 'Failed to load user')
@@ -39,17 +67,6 @@ function Profile({ user, onLogout }){
 
         load()
     }, [])
-
-    //const contextLists = profileUser?.contextLists || {}
-    const enterprises = profileUser?.enterprise || []
-    const workspaces = profileUser?.workspaces || []
-    const projects = profileUser?.projects || []
-    const tasks = profileUser?.tasks || []
-
-    const parseIdFromUrl = (url) => {
-        const parts = url.split('/').filter(Boolean)
-        return parts[parts.length - 1]
-    }
 
     return (
         <>
@@ -96,23 +113,24 @@ function Profile({ user, onLogout }){
                                 <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">
                                     {section.label}
                                 </h3>
+
                                 <div className="flex flex-col gap-1">
                                     {section.items.length === 0 ? (
                                         <p className="text-gray-600 text-sm">None</p>
                                     ) : (
-                                        section.items.map((url) => {
-                                            const id = parseIdFromUrl(url)
+                                        section.items.map((item) => {
                                             return (
                                                 <Link
-                                                key={url}
-                                                to={`${section.base}/${id}`}
+                                                key={item.id}
+                                                to={`${section.base}/${item.id}`}
                                                 className="text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
                                                 >
-                                                    {section.label.slice(0, -1)} {id} 
+                                                    {item.name}
                                                 </Link>
                                         )}
                                     ))}
                                 </div>
+
                             </div>
                         ))}
 
