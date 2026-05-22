@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { getUserById, getValueFromLink } from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
-import '../index.css'
 
 function Home({ user, onLogout}) {
 	return (

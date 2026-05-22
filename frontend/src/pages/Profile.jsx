@@ -66,7 +66,7 @@ function Profile({ user, onLogout }){
     return (
         <>
         <AppLayout user={user} onLogout={onLogout}>
-            <div className="flex flex-col gap-8 max-w-2xl">
+            <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
                     <h1 className="text-2xl font-semibold text-white">Your Profile</h1>

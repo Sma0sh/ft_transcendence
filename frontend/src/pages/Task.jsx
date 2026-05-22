@@ -1,7 +1,6 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
 import { useState, useEffect } from 'react'
-import '../components/layout/popup/Popup.css'
 
 function TaskPage() {
     const navigate = useNavigate()
