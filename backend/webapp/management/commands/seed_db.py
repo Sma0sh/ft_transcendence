@@ -29,7 +29,6 @@ def user_create(user_firstname, user_lastname, user_email, user_password=None, i
             "auth_user": django_user,
             "is_super": is_superuser,
             "is_google_user": is_oauth,
-            "twofa": False,
         }
     )
 
