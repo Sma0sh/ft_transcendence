@@ -17,8 +17,6 @@ function ForgotPassword() {
     return sessionStorage.getItem("fpStep") || "1"
   })
 
-  console.log(step)
-
 	const handleChange = (e) => {
 		const { name, type, value, checked } = e.target;
 		setFormData({
