@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
+import Priority from '../components/layout/priority/Priority';
 
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
@@ -50,7 +51,7 @@ function Profile({ user, onLogout }){
                 setEnterprises(entData.map(e => ({ id: e.enterprise.id, name: e.enterprise.name })))
                 setWorkspaces(wsData.map(w => ({ id: w.workspace?.id || w.id, name: w.workspace?.name || w.name })))
                 setProjects(projData.map(p => ({ id: p.project?.id || p.id, name: p.project?.name || p.name })))
-                setTasks(taskData.map(t => ({ id: t.task?.id || t.id, name: t.task?.name || t.name })))
+                setTasks(taskData.map(t => ({ id: t.task?.id || t.id, name: t.task?.name || t.name, priority: t.task?.priority || t.priority})))
 
             } catch (e) {
                 console.error(e)
@@ -118,9 +119,10 @@ function Profile({ user, onLogout }){
                                                 <Link
                                                 key={item.id}
                                                 to={`${section.base}/${item.id}`}
-                                                className="text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
+                                                className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
                                                 >
-                                                    {item.name}
+                                                    <span>{item.name}</span>
+                                                    {section.base === "/tasks" && <Priority priority={item.priority} />}
                                                 </Link>
                                         )}
                                     ))}
