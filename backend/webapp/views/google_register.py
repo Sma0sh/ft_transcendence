@@ -20,6 +20,7 @@ from webapp.serializers import UsersSerializer
 class GoogleLoginView(APIView):
     def post(self, request):
         token = request.data.get("token")
+        is_seted = True
 
         if not token:
             return Response({"error": "No token provided"}, status=400)
@@ -45,6 +46,9 @@ class GoogleLoginView(APIView):
                 {"error": "Invalid Google token"},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        
+        if not Users.objects.filter(email=email).exists():
+            is_seted = False
 
         django_user, _ = User.objects.get_or_create(
             username=email,
@@ -93,6 +97,7 @@ class GoogleLoginView(APIView):
         )
 
         return Response({
+            "is_seted": is_seted,
             "user": serializer.data,
             "token": tokens["access"],
             "refresh": tokens["refresh"],

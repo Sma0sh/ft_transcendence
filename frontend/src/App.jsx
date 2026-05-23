@@ -8,7 +8,6 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ForgotPassword from './pages/Forgot_Pass'
 import PostRegister from './pages/Post_Register'
-import Footer from './components/layout/Footer';
 import EnterprisePage from './pages/Enterprise'
 import WorkspacePage from './pages/Workspace'
 import ProjectPage from './pages/Project'
@@ -22,6 +21,8 @@ import TaskFilesPage from './pages/TaskFiles'
 import './App.css'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
+import Footer from './components/layout/footer/Footer'
+import LinkButton from "./components/layout/btn/Button_Link"
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -106,7 +107,7 @@ function App() {
             path="/login"
             element={
               isAuthReady && isAuthenticated
-                ? <Navigate to="/home" replace />
+                ? <Navigate to="/post_register" replace />
                 : <Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} setIsSetup={setIsSetup}/>
             }/>
           <Route
@@ -126,9 +127,13 @@ function App() {
           <Route
             path="/post_register"
             element={
-              isAuthenticated && isSetup
-                ? <Navigate to="/home" replace />
-                : <PostRegister setIsSetup={setIsSetup} />
+              !isAuthenticated ? (
+                <Navigate to="/login" replace />
+              ) : isSetup ? (
+                <Navigate to="/home" replace />
+              ) : (
+                <PostRegister setIsSetup={setIsSetup} />
+              )
             }/>
           <Route
             path="/terms_of_service"
@@ -146,12 +151,24 @@ function App() {
               isAuthReady && isAuthenticated
                 ? <Navigate to="/home" replace />
                 : (
-                  <div className="welcome-container">
-                    <h1>Welcome to OL'7</h1>
-                    <p>A collaborative workspace and project management tool</p>
-                    <a href="/login"><button>Go to Login</button></a>
-                    <a href="/register"><button>Register</button></a>
-                  </div>
+                  <div className="min-h-screen bg-slate-800 flex items-center justify-center">
+                        <div className="text-center flex flex-col items-center gap-6 px-4">
+
+                          <h1 className="text-5xl font-semibold text-white tracking-tight">
+                            Welcome to OL'7
+                          </h1>
+
+                          <p className="text-gray-400 text-lg max-w-md">
+                            A collaborative workspace and project management tool
+                          </p>
+
+                          <div className="flex gap-3 mt-2">
+                            <LinkButton href="/login">Login</LinkButton>
+                            <LinkButton href="/register" variant="outline">Register</LinkButton>
+                          </div>
+
+                      </div>
+                    </div>
                 )
             }
           />
@@ -175,7 +192,7 @@ function App() {
             path="/edit-profile"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <EditProfile user={user} setUser={setUser} />
+                <EditProfile user={user} setUser={setUser} onLogout={handleLogout}/>
               </RequireAuth>
             }
           />
@@ -260,6 +277,7 @@ function App() {
             }
           />
         </Routes>
+        <Footer />
       </Router>
     </>
   )

@@ -1,20 +1,21 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
-import '../index.css'
+import Button from "../components/layout/btn/Button"
 
 function ForgotPassword() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
-    email: "",
+    email: sessionStorage.getItem("fpEmail") || "",
     password: "",
     password_confirm: "",
     code: ""
   })
-
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(() => {
+    return sessionStorage.getItem("fpStep") || "1"
+  })
 
 	const handleChange = (e) => {
 		const { name, type, value, checked } = e.target;
@@ -26,18 +27,17 @@ function ForgotPassword() {
 
   const getButtonText = () => {
     if (loading) {
-      if (step === 1) return "Checking...";
-      if (step === 2) return "Verifying code...";
-      if (step === 3) return "Resetting...";
+      if (step === "1") return "Checking...";
+      if (step === "2") return "Verifying code...";
+      if (step === "3") return "Resetting...";
     } else {
-      if (step === 1) return "Continue";
-      if (step === 2) return "Verify Code";
-      if (step === 3) return "Reset Password";
+      if (step === "1") return "Continue";
+      if (step === "2") return "Verify Code";
+      if (step === "3") return "Reset Password";
     }
   }
 
   const handleResend = async () => {
-    
     try {
       const response = await fetch('/api/request/', {
         method: 'POST',
@@ -64,7 +64,7 @@ function ForgotPassword() {
 		setErrors('')
 
 		try {
-      if (step === 1) {
+      if (step === "1") {
         const response = await fetch('/api/request/', {
 				  method: 'POST',
 				  headers: {
@@ -76,13 +76,13 @@ function ForgotPassword() {
 			  const data = await response.json()
         
         if (response.ok) {
-          setStep(2)
+          nextStep("2")
         } else {
           setErrors(data)
         }
       }
 
-      else if (step === 2) {
+      else if (step === "2") {
         const response = await fetch('/api/verify/', {
 				  method: 'POST',
 				  headers: {
@@ -95,13 +95,13 @@ function ForgotPassword() {
 
 
         if (response.ok) {
-          setStep(3)
+          nextStep("3")
         } else {
           setErrors(data)
         }
       }
 
-      else if (step === 3) {
+      else if (step === "3") {
         const response = await fetch('/api/reset/', {
 				  method: 'POST',
 				  headers: {
@@ -113,6 +113,7 @@ function ForgotPassword() {
 			  const data = await response.json()
 
         if (response.ok) {
+          clearSession()
           navigate('/login')
         } else {
           setErrors(data)
@@ -126,23 +127,40 @@ function ForgotPassword() {
 		}
 	}
 
+  const nextStep = (newStep) => {
+    sessionStorage.setItem("fpStep", newStep)
+    sessionStorage.setItem("fpEmail", formData.email)
+    setStep(newStep)
+  } 
+
+  const clearSession = () => {
+    sessionStorage.removeItem("fpStep")
+    sessionStorage.removeItem("fpEmail")
+  }
+
   return (
-    <div className="login-container">
-      <form onSubmit={handleSubmit}>
+    <div className="min-h-screen bg-slate-800 flex items-center justify-center px-4">
+      <div className="w-full max-w-sm flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-        {errors.general && (
-				<div className="error-container">
-					<ul className="error-text">
-					{errors.general.map((err, i) => (
-						<li key={i}>{err}</li>
-					))}
-					</ul>
-				</div>
-				)}
+          {errors.general && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+            <ul>
+            {errors.general.map((err, i) => (
+              <li key={i}>{err}</li>
+            ))}
+            </ul>
+          </div>
+          )}
 
-        {step === 1 && ( //check for valid email
-          <>
-            <div>
+          {step === "1" && ( //check for valid email
+            <>
+              <div>
+                <h2 className="text-white text-lg font-medium mb-1">Email address</h2>
+                <p className="text-gray-500 text-sm">We need the email address linked to your account. Please enter it below.</p>
+              </div>
+
+            <div className="grid grid-rows-1 gap-1.5">
               <input
                 type="email"
                 name="email"
@@ -151,102 +169,112 @@ function ForgotPassword() {
                 onChange={handleChange}
                 required
                 disabled={loading}
+                className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
               />
             </div>
 
-            {errors.email && (
-            <div className="error-container">
-              <ul className="error-text">
-              {errors.email.map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-              </ul>
-            </div>
-            )}
+              {errors.email && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                <ul>
+                {errors.email.map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+                </ul>
+              </div>
+              )}
+            </>
+          )}
 
-            <div className="forgot-email-des">
-              <p>Enter your email to reset your password.</p>
-            </div>
-          </>
-        )}
+          {step === "2" && ( //check for valid code
+            <>
+              <div>
+                <h2 className="text-white text-lg font-medium mb-1">Check your email</h2>
+                <p className="text-gray-500 text-sm">We sent a 6-digit code to your email. Enter it below.</p>
+              </div>    
 
-        {step === 2 && ( //check for valid code
-          <>
-            <div>
-              <input
-                type="string"
-                name="code"
-                placeholder="code"
-                value={formData.code}
-                onChange={handleChange}
-                required
-                disabled={loading}
-              />
+              <div className="grid grid-rows-1 gap-1.5">
+              
+                      <label className="text-xs text-gray-500 uppercase tracking-widest mb-2 block">Verification code</label>
+                      <input
+                        type="string"
+                        name="code"
+                        placeholder="000000"
+                        value={formData.code}
+                        onChange={handleChange}
+                        required
+                        disabled={loading}
+                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 px-4 py-2.5 rounded-lg text-xl tracking-widest text-center font-mono focus:outline-none focus:border-white/30 transition-colors"    
+                      />
+                
 
-              <button type="button" onClick={handleResend}>
-                {"Resend Code"}
-              </button>
+                <p className="text-center text-sm text-gray-500">
+                  Didn't receive it?{" "}
+                  <Button type="button" action={handleResend} variant="inline">Resend code</Button>
+                </p>
 
-            </div>
+              </div>
 
-            {errors.code && (
-            <div className="error-container">
-              <ul className="error-text">
-              {errors.code.map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-              </ul>
-            </div>
-            )}
-          </>
-        )}
+              {errors.code && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                <ul>
+                {errors.code.map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+                </ul>
+              </div>
+              )}
+            </>
+          )}
 
-        {step === 3 && ( //change
-          <>
-            <div>
-              <input
-                type="password"
-                name="password"
-                placeholder="password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                disabled={loading}
-              />
-            </div>
+          {step === "3" && ( //change
+            <>
+              <div>
+                <h2 className="text-white text-lg font-medium mb-1">New Password</h2>
+                <p className="text-gray-500 text-sm">Set your new password.</p>
+              </div> 
 
-            <div>
-              <input
-                type="password"
-                name="password_confirm"
-                placeholder="password confirm"
-                value={formData.password_confirm}
-                onChange={handleChange}
-                required
-                disabled={loading}
-              />
-            </div>
+              <div className="grid grid-rows-2 gap-1.5">
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                  className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                />
 
-            {errors.password && (
-            <div className="error-container">
-              <ul className="error-text">
-              {errors.password.map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-              </ul>
-            </div>
-            )}
+                <input
+                  type="password"
+                  name="password_confirm"
+                  placeholder="password confirm"
+                  value={formData.password_confirm}
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                  className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                />
+              </div>
 
-          </>
-        )}
+              {errors.password && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                <ul>
+                {errors.password.map((err, i) => (
+                  <li key={i}>{err}</li>
+                ))}
+                </ul>
+              </div>
+              )}
 
-        <button type="submit" disabled={loading}>
-          {getButtonText()}
-        </button>
+            </>
+          )}
 
-      </form>
+          <Button type="submit" disabled={loading} variant="submit">{getButtonText()}</Button>
+
+        </form>
+      </div>
     </div>
-  )
-}
+)}
 
 export default ForgotPassword

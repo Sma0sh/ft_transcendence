@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import '../index.css'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
+import Button from '../components/layout/btn/Button'
+import AppLayout from '../components/layout/app/App_layout';
+import Priority from '../components/layout/priority/Priority';
 
 function normalizeErrorMessage(err) {
     if (!err) return 'Unknown error'
@@ -112,85 +114,117 @@ function AllTasksPage({ user, onLogout }) {
     }
 
     return (
-        <>
-            <div>
+    <>
+        <AppLayout user={user} onLogout={onLogout}>
+            <div className="flex flex-col gap-8 max-w-auto">
                 <main>
-                    <button onClick={() => navigate('/home')}>Home</button>
-                    <button onClick={() => setButtonPopup(true)}>Add task</button>
-                    <h1>Welcome to all Tasks page</h1>
+                    <div className="flex items-center justify-between">
+                        <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
+                        <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
+                    </div>
+
                     {loading && <p>Loading...</p>}
-                    {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+                    {error && 
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                        <p style={{ color: 'red' }}>Error: {error}</p>
+                    </div>
+                    }
                     {!loading && !error && (
                         !profileUser ? (
-                            <p>No information about user.</p>
+                            <p className="text-gray-500 text-sm">No information about user.</p>
                         ) : (
-                            <ul>
+                            <div className="flex flex-col gap-2 mt-6">
                                 {tasksList.map((obj) => (
-                                    <li key={obj.id}>
-                                        <Link to={`/tasks/${obj.id}`}>{obj.name}</Link>
-                                    </li>
+                                        <Link
+                                        key={obj.id}
+                                        to={`/tasks/${obj.id}`}
+                                        className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
+                                        >
+                                            <span>{obj.name}</span>
+                                            <Priority priority={obj.priority} />
+
+                                        </Link>
                                 ))}
-                            </ul>
+                            </div>
                         )
                     )}
                 </main>
-                <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
-                    <h3>Create Task</h3>
-                    <form onSubmit={handleSubmitAddTask}>
-                        {errorPop && <div className="error">{errorPop}</div>}
+
+                <Popup trigger={buttonPopup} setTrigger={setButtonPopup} title="Create Task">
+
+                    <form onSubmit={handleSubmitAddTask} className="flex flex-col gap-3">
+                        {errorPop && (
+                            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                                {errorPop}
+                            </div>
+                        )}
+
                         <input
                             type="text"
                             name="name"
-                            placeholder="Name"
+                            placeholder="Task name"
                             value={formDataAddTask.name}
                             onChange={handleChangeAddTask}
                             required
+                            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                         />
+
                         <select
                             name="project_id"
                             value={formDataAddTask.project_id}
                             onChange={handleChangeAddTask}
                             required
+                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                         >
-                            <option value="">Select project</option>
+                            <option value="" className="bg-[#0f1623]">Select project</option>
                             {availableProjectsToAdd.map((obj) => (
-                                <option key={obj.id} value={obj.id}>
+                                <option key={obj.id} value={obj.id} className="bg-[#0f1623]">
                                     {obj.name}
                                 </option>
                             ))}
                         </select>
+
                         <textarea
                             name="description"
                             placeholder="Description"
                             value={formDataAddTask.description}
                             onChange={handleChangeAddTask}
                             required
+                            rows={3}
+                            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
                         />
+
                         <select
                             name="priority"
                             value={formDataAddTask.priority}
                             onChange={handleChangeAddTask}
                             required
+                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                         >
-                            <option value="0">Select priority</option>
-                            <option value="1">High</option>
-                            <option value="2">Medium</option>
-                            <option value="3">Low</option>
+                            <option value="0" className="bg-[#0f1623]">Select priority</option>
+                            <option value="1" className="bg-[#0f1623]">High</option>
+                            <option value="2" className="bg-[#0f1623]">Medium</option>
+                            <option value="3" className="bg-[#0f1623]">Low</option>
                         </select>
+
                         <input
                             type="date"
                             name="dueDate"
                             value={formDataAddTask.dueDate}
                             onChange={handleChangeAddTask}
                             required
+                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                         />
-                        <div className="buttons">
-                            <button type="submit">Add</button>
+
+                        <div className="flex gap-2 mt-2">
+                            <Button type="submit" variant="submit">Add</Button>
                         </div>
                     </form>
                 </Popup>
+
             </div>
-        </>
+        </AppLayout>
+    </>
     )
 }
 

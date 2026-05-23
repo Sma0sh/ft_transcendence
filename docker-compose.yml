@@ -54,6 +54,8 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       REDIS_URL: redis://redis:6379/1
+      EMAIL_SUPPORT: ${EMAIL_SUPPORT} 
+      EMAIL_SUPPORT_PASSWORD: ${EMAIL_SUPPORT_PASSWORD}
       SECRET_KEY: /run/secrets/django_secret_key
     secrets:
       - django_secret_key

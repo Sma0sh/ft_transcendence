@@ -1,7 +1,7 @@
 import { useState, useRef } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
-import '../index.css'
+import Button from "../components/layout/btn/Button"
 
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
@@ -53,7 +53,7 @@ function Register({ setIsAuthenticated, setUser }){
 					//Update auth state and navigate
 					setUser(data.user)
 					setIsAuthenticated(true)
-					navigate('/Post_Register')
+					navigate('/post_register')
 			} else {
 				setErrors(data)
 			}
@@ -65,13 +65,18 @@ function Register({ setIsAuthenticated, setUser }){
 	}
 
 	return (
-		<div className="login-container">
-			<label>Register to OL'7</label>
-			<form onSubmit={handleSubmit}>
+		<div className="min-h-screen bg-slate-800 flex items-center justify-center px-4">
+			<div className="w-full max-w-sm flex flex-col gap-6">
+
+			<h1 className="text-2xl font-semibold text-white text-center">
+				Register to OL'7
+			</h1>
+
+			<form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
 				{errors.general && (
-				<div className="error-container">
-					<ul className="error-text">
+				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+					<ul>
 					{errors.general.map((err, i) => (
 						<li key={i}>{err}</li>
 					))}
@@ -79,19 +84,19 @@ function Register({ setIsAuthenticated, setUser }){
 				</div>
 				)}
 
-				<div>
-					<input
-						type="email"
-						name="email"
-						placeholder='email'
-						value={formData.email}
-						onChange={handleChange}
-						required />
-				</div>
+				<input
+					type="email"
+					name="email"
+					placeholder='email'
+					value={formData.email}
+					onChange={handleChange}
+					required 
+					className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+					/>
 
 				{errors.email && (
-				<div className="error-container">
-					<ul className="error-text">
+				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+					<ul>
 					{errors.email.map((err, i) => (
 						<li key={i}>{err}</li>
 					))}
@@ -99,42 +104,50 @@ function Register({ setIsAuthenticated, setUser }){
 				</div>
 				)}
 
-				<div>
-					<input className="dual_input"
+				<div className="grid grid-cols-2 gap-4">
+					<input
 						type="text"
 						name="first_name"
 						placeholder='first name'
 						value={formData.first_name}
 						onChange={handleChange}
-						required />
+						required 
+						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						/>
 					<input
 						type="text"
 						name="last_name"
 						placeholder='last name'
 						value={formData.last_name}
 						onChange={handleChange}
-						required />
+						required
+						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						/>
 				</div>
-				<div>
-					<input className="dual_input"
+				<div className="grid grid-cols-2 gap-4">
+					<input
 						type="password"
 						name="password"
 						placeholder='password'
 						value={formData.password}
 						onChange={handleChange}
-						required />
+						required 
+						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						/>
 					<input
 						type="password"
 						name="password_confirm"
 						placeholder='confirm password'
 						value={formData.password_confirm}
 						onChange={handleChange}
-						required />
+						required 
+						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						/>
 				</div>
 
 				{errors.password && (
-				<div className="error-container">
-					<ul className="error-text">
+				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+					<ul>
 					{errors.password.map((err, i) => (
 						<li key={i}>{err}</li>
 					))}
@@ -143,23 +156,29 @@ function Register({ setIsAuthenticated, setUser }){
 				)}
 				
 				<div>
-					<label className="custom-checkbox-label">
+					<label className="text-gray-400 text-base text-justify max-w-md">
 						<input
-						type="checkbox" 
-						name="agreeTerms"
-						value={formData.agreeTerms}
-						onChange={handleChange}
-						required />
-						<span className="label-text">
-						I confirm that I have read, consent and agree to OL'7’s 
-						<a href="/terms_of_service" target="_blank"> Terms&Conditions</a> and <a href="/privacy_policy" target="_blank">Privacy Policy</a>.
+							type="checkbox" 
+							name="agreeTerms"
+							value={formData.agreeTerms}
+							onChange={handleChange}
+							required 
+							className="accent-sky-500 hover:accent-sky-600"
+						/>
+						<span>
+							&nbsp;I acknowledge that I have read, consent and agree to OL'7’s&nbsp;
+							<a href="/terms_of_service" target="_blank" className="underline underline-offset-1">Terms&Conditions</a> and&nbsp;
+							<a href="/privacy_policy" target="_blank" className="underline underline-offset-1">Privacy Policy</a>.
 						</span>
 					</label>
 				</div>
-				<button type="submit" disabled={loading}>
+
+				<Button disabled={loading} type="submit" variant="submit">
 					{loading ? 'Registering...' : 'Register'}
-				</button>
+				</Button>
+
 			</form>
+			</div>
 		</div>
 	)
 }
