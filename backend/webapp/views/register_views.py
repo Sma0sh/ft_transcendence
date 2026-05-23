@@ -150,12 +150,20 @@ def setupEnterprise(request):
 @api_view(["POST"])
 def invCodeCreate(request):
 	enterprise_name = request.data.get('name')
+	email = request.data.get('email')
 
-	if not enterprise_name:
+	if not enterprise_name or not email:
 		return Response({"error": "Invalid Fields."}, status=401)
 	
 	if not Enterprise.objects.filter(name=enterprise_name).exists():
 		return Response({"error": "Enterprise dosen't exist."}, status=401)
+
+	enterprise = Enterprise.objects.get(name=enterprise_name)
+	app_user = Users.objects.get(email=email)
+	user_info = Enterprise_member.objects.get(enterprise=enterprise, user=app_user)
+
+	if user_info.role != "admin":
+		return Response({"error": "You don't have permision to invite."}, status=401)
 
 	code = create_unique_code()
 	cache.set(code, enterprise_name, timeout=21600) # 6 hours
@@ -165,6 +173,7 @@ def invCodeCreate(request):
 			"success": True,
 			"inv_code": code,
 			"enterprise": enterprise_name,
+            "user_info": user_info.role,
 		},
 		status=201
 	)

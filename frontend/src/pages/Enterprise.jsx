@@ -1,7 +1,6 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID } from '../services/api.service'
+import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID, getSelfUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
-import '../components/layout/popup/Popup.css'
 
 
 function EnterprisePage() {
@@ -19,13 +18,15 @@ function EnterprisePage() {
         setError('')
         
         try {
+            const user = await getSelfUser()
             const response = await fetch('/api/invCodeCreate/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    name: enterprise.name
+                    name: enterprise.name,
+                    email: user.email
                 })
             })
 
@@ -57,6 +58,7 @@ function EnterprisePage() {
                 setEnterprise(Array.isArray(enterpriseData) ? (enterpriseData[0] || null) : enterpriseData)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
                 setEnterpriseWorkspaces(Array.isArray(workspacesData) ? workspacesData : [])
+                console.log(enterpriseData)
             } catch (err) {
                 setError(err.message || 'Failed to load enterprise')
             } finally {
