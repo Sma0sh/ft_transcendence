@@ -67,17 +67,22 @@ function UserPage() {
                             ))) : (<li>no projecs</li>)}
                         </ul>
                         <li><strong>Tasks:</strong></li>
-                            <ul>
+                        <ul>
                             {userTasks.length > 0 ? (
                                 userTasks.map((obj) => (
-                                <li key={obj?.id ?? obj?.task?.id}>
-                                    <Link to={`/tasks/${obj?.id ?? obj?.task?.id}`}>{obj?.name ?? obj?.task?.name ?? '-'}</Link>
-                                </li>
+                                    <li key={obj?.id ?? obj?.task?.id}>
+                                        <Link to={`/tasks/${obj?.id ?? obj?.task?.id}`}>
+                                            {obj?.name ?? obj?.task?.name ?? '-'}
+                                        </Link>
+                                    </li>
                                 ))
-                            ) : ( <li>no tasks</li>)}
-                            </ul>
+                            ) : (
+                                <li>no tasks</li>
+                            )}
+                        </ul>
                     </ul>
-      ))}
+                )
+            )}
     </div>
   )
 }
