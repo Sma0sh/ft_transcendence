@@ -1,6 +1,7 @@
 Django
 channels
 channels-redis
+daphne
 gunicorn
 PyMySQL
 Pillow

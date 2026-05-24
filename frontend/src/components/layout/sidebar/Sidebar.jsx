@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const navItems = [
+  { label: 'Enterprise', path: '/enterprise' },
   { label: 'Workspaces', path: '/workspaces' },
   { label: 'Projects',   path: '/projects' },
   { label: 'Tasks',      path: '/tasks' },

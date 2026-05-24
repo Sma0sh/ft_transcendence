@@ -101,6 +101,16 @@ class Task_Comments(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='tasks_comments')
     comment = models.TextField(blank=True)
 
+class Chat(models.Model):
+    members = models.ManyToManyField(Users, related_name='chats')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class Message(models.Model):
+    chat = models.ForeignKey(Chat, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='sent_messages')
+    content = models.TextField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
 class TaskFile(models.Model):
     task = models.ForeignKey(
         Task,

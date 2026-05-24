@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import Terms_of_service from './pages/Terms_of_service'
@@ -24,6 +24,39 @@ import Footer from './components/layout/footer/Footer'
 import LinkButton from "./components/layout/btn/Button_Link"
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
+
+function EnterpriseRedirect() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const resolve = async () => {
+      const stored = JSON.parse(localStorage.getItem('user') || 'null')
+      const fromCache = (stored?.contextLists?.enterprises || []).find(e => e.role === 'admin')
+      if (fromCache?.id) {
+        navigate(`/enterprise/${fromCache.id}`, { replace: true })
+        return
+      }
+      try {
+        const token = localStorage.getItem('authToken')
+        const res = await fetch('/api/enterprise_members/', {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        const members = await res.json()
+        const adminMember = Array.isArray(members) && members.find(m => m.role === 'admin')
+        if (adminMember?.enterprise?.id) {
+          navigate(`/enterprise/${adminMember.enterprise.id}`, { replace: true })
+        } else {
+          navigate('/home', { replace: true })
+        }
+      } catch {
+        navigate('/home', { replace: true })
+      }
+    }
+    resolve()
+  }, [])
+
+  return null
+}
 
 export function useAuthToken(isAuthenticated, onExpired) {
   const intervalRef = useRef(null)
@@ -192,6 +225,14 @@ function App() {
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
                 <EditProfile user={user} setUser={setUser} onLogout={handleLogout}/>
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/enterprise"
+            element={
+              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
+                <EnterpriseRedirect />
               </RequireAuth>
             }
           />

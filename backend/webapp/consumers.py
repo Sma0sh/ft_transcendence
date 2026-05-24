@@ -1,7 +1,7 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
-from webapp.models import Enterprise_member, Project, Project_member, Users, Workspace_member
+from webapp.models import Chat, Enterprise_member, Project, Project_member, Users, Workspace_member
 
 
 class ProjectTaskConsumer(AsyncJsonWebsocketConsumer):
@@ -55,3 +55,41 @@ class ProjectTaskConsumer(AsyncJsonWebsocketConsumer):
             or Enterprise_member.objects.filter(user=app_user, enterprise=project.workspace.enterprise).exists()
             or project.owner_id == app_user.id
         )
+
+
+class ChatConsumer(AsyncJsonWebsocketConsumer):
+    async def connect(self):
+        user = self.scope.get("user")
+        if not user or not user.is_authenticated:
+            await self.close(code=4401)
+            return
+
+        self.chat_id = int(self.scope["url_route"]["kwargs"]["chat_id"])
+        can_access = await self._user_is_chat_member(user.id, self.chat_id)
+        if not can_access:
+            await self.close(code=4403)
+            return
+
+        self.group_name = f"chat_{self.chat_id}"
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.accept()
+        await self.send_json({"type": "connection.ready", "chat_id": self.chat_id})
+
+    async def disconnect(self, close_code):
+        if hasattr(self, "group_name"):
+            await self.channel_layer.group_discard(self.group_name, self.channel_name)
+
+    async def receive_json(self, content, **kwargs):
+        if content.get("type") == "ping":
+            await self.send_json({"type": "pong"})
+
+    async def chat_message(self, event):
+        await self.send_json(event["payload"])
+
+    @database_sync_to_async
+    def _user_is_chat_member(self, auth_user_id, chat_id):
+        try:
+            app_user = Users.objects.get(auth_user_id=auth_user_id)
+            return Chat.objects.filter(id=chat_id, members=app_user).exists()
+        except Users.DoesNotExist:
+            return False
