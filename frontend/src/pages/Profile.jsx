@@ -5,9 +5,6 @@ import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../servi
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
 import Priority from '../components/layout/priority/Priority';
-import '../index.css'
-import { getUserContextLists } from '../services/api.service'
-
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
@@ -19,18 +16,6 @@ function Profile({ user, onLogout }){
     })
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [enterprises, setEnterprises] = useState([])
-    const [workspaces, setWorkspaces] = useState([])
-    const [projects, setProjects] = useState([])
-    const [tasks, setTasks] = useState([])
-
-    const fetchItems = async (urls, headers) => {
-    return Promise.all(
-        urls.map(url =>
-        fetch(url, { headers }).then(r => r.json())
-        )
-    )
-    }
 
     useEffect(() => {
         const load = async () => {
@@ -41,34 +26,13 @@ function Profile({ user, onLogout }){
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}))
                     throw new Error(err.detail || 'Failed to load user')
-<<<<<<< HEAD
-                    //saveCachedUser(thisUser)
-                    //localStorage.setItem('user', JSON.stringify(thisUser))
-=======
->>>>>>> feature/frontend-edit-pages
                 }
 
                 const data = await res.json()
                 setProfileUser(data)
 
-<<<<<<< HEAD
-                // Fetch all lists in parallel
-                const [entData, wsData, projData, taskData] = await Promise.all([
-                    fetchItems(data.enterprise  || [], headers),
-                    fetchItems(data.workspaces  || [], headers),
-                    fetchItems(data.projects    || [], headers),
-                    fetchItems(data.tasks       || [], headers),
-                ])
-                // Map to {id, name} — adjust the fields based on each API response shape
-                setEnterprises(entData.map(e => ({ id: e.enterprise.id, name: e.enterprise.name })))
-                setWorkspaces(wsData.map(w => ({ id: w.workspace?.id || w.id, name: w.workspace?.name || w.name })))
-                setProjects(projData.map(p => ({ id: p.project?.id || p.id, name: p.project?.name || p.name })))
-                setTasks(taskData.map(t => ({ id: t.task?.id || t.id, name: t.task?.name || t.name, priority: t.task?.priority || t.priority})))
-=======
-                // Fetch live context lists using the returned user id
                 const lists = await getUserContextLists(data.id)
                 setContextLists(lists)
->>>>>>> feature/frontend-edit-pages
 
             } catch (e) {
                 console.error(e)
@@ -81,16 +45,12 @@ function Profile({ user, onLogout }){
         load()
     }, [])
 
-<<<<<<< HEAD
-=======
-
     // prevent undifined behavior from the lists
     const enterprises = contextLists.enterprises || []
     const workspaces = contextLists.workspaces || []
     const projects = contextLists.projects || []
     const tasks = contextLists.tasks || []
 
->>>>>>> feature/frontend-edit-pages
     return (
         <>
         <AppLayout user={user} onLogout={onLogout}>

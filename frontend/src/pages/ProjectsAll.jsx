@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getProjects, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
-
+import AppLayout from '../components/layout/app/App_layout'
+import Button from '../components/layout/btn/Button'
 
 function AllProjectsPage({ user, onLogout }) {
     const navigate = useNavigate()
@@ -103,46 +104,63 @@ function AllProjectsPage({ user, onLogout }) {
     const canAddProject = adminWorkspaces.length > 0
 
     return (
-        <>
-            <main>
-            <div><button onClick={() => navigate('/home')}>Home</button>
-                <h1>Welcome to all projects page</h1>
-                {loading && <p>Loading...</p>}
-                {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+        <AppLayout user={user} onLogout={onLogout}>
+            <div className="flex flex-col gap-8 max-w-auto">
+
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-semibold text-white">Your Projects</h1>
+                    {canAddProject && (
+                        <Button variant="outline" action={() => setButtonPopup(true)}>Add project</Button>
+                    )}
+                </div>
+
+                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                        {error}
+                    </div>
+                )}
+
                 {!loading && !error && (
                     !profileUser ? (
-                        <p>No information about user.</p>
+                        <p className="text-gray-500 text-sm">No information about user.</p>
                     ) : (
-                        <>
-                            {canAddProject && (
-                                <button onClick={() => setButtonPopup(true)}>Add</button>
+                        <div className="flex flex-col gap-2">
+                            {projectsList.length === 0 ? (
+                                <p className="text-gray-600 text-sm">No projects yet.</p>
+                            ) : (
+                                projectsList.map((obj) => (
+                                    <Link
+                                        key={obj.id}
+                                        to={`/projects/${obj.id}`}
+                                        className="flex items-center text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
+                                    >
+                                        {obj.name}
+                                    </Link>
+                                ))
                             )}
-                            <br></br>
-                            <ul>
-                                {projectsList.map((obj) => (
-                                    <li key={obj.id}>
-                                        <Link to={`/projects/${obj.id}`}>{obj.name}</Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </>
+                        </div>
                     )
                 )}
             </div>
-            </main>
-            <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
-                <h3>Create Project</h3>
-                <form onSubmit={handleSubmitAddProject}>
-                    {errorPop && <div className="error">{errorPop}</div>}
+
+            <Popup trigger={buttonPopup} setTrigger={setButtonPopup} title="Create Project">
+                <form onSubmit={handleSubmitAddProject} className="flex flex-col gap-3">
+                    {errorPop && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {errorPop}
+                        </div>
+                    )}
                     <select
                         name="workspace_id"
                         value={formDataAddProject.workspace_id}
                         onChange={handleChangeAddProject}
                         required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                     >
-                        <option value="">Select workspace</option>
+                        <option value="" className="bg-[#0f1623]">Select workspace</option>
                         {adminWorkspaces.map((workspace) => (
-                            <option key={workspace.id} value={workspace.id}>
+                            <option key={workspace.id} value={workspace.id} className="bg-[#0f1623]">
                                 {workspace.name || `Workspace ${workspace.id}`}
                             </option>
                         ))}
@@ -154,6 +172,7 @@ function AllProjectsPage({ user, onLogout }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                     />
                     <textarea
                         name="description"
@@ -161,6 +180,8 @@ function AllProjectsPage({ user, onLogout }) {
                         value={formDataAddProject.description}
                         onChange={handleChangeAddProject}
                         required
+                        rows={3}
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
                     />
                     <input
                         type="date"
@@ -168,13 +189,14 @@ function AllProjectsPage({ user, onLogout }) {
                         value={formDataAddProject.due_date}
                         onChange={handleChangeAddProject}
                         required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
                     />
-                    <div className="buttons">
-                        <button type="submit">Add</button>
+                    <div className="flex gap-2 mt-2">
+                        <Button type="submit" variant="submit">Add</Button>
                     </div>
                 </form>
             </Popup>
-        </>
+        </AppLayout>
     )
 }
 
