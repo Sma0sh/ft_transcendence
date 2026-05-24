@@ -91,7 +91,7 @@ class Task(models.Model):
         ('in_progress', 'In Progress'),
         ('done', 'Done')
     ], default='todo')
-    priority = models.IntegerField(default=0) #TODO define limit of priority
+    priority = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
