@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
 import { getSelfUser } from '../services/api.service'
-import '../index.css'
-import '../components/layout/popup/Popup.css'
+import Button from "../components/layout/btn/Button"
 
 function PostRegister({ setIsSetup }){
     const navigate = useNavigate()
@@ -111,102 +110,93 @@ function PostRegister({ setIsSetup }){
         }
     }
 
-    /*const handleSkip = () => {
-        setIsSetup(true)
-        navigate("/home")
-    }*/
-
     return (
-    <div>
-        <h2>Register Flow</h2>
+    <div className="min-h-screen bg-slate-800 flex items-center justify-center px-4">
+		<div className="w-full max-w-sm flex flex-col gap-6">
 
-        {step === "choose" && (
-            <div>
-                <p>You are?</p>
-                <div className="buttons">
-                    <button onClick={() => setStep("ente")}> Enterprise </button>
-                    <button onClick={() => setStep("coll")}> Collaborator </button>
+            {step === "choose" && (
+                <div className="space-y-8">
+                    <div>
+                        <h2 className="text-white text-lg font-medium mb-1">Hello.</h2>
+                        <p className="text-gray-500 text-sm">How would you like to get started?
+                            Whether you're creating a new enterprise or joining an existing one, we'll get you set up.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <Button action={() => setStep("enteForm")}> Enterprise </Button>
+                        <Button action={() => setStep("collForm")} variant="outline"> Collaborator </Button>
+                    </div>
                 </div>
-            </div>
-        )}
+            )}
 
-        {step === "ente" && (
-            <div>
-                <p>Register your enterprise</p>
-
-                <div className="buttons">
-                    <button onClick={() => setStep("enteForm")}> Yes, create </button>
-                    <button onClick={() => setStep("choose")}> Go back </button>
-                </div>
-            </div>
-        )}
-
-        {step === "coll" && (
-            <div>
-                <p>Join a enterprise</p>
-
-                <div className="buttons">
-                    <button onClick={() => setStep("collForm")}> Yes, join </button>
-                    <button onClick={() => setStep("choose")}> Go back </button>
-                </div>
-            </div>
-        )}
-
-
-        {step === "enteForm" && (
-            <div className="login-container">
-                <p>Create an Enterprise</p>
-                    <form onSubmit={handleSubmitEnterprise}>
-                        {error && <div className="error">{error}</div>}
+            {step === "enteForm" && (
+                <div className="space-y-8">
+                    <p className="text-2xl font-semibold text-white text-center">Create an Enterprise</p>
+                    <form onSubmit={handleSubmitEnterprise} className="space-y-4">
+                        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
 
                         <div>
-                            <input
-                                type="text"
-                                name="name"
-                                placeholder='Enterprise Name'
-                                value={enteData.name}
-                                onChange={handleChangeEnterprise}
-                                required />
+                            <p className="text-gray-500 text-sm">Start your enterprise.
+                                Set up your space and start inviting people.</p>
                         </div>
 
-                        <div className="buttons">
-                            <button type="submit" disabled={loading}>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder='Enterprise Name'
+                            value={enteData.name}
+                            onChange={handleChangeEnterprise}
+                            required
+                            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        />
+                        
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button type="submit" disabled={loading}>
                                 {loading ? 'Creating...' : 'Create'}
-                            </button>
-                            <button onClick={() => setStep("ente")}> Go back </button>
+                            </Button>
+                            <Button action={() => setStep("choose")} variant="outline"> 
+                                Go Back 
+                            </Button>
                         </div>
                     </form>
-            </div>
-        )}
+                </div>
+            )}
 
 
-        {step === "collForm" && (
-            <div className="login-container">
-                <p>Join an Enterprise</p>
-                    <form onSubmit={handleSubmitCollaborator}>
-                        {error && <div className="error">{error}</div>}
+            {step === "collForm" && (
+                <div className="space-y-8">
+                    <p className="text-2xl font-semibold text-white text-center">Join an Enterprise</p>
+                    <form onSubmit={handleSubmitCollaborator} className="space-y-4">
+                        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
 
                         <div>
-                            <input
-                                type="text"
-                                name="code"
-                                placeholder='Enterprise Code'
-                                value={collData.code}
-                                onChange={handleChangeCollaborator}
-                                required />
+                            <p className="text-gray-500 text-sm">Join a enterprise.
+                                Ask your owner for an invite code to get started.</p>
                         </div>
 
-                        <div className="buttons">
-                            <button type="submit" disabled={loading}>
+                        <input
+                            type="text"
+                            name="code"
+                            placeholder='Enterprise Code'
+                            value={collData.code}
+                            onChange={handleChangeCollaborator}
+                            required
+                            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            />
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button type="submit" disabled={loading}>
                                 {loading ? 'Joining...' : 'Join'}
-                            </button>
-                            <button onClick={() => setStep("coll")}> Go back </button>
+                            </Button>
+                            <Button action={() => setStep("choose")} variant="outline"> 
+                                Go Back 
+                            </Button>
                         </div>
                     </form>
-            </div>
-        )}
+                </div>
+            )}
+        </div>
     </div>
-    )
-}
+)}
 
 export default PostRegister

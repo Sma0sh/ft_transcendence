@@ -2,7 +2,6 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
-from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
@@ -156,6 +155,9 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         'workspace_projects', 'workspace_members',
         'enterprise'
     ]
+    def perform_create(self, serializer):
+        app_user = Users.objects.filter(auth_user=self.request.user).first()
+        serializer.save(owner=app_user)
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:

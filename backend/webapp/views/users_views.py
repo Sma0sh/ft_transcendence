@@ -2,7 +2,6 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
-from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
 from rest_framework import permissions, viewsets
@@ -53,8 +52,8 @@ class UsersViewSet(viewsets.ModelViewSet):
     filterset_fields = [
         'id', "is_super", 'first_name', 'last_name', 'email',
         'password', 'last_password', 'workspaces', 'projects',
-        'projects_owned', 'tasks', 'created_tasks'
-    ]
+        'projects_owned', 'tasks', 'created_tasks', 'enterprise'
+        ]
 
     def get_queryset(self):
         if not self.request.user or not self.request.user.is_authenticated:

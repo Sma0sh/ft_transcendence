@@ -1,18 +1,21 @@
+/* ── Page ── */
 .page {
   background-color: #ffffff;
   padding: 40px 20px;
   text-align: left;
 }
 
+/* ── Container ── */
 .container {
   margin: 0;
+  width: 1000px;
   font-family: Arial, sans-serif;
   color: #333;
   line-height: 1.6;
   text-align: left;
-  width: 1000px;
 }
 
+/* ── Title block ── */
 .title {
   margin-bottom: 10px;
   text-align: left;
@@ -25,21 +28,22 @@
 }
 
 .updated {
+  margin-bottom: 20px;
   font-size: 14px;
   font-weight: bold;
   color: #2f5fb3;
-  margin-bottom: 20px;
+  text-align: left;
+}
+
+/* ── Section ── */
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
   text-align: left;
 }
 
 .list {
   margin-left: 50px;
   margin-bottom: 20px;
-  text-align: left;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: bold;
   text-align: left;
 }

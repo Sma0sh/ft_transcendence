@@ -18,10 +18,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    networks:
+      - backend
+    restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     
   api:
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     build:
       context: ./backend
@@ -39,6 +53,9 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_URL: redis://redis:6379/1
+      EMAIL_SUPPORT: ${EMAIL_SUPPORT} 
+      EMAIL_SUPPORT_PASSWORD: ${EMAIL_SUPPORT_PASSWORD}
       SECRET_KEY: /run/secrets/django_secret_key
     secrets:
       - django_secret_key

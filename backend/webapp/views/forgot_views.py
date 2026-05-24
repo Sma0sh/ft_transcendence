@@ -2,7 +2,6 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
-from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer, VerifyCodeRequestSerealizer, VerifyCodeResponseSerealizer, ResendCodeRequestSerealizer, ResendCodeResponseSerealizer
 from rest_framework import permissions, viewsets
@@ -193,7 +192,7 @@ def reset(request):
 			errors_pass.append("Password is the same as last password\n")
 	
 	if check_password(password, app_user.password):
-		errors_pass.append("Wow you found your current password!\n")
+		errors_pass.append("That's your current password!\n")
 
 	if errors_pass:
 		errors["password"] = errors_pass
