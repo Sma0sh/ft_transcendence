@@ -5,7 +5,6 @@
 // 8. Cookies
 
 import './styles/Terms_Policy.css'
-import Footer from '../components/layout/Footer.jsx'
 
 const PrivacyPolicy = () => {
   return (

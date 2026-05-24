@@ -2,8 +2,11 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getProjectById, getProjectMembersByProjectId, getProjectTasksByProjectID, getSelfUserCached, getWorkspaceMembersByWorkspaceId, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import { Popup } from '../components/layout/popup/Popup'
+import AppLayout from '../components/layout/app/App_layout'
+import Button from '../components/layout/btn/Button'
+import Priority from '../components/layout/priority/Priority'
 
-function ProjectPage() {
+function ProjectPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [project, setProject] = useState(null)
     const [projectMembers, setProjectMembers] = useState([])
@@ -12,11 +15,8 @@ function ProjectPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const { projectid } = useParams()
-    const [isEditMode, setIsEditMode] = useState(false)
     const [buttonPopup, setButtonPopup] = useState(false)
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
-    const [buttonEdit, setButtonEdit] = useState(false)
-    const [buttonDelete, setButtonDelete] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
     const [errorPopMember, setErrorPopMember] = useState('')
@@ -35,6 +35,7 @@ function ProjectPage() {
         user_id: "",
         role: "member",
     })
+
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
         if (Array.isArray(value)) return value.join(', ')
@@ -49,20 +50,19 @@ function ProjectPage() {
         }
         return fallback
     }
+
     useEffect(() => {
         const loadUser = async () => {
-            const data = await getSelfUserCached();
-            setFormDataAddTask((prev) => ({
-                ...prev,
-                email: data.email,
-            }));
-        };
-        loadUser();
-    }, []);
+            const data = await getSelfUserCached()
+            setFormDataAddTask((prev) => ({ ...prev, email: data.email }))
+        }
+        loadUser()
+    }, [])
 
     const handleChangeAddMember = (e) => {
         setFormDataAddMember(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
+
     const handleChangeAddTask = (e) => {
         setFormDataAddTask(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
@@ -71,27 +71,19 @@ function ProjectPage() {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
-    
+
         try {
-            const payload = {
-                ...formDataAddTask,
-                priority: Number(formDataAddTask.priority),
-            }
-            console.log(payload)
+            const payload = { ...formDataAddTask, priority: Number(formDataAddTask.priority) }
             const response = await fetch('/api/taskCreate/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
             const data = await response.json()
-            console.log(data);
-
             if (response.ok) {
-                setButtonPopup(false);
-                await getSelfUserCached(true);
-                window.location.reload();
+                setButtonPopup(false)
+                await getSelfUserCached(true)
+                window.location.reload()
             } else {
                 setErrorPop(toErrorMessage(data, 'Failed to create task'))
             }
@@ -117,10 +109,7 @@ function ProjectPage() {
                     role: formDataAddMember.role,
                 })
             })
-
             const data = await response.json()
-            console.log(data)
-
             if (response.ok) {
                 setButtonPopupMember(false)
                 await getSelfUserCached(true)
@@ -147,7 +136,6 @@ function ProjectPage() {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
             })
-
             if (response.ok) {
                 setProjectMembers((prev) => prev.filter((member) => member.id !== projectMemberId))
             } else {
@@ -155,9 +143,7 @@ function ProjectPage() {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {
-                    // Keep fallback message when response has no JSON body.
-                }
+                } catch {}
                 setError(message)
             }
         } catch {
@@ -179,7 +165,6 @@ function ProjectPage() {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
             })
-
             if (response.ok) {
                 setProjectTasks((prev) => prev.filter((task) => task.id !== taskId))
             } else {
@@ -187,9 +172,7 @@ function ProjectPage() {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {
-                    // Keep fallback message when response has no JSON body.
-                }
+                } catch {}
                 setError(message)
             }
         } catch {
@@ -199,17 +182,47 @@ function ProjectPage() {
         }
     }
 
+    const handleDelete = async (projectId) => {
+        const confirmed = window.confirm('Delete this project permanently?')
+        if (!confirmed) return
+
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch(`/api/projects/${projectId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
+            if (response.ok) {
+                navigate('/projects/', { replace: true })
+            } else {
+                let message = 'Failed to delete project'
+                try {
+                    const data = await response.json()
+                    message = typeof data === 'string' ? data : JSON.stringify(data)
+                } catch {}
+                setError(message)
+            }
+        } catch {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            window.location.reload()
+        }
+    }
+
     useEffect(() => {
         const loadProject = async () => {
             try {
-                const [projectData, projectMembers, projectTasks] = await Promise.all([
+                const [projectData, members, tasks] = await Promise.all([
                     getProjectById(projectid),
                     getProjectMembersByProjectId(projectid),
                     getProjectTasksByProjectID(projectid)
                 ])
                 setProject(Array.isArray(projectData) ? (projectData[0] || null) : projectData)
-                setProjectMembers(Array.isArray(projectMembers) ? projectMembers : [])
-                setProjectTasks(Array.isArray(projectTasks) ? projectTasks : [])
+                setProjectMembers(Array.isArray(members) ? members : [])
+                setProjectTasks(Array.isArray(tasks) ? tasks : [])
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
@@ -225,200 +238,200 @@ function ProjectPage() {
             try {
                 const members = await getWorkspaceMembersByWorkspaceId(project.workspace.id)
                 setWorkspaceMembers(Array.isArray(members) ? members : [])
-            } catch {
-                // ...
-            }
+            } catch {}
         }
         loadWorkspaceMembers()
     }, [project])
 
     const projectMemberUserIds = new Set(
-        projectMembers
-            .map((member) => member?.user?.id)
-            .filter((id) => typeof id === 'number')
+        projectMembers.map((member) => member?.user?.id).filter((id) => typeof id === 'number')
     )
-
     const availableUsersToAdd = workspaceMembers
         .map((member) => member?.user)
         .filter((user) => user && typeof user.id === 'number' && !projectMemberUserIds.has(user.id))
 
-    const handleDelete = async (projectId) => {
-        const confirmed = window.confirm('Delete this project permanently?')
-        if (!confirmed) return
+    return (
+        <AppLayout user={user} onLogout={onLogout}>
+            <div className="flex flex-col gap-8 max-w-auto">
 
-        setLoading(true)
-        setError('')
+                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                        {error}
+                    </div>
+                )}
 
-        try {
-            const response = await fetch(`/api/projects/${projectId}/`, {
-                method: 'DELETE',
-                headers: getAuthHeaders(),
-            })
-            if (response.ok) {
-                    navigate('/projects/', { replace: true })
-            } else {
-                let message = 'Failed to delete project'
-                try {
-                    const data = await response.json()
-                    message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {
-                    // ...
-                }
-                setError(message)
-            }
-        } catch {
-            setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
-            window.location.reload()
-        }
-    }
-
-  return (
-    <div>
-        <main>
-        <button onClick={() => navigate('/home')}>Home</button>
-            {canManage && (
-                !editMode ? (
-                    <button onClick={() => setEditMode(true)}>Edit</button>
-                ) : (
+                {!loading && !error && project && (
                     <>
-                        <button onClick={() => handleDelete(project?.id)}>Delete</button>
-                        <button onClick={() => setEditMode(false)}>Done</button>
-                    </>
-                )
-            )}
-        {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-            {!loading && !error && (
-                !project ? (
-                    <p>No information about the Project.</p>
-                ) : (
-                    <>
-                        <h1><strong>Project: </strong> {project.name || '-'}</h1>
-                        <ul>
-                            <li><strong>Project id:</strong> {project.id || '-'}</li>
-                            <li><strong>Workspace:</strong> <Link to={`/workspaces/${project.workspace?.id}`}>{project.workspace?.name || '-'}</Link></li>
-                            <li><strong>Created by:</strong> <Link to={`/users/${project.owner?.id}`}>{[project.owner?.first_name, project.owner?.last_name].filter(Boolean).join(' ') || '-'}</Link></li>
-                            <li><strong>Created at:</strong> {project.created_at || '-'} . <strong>Due date:</strong> {project.due_date || 'to be defined'}</li>
-                            <li>
-                                <strong>Project members:</strong>
-                                {editMode && (
-                                    <button onClick={() => setButtonPopupMember(true)}>Add</button>
+                        <div className="flex items-center justify-between">
+                            <h1 className="text-2xl font-semibold text-white">{project.name}</h1>
+                            <div className="flex gap-2">
+                                {canManage && (
+                                    !editMode ? (
+                                        <Button variant="outline" action={() => setEditMode(true)}>Edit</Button>
+                                    ) : (
+                                        <>
+                                            <Button variant="outline" action={() => handleDelete(project.id)}>Delete</Button>
+                                            <Button variant="outline" action={() => setEditMode(false)}>Done</Button>
+                                        </>
+                                    )
                                 )}
-                                <br></br>
-                                {projectMembers.length > 0 ? (
-                                    <ul>
-                                        {projectMembers
-                                            .filter((member) => member?.user?.id !== project?.owner?.id)
-                                            .map((member) => (
-                                                <li key={member.id}>
-                                                    <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || 'No visible member'}</Link>
-                                                    {editMode && (
-                                                        <button onClick={() => handleRemoveMember(member.id)}>X</button>
-                                                    )}
-                                                </li>
-                                            ))}
-                                    </ul>
-                                ) : 'No visible members'}
-                            </li>
-                            <li>
-                                <strong>Project tasks: </strong>
-                                <button onClick={() => setButtonPopup(true)}>Add</button>
-                                <br></br>
-                                {projectTasks.length > 0 ? (
-                                    <ul>
-                                        {projectTasks.map((obj) => (
-                                            <li key={obj.id}>
-                                                <Link to={`/tasks/${obj.id}`}>{[obj.name] || 'Nameless tasks'}</Link>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <div className="flex gap-6 text-sm">
+                                <span className="text-gray-400">
+                                    Workspace: <Link to={`/workspaces/${project.workspace?.id}`} className="text-gray-300 hover:text-white transition-colors">{project.workspace?.name || '-'}</Link>
+                                </span>
+                                <span className="text-gray-400">
+                                    Owner: <Link to={`/users/${project.owner?.id}`} className="text-gray-300 hover:text-white transition-colors">{[project.owner?.first_name, project.owner?.last_name].filter(Boolean).join(' ') || '-'}</Link>
+                                </span>
+                            </div>
+                            <div className="flex gap-6 text-sm text-gray-400">
+                                <span>Created: {project.created_at || '-'}</span>
+                                <span>Due: {project.due_date || 'to be defined'}</span>
+                            </div>
+                            {project.description && (
+                                <p className="text-sm text-gray-400">{project.description}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Members</h3>
+                                {editMode && (
+                                    <Button variant="outline" action={() => setButtonPopupMember(true)}>Add</Button>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                {projectMembers.filter(m => m.user?.id !== project.owner?.id).length === 0 ? (
+                                    <p className="text-gray-600 text-sm">No members</p>
+                                ) : (
+                                    projectMembers
+                                        .filter(m => m.user?.id !== project.owner?.id)
+                                        .map(member => (
+                                            <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                                <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
+                                                    {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'}
+                                                </Link>
                                                 {editMode && (
-                                                    <button onClick={() => handleDeleteTask(obj.id)}>X</button>
+                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
                                                 )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : 'No visible tasks'}
-                            </li>
-                            <li> Project description: {project.description || 'No visible description'}</li>
-                        </ul>
+                                            </div>
+                                        ))
+                                )}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Tasks</h3>
+                                <Button variant="outline" action={() => setButtonPopup(true)}>Add</Button>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                {projectTasks.length === 0 ? (
+                                    <p className="text-gray-600 text-sm">No tasks</p>
+                                ) : (
+                                    projectTasks.map(task => (
+                                        <div key={task.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                            <Link to={`/tasks/${task.id}`} className="hover:text-white transition-colors">
+                                                {task.name || 'Unnamed task'}
+                                            </Link>
+                                            <div className="flex items-center gap-3">
+                                                <Priority priority={task.priority} />
+                                                {editMode && (
+                                                    <Button variant="inline" action={() => handleDeleteTask(task.id)}>Remove</Button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
                     </>
-      ))}
-      </main>
-        <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
-            <h3>Create Task</h3>
-            <form onSubmit={handleSubmitAddTask}>
-            {errorPop && <div className="error">{errorPop}</div>}
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Name"
-                    value={formDataAddTask.name}
-                    onChange={handleChangeAddTask}
-                    required
-                />
-                <textarea
-                    name="description"
-                    placeholder="Description"
-                    value={formDataAddTask.description}
-                    onChange={handleChangeAddTask}
-                    required
-                />
-                <select
-                    name="priority"
-                    value={formDataAddTask.priority}
-                    onChange={handleChangeAddTask}
-                    required
-                >
-                    <option value="0">Select priority</option>
-                    <option value="1">High</option>
-                    <option value="2">Medium</option>
-                    <option value="3">Low</option>
-                </select>
-                <input
-                    type="date"
-                    name="dueDate"
-                    value={formDataAddTask.dueDate}
-                    onChange={handleChangeAddTask}
-                    required
-                />
-                <div className="buttons">
-                    <button type="submit"> Add </button>
-                </div>
-            </form>
-        </Popup>
-        <Popup trigger={buttonPopupMember} setTrigger={setButtonPopupMember}>
-            <h3>Add Member</h3>
-            <form onSubmit={handleSubmitAddMember}>
-                {errorPopMember && <div className="error">{errorPopMember}</div>}
-                <select
-                    name="user_id"
-                    value={formDataAddMember.user_id}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="">Select user</option>
-                    {availableUsersToAdd.map((user) => (
-                        <option key={user.id} value={user.id}>
-                            {[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || `User ${user.id}`}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    name="role"
-                    value={formDataAddMember.role}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="member">member</option>
-                    <option value="admin">admin</option>
-                </select>
-                <div className="buttons">
-                    <button type="submit" disabled={availableUsersToAdd.length === 0}> Add </button>
-                </div>
-            </form>
-        </Popup>
-    </div>
-  )
+                )}
+            </div>
+
+            <Popup trigger={buttonPopup} setTrigger={setButtonPopup} title="Create Task">
+                <form onSubmit={handleSubmitAddTask} className="flex flex-col gap-3">
+                    {errorPop && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {errorPop}
+                        </div>
+                    )}
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Task name"
+                        value={formDataAddTask.name}
+                        onChange={handleChangeAddTask}
+                        required
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    />
+                    <textarea
+                        name="description"
+                        placeholder="Description"
+                        value={formDataAddTask.description}
+                        onChange={handleChangeAddTask}
+                        required
+                        rows={3}
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
+                    />
+                    <select
+                        name="priority"
+                        value={formDataAddTask.priority}
+                        onChange={handleChangeAddTask}
+                        required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    >
+                        <option value="0" className="bg-[#0f1623]">Select priority</option>
+                        <option value="1" className="bg-[#0f1623]">High</option>
+                        <option value="2" className="bg-[#0f1623]">Medium</option>
+                        <option value="3" className="bg-[#0f1623]">Low</option>
+                    </select>
+                    <input
+                        type="date"
+                        name="dueDate"
+                        value={formDataAddTask.dueDate}
+                        onChange={handleChangeAddTask}
+                        required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    />
+                    <div className="flex gap-2 mt-2">
+                        <Button type="submit" variant="submit">Add</Button>
+                    </div>
+                </form>
+            </Popup>
+
+            <Popup trigger={buttonPopupMember} setTrigger={setButtonPopupMember} title="Add Member">
+                <form onSubmit={handleSubmitAddMember} className="flex flex-col gap-3">
+                    {errorPopMember && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {errorPopMember}
+                        </div>
+                    )}
+                    <select
+                        name="user_id"
+                        value={formDataAddMember.user_id}
+                        onChange={handleChangeAddMember}
+                        required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    >
+                        <option value="" className="bg-[#0f1623]">Select user</option>
+                        {availableUsersToAdd.map(u => (
+                            <option key={u.id} value={u.id} className="bg-[#0f1623]">
+                                {[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email || `User ${u.id}`}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="flex gap-2 mt-2">
+                        <Button type="submit" variant="submit" disabled={availableUsersToAdd.length === 0}>Add</Button>
+                    </div>
+                </form>
+            </Popup>
+        </AppLayout>
+    )
 }
 
 export default ProjectPage

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile
+from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile, Chat, Message
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -117,9 +117,15 @@ class Enterprise_memberSerializer(serializers.HyperlinkedModelSerializer):
 
 class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
 	owner = UsersSerializer(many=False, read_only=True)
+	owner_id = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='owner',
+		write_only=True,
+		required=False,
+	)
 	class Meta:
 		model = Workspace
-		fields = ["id", "enterprise", "name", "owner", "workspace_members", "workspace_projects"]
+		fields = ["id", "enterprise", "name", "owner", "owner_id", "workspace_members", "workspace_projects"]
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
 		context = self.context or {}
@@ -360,6 +366,41 @@ class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
 			result["task"] = data.get("task")
 
 		return result
+
+class MessageSerializer(serializers.ModelSerializer):
+    sender = FileUserSerializer(read_only=True)
+
+    class Meta:
+        model = Message
+        fields = ['id', 'chat', 'sender', 'content', 'sent_at']
+        read_only_fields = ['id', 'sender', 'sent_at']
+
+class ChatSerializer(serializers.ModelSerializer):
+    other_user = serializers.SerializerMethodField()
+    last_message = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Chat
+        fields = ['id', 'other_user', 'last_message', 'created_at']
+
+    def get_other_user(self, obj):
+        request = self.context.get('request')
+        if not request:
+            return None
+        try:
+            me = Users.objects.get(auth_user=request.user)
+            other = obj.members.exclude(id=me.id).first()
+            if other:
+                return {'id': other.id, 'first_name': other.first_name, 'last_name': other.last_name}
+        except Users.DoesNotExist:
+            pass
+        return None
+
+    def get_last_message(self, obj):
+        msg = obj.messages.order_by('-sent_at').first()
+        if msg:
+            return {'content': msg.content, 'sent_at': str(msg.sent_at)}
+        return None
 
 class LoginRequestSerealizer(serializers.Serializer):
 	email = serializers.EmailField()

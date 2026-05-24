@@ -1,0 +1,162 @@
+/* ── Floating toggle ── */
+.chat-button {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 14px 20px;
+  border: none;
+  background: black;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ── Overlay ── */
+.chat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ── Window ── */
+.chat-window {
+  width: calc(100vw - 80px);
+  height: calc(100vh - 80px);
+  background: white;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid black;
+}
+
+/* ── Sidebar ── */
+.chat-sidebar {
+  width: 300px;
+  border-right: 1px solid black;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+}
+
+.sidebar-header {
+  height: 70px;
+  border-bottom: 1px solid black;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.chat-list {
+  padding: 10px;
+}
+
+.chat-item {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid black;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.chat-item.active {
+  background: black;
+  color: white;
+}
+
+/* ── Main area ── */
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  height: 70px;
+  border-bottom: 1px solid black;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  background: white;
+}
+
+.chat-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.close-btn {
+  border: 1px solid black;
+  background: white;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fafafa;
+}
+
+.message {
+  padding: 14px 18px;
+  max-width: 500px;
+  border: 1px solid black;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.message.user_to {
+  background: white;
+  color: black;
+  align-self: flex-start;
+}
+
+.message.user_us {
+  background: black;
+  color: white;
+  align-self: flex-end;
+}
+
+.chat-input {
+  height: 80px;
+  border-top: 1px solid black;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  background: white;
+}
+
+.chat-input input {
+  flex: 1;
+  height: 48px;
+  border: 1px solid black;
+  padding: 0 14px;
+  outline: none;
+  font-size: 14px;
+}
+
+.chat-input button {
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid black;
+  background: black;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}

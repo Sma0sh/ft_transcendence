@@ -1,9 +1,10 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin } from '@react-oauth/google'
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
-import '../index.css'
+import Button from "../components/layout/btn/Button"
+import LinkButton from "../components/layout/btn/Button_Link"
 
 function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const navigate = useNavigate()
@@ -41,12 +42,9 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
         if (data.token) {
           setToken(data.token, data.refresh)
         }
-
         if (data.user) {
-          const contextLists = await getUserContextLists(data.user.id)
           const sessionUser = {
             ...data.user,
-            contextLists,
             isSetup: true
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
@@ -91,54 +89,77 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
       }
 
       localStorage.setItem('user', JSON.stringify(data.user))
-      setUser(data.user)
+      if (data.user) {
+        const contextLists = await getUserContextLists(data.user.id)
+        const sessionUser = {
+          ...data.user,
+          contextLists,
+          isSetup: data.is_seted
+        }
+        localStorage.setItem('user', JSON.stringify(sessionUser))
+        saveCachedUser(sessionUser)
+        setUser(data.user)
+      }
       setIsAuthenticated(true)
-      navigate('/home')
-
+      setIsSetup(data.is_seted)
+       if (data.is_seted === true)
+        navigate('/home')
+      else
+        navigate('/post_register')
     } catch (err) {
       setError("Google login failed")
     }
   }
 
   return (
-    <div className="login-container">
-      <label>Login to OL'7</label>
-      <form onSubmit={handleSubmit}>
-        {error && <div className="error">{error}</div>}
-        <div>
+    <div className="min-h-screen bg-slate-800 flex items-center justify-center px-4">
+      <div className="w-full max-w-sm flex flex-col gap-6">
+
+        <h1 className="text-2xl font-semibold text-white text-center">
+          Login to OL'7
+        </h1>
+
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
           <input
             type="text"
             name="email"
-            placeholder='email'
+            placeholder="Email"
             value={formData.email}
             onChange={handleChange}
-            required />
-        </div>
-        <div>
+            required
+            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+          />
+
           <input
             type="password"
             name="password"
-            placeholder='password'
+            placeholder="Password"
             value={formData.password}
             onChange={handleChange}
-            required />
-        </div>
+            required
+            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+          />
 
-        <GoogleLogin
-          onSuccess={handleGoogleLogin}
-          onError={() => console.log("Login failed")}
-        />
-        
-        <div className="forgot-pass">
-						<span>
-						  <a href="/forgot_password">Forgot Password?</a>
-						</span>
-				</div>
+          <p className="text-right">
+            <LinkButton href="/forgot_password" variant="inline">Forgot Password?</LinkButton>
+          </p>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Signing In...' : 'Sign In'}
-        </button>
-      </form>
+          <GoogleLogin
+            onSuccess={handleGoogleLogin}
+            onError={() => console.log("Login failed")}
+          />
+
+          <Button type="submit" disabled={loading} variant="submit">{loading ? 'Signing In...' : 'Sign In'}</Button>
+
+        </form>
+      </div>
     </div>
   )
 }

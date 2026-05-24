@@ -1,10 +1,11 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached, getValueFromLink} from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import { Popup } from '../components/layout/popup/Popup'
+import AppLayout from '../components/layout/app/App_layout'
+import Button from '../components/layout/btn/Button'
 
-
-function WorkspacePage() {
+function WorkspacePage({ user, onLogout }) {
     const navigate = useNavigate()
     const [workspace, setWorkspace] = useState(null)
     const [workspaceMembers, setWorkspaceMembers] = useState([])
@@ -14,8 +15,6 @@ function WorkspacePage() {
     const [error, setError] = useState('')
     const { workspaceid } = useParams()
     const [buttonPopup, setButtonPopup] = useState(false)
-    const [buttonEdit, setButtonEdit] = useState(false)
-    const [buttonDelete, setButtonDelete] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
@@ -66,7 +65,6 @@ function WorkspacePage() {
         loadWorkspace()
     }, [])
 
-
     const handleChangeAddProject = (e) => {
         setFormDataAddProject(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
@@ -104,11 +102,10 @@ function WorkspacePage() {
         e.preventDefault()
         setErrorPopMember('')
         const payload = {
-                    workspace_id: Number(workspaceid),
-                    user_id: Number(formDataAddMember.user_id),
-                    role: formDataAddMember.role
-                }
-        console.log(payload)
+            workspace_id: Number(workspaceid),
+            user_id: Number(formDataAddMember.user_id),
+            role: formDataAddMember.role
+        }
         try {
             const response = await fetch(`/api/workspace_members/`, {
                 method: 'POST',
@@ -116,7 +113,6 @@ function WorkspacePage() {
                 body: JSON.stringify(payload)
             })
             const data = await response.json()
-            console.log(data)
             if (response.ok) {
                 setButtonPopupMember(false)
                 await getSelfUserCached(true)
@@ -130,7 +126,7 @@ function WorkspacePage() {
         }
     }
 
-     const handleRemoveMember = async (workspaceMemberId) => {
+    const handleRemoveMember = async (workspaceMemberId) => {
         const confirmed = window.confirm('Remove this user from the workspace?')
         if (!confirmed) return
 
@@ -142,7 +138,6 @@ function WorkspacePage() {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
             })
-
             if (response.ok) {
                 setWorkspaceMembers((prev) => prev.filter((member) => member.id !== workspaceMemberId))
             } else {
@@ -150,16 +145,14 @@ function WorkspacePage() {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {
-                    // Keep fallback message when response has no JSON body.
-                }
+                } catch {}
                 setError(message)
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload();
+            window.location.reload()
         }
     }
 
@@ -175,17 +168,14 @@ function WorkspacePage() {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
             })
-
             if (response.ok) {
-                setWorkspaceProjects((prev) => prev.filter((project) => project.id !== projectId)) 
+                setWorkspaceProjects((prev) => prev.filter((project) => project.id !== projectId))
             } else {
                 let message = 'Failed to delete project'
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {
-                    // Keep fallback message when response has no JSON body.
-                }
+                } catch {}
                 setError(message)
             }
         } catch {
@@ -209,15 +199,13 @@ function WorkspacePage() {
                 headers: getAuthHeaders(),
             })
             if (response.ok) {
-                    navigate('/workspaces/', { replace: true })
+                navigate('/workspaces/', { replace: true })
             } else {
                 let message = 'Failed to delete workspace'
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {
-                    // Keep fallback message when response has no JSON body.
-                }
+                } catch {}
                 setError(message)
             }
         } catch {
@@ -229,21 +217,16 @@ function WorkspacePage() {
     }
 
     useEffect(() => {
-    const loadEnterpriseMembers = async () => {
-        try {
-            if (!currentUser?.enterprise?.id) return
-
-            const members = await getEnterpriseMembersByEnterpriseId(
-                currentUser.enterprise.id
-            )
-
-            setEnterpriseMembers(Array.isArray(members) ? members : [])
-        } catch (err) {
-            console.error(err)
+        const loadEnterpriseMembers = async () => {
+            try {
+                if (!currentUser?.enterprise?.id) return
+                const members = await getEnterpriseMembersByEnterpriseId(currentUser.enterprise.id)
+                setEnterpriseMembers(Array.isArray(members) ? members : [])
+            } catch (err) {
+                console.error(err)
+            }
         }
-    }
-
-    loadEnterpriseMembers()
+        loadEnterpriseMembers()
     }, [workspace])
 
     const workspaceMemberUserIds = new Set(workspaceMembers.map(m => m.user?.id))
@@ -251,137 +234,168 @@ function WorkspacePage() {
         .map((member) => member?.user)
         .filter((user) => user && typeof user.id === 'number' && !workspaceMemberUserIds.has(user.id))
 
-return (
-    <div>
-        <main>
-            <button onClick={() => navigate('/home')}>Home</button>
-            <button onClick={() => navigate(`/workspaces/${workspace.id}/files`)}>File share</button>
-            {canManage && (
-                !editMode ? (
-                    <button onClick={() => setEditMode(true)}>Edit</button>
-                ) : (
-                    <>
-                        <button onClick={() => handleDelete(workspace?.id)}>Delete</button>
-                        <button onClick={() => setEditMode(false)}>Done</button>
-                    </>
-                )
-            )}
-            {loading && <p>Loading...</p>}
-                {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-                {!loading && !error && (
-                    !workspace ? (
-                        <p>No information about the workspace.</p>
-                    ) : (
-                        <ul>
-                            <h1><strong>workspace name</strong> {workspace.name || '-'}</h1>
-                            <strong>Workspace </strong> {workspace.id || '-'}
-                            <li>
-                                <strong>Workspace owner</strong> {<Link to={`/users/${workspace.owner?.id}`}>{[workspace.owner?.first_name, workspace.owner?.last_name].filter(Boolean).join(' ') || '-'}</Link>}<br></br>
-                                <strong>Members: </strong>
-                                {editMode && (
-                                    <button onClick={() => setButtonPopupMember(true)}>Add</button>
-                                )}
-                                <br></br>
-                                {workspaceMembers.length > 0 ? (
-                                    <ul>
-                                        {workspaceMembers
-                                            .filter((member) => member?.user?.id !== workspace?.owner?.id)
-                                            .map((member) => (
-                                            <li key={member.id}>
-                                                <Link to={`/users/${member.user?.id}`}>{[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}</Link>
-                                                    {canManage && editMode && (
-                                                        <button onClick={() => handleRemoveMember(member.id)}>X</button>
-                                                    )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : '-'}
+    return (
+        <AppLayout user={user} onLogout={onLogout}>
+            <div className="flex flex-col gap-8 max-w-auto">
 
-                                <strong>Projects: </strong>
-                                {editMode && (
-                                    <button onClick={() => setButtonPopup(true)}>Add</button>
-                                )}<br></br>
-                                {workspaceProjects.length > 0 ? (
-                                    <ul>
-                                        {workspaceProjects.map((project) => (
-                                            <li key={project.id}>
-                                                <Link to={`/projects/${project.id}`}>{project.name || '-'}</Link>
-                                                {editMode && (
-                                                    <button onClick={() => handleDeleteProject(project.id)}>X</button>
-                                                )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : '-'}
-                            </li>
-                        </ul>
+                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                        {error}
+                    </div>
+                )}
+
+                {!loading && !error && workspace && (
+                    <>
+                        <div className="flex items-center justify-between">
+                            <h1 className="text-2xl font-semibold text-white">{workspace.name}</h1>
+                            <div className="flex gap-2">
+                                <Button variant="outline" action={() => navigate(`/workspaces/${workspace.id}/files`)}>Files</Button>
+                                {canManage && (
+                                    !editMode ? (
+                                        <Button variant="outline" action={() => setEditMode(true)}>Edit</Button>
+                                    ) : (
+                                        <>
+                                            <Button variant="outline" action={() => handleDelete(workspace.id)}>Delete</Button>
+                                            <Button variant="outline" action={() => setEditMode(false)}>Done</Button>
+                                        </>
                                     )
-                            )}
-      </main>
-        <Popup trigger={buttonPopup} setTrigger={setButtonPopup}>
-            <h3>Create project</h3>
-            <form onSubmit={handleSubmitAddProject}>
-            {errorPop && <div className="error">{errorPop}</div>}
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Name"
-                    value={formDataAddProject.name}
-                    onChange={handleChangeAddProject}
-                    required
-                />
-                <textarea
-                    name="description"
-                    placeholder="Description"
-                    value={formDataAddProject.description}
-                    onChange={handleChangeAddProject}
-                    required
-                />
-                <input
-                    type="date"
-                    name="due_date"
-                    value={formDataAddProject.due_date}
-                    onChange={handleChangeAddProject}
-                    required
-                />
-                <div className="buttons">
-                    <button type="submit"> Add </button>
-                </div>
-            </form>
-        </Popup>
-        <Popup trigger={buttonPopupMember} setTrigger={setButtonPopupMember}>
-            <h3>Add Member</h3>
-            <form onSubmit={handleSubmitAddMember}>
-                {errorPopMember && <div className="error">{errorPopMember}</div>}
-                <select
-                    name="user_id"
-                    value={formDataAddMember.user_id}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="">Select user</option>
-                    {availableUsersToAdd.map((user) => (
-                        <option key={user.id} value={user.id}>
-                            {[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || `User ${user.id}`}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    name="role"
-                    value={formDataAddMember.role}
-                    onChange={handleChangeAddMember}
-                    required
-                >
-                    <option value="member">member</option>
-                    <option value="admin">admin</option>
-                </select>
-                <div className="buttons">
-                    <button type="submit" disabled={availableUsersToAdd.length === 0}> Add </button>
-                </div>
-            </form>
-        </Popup>
-    </div>
-  )
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <span className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Owner</span>
+                            <Link
+                                to={`/users/${workspace.owner?.id}`}
+                                className="text-sm text-gray-300 hover:text-white transition-colors"
+                            >
+                                {[workspace.owner?.first_name, workspace.owner?.last_name].filter(Boolean).join(' ') || '-'}
+                            </Link>
+                        </div>
+
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Members</h3>
+                                {canManage && editMode && (
+                                    <Button variant="outline" action={() => setButtonPopupMember(true)}>Add</Button>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                {workspaceMembers.filter(m => m.user?.id !== workspace.owner?.id).length === 0 ? (
+                                    <p className="text-gray-600 text-sm">No members</p>
+                                ) : (
+                                    workspaceMembers
+                                        .filter(m => m.user?.id !== workspace.owner?.id)
+                                        .map(member => (
+                                            <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                                <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
+                                                    {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}
+                                                </Link>
+                                                {canManage && editMode && (
+                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
+                                                )}
+                                            </div>
+                                        ))
+                                )}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Projects</h3>
+                                {editMode && (
+                                    <Button variant="outline" action={() => setButtonPopup(true)}>Add</Button>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                {workspaceProjects.length === 0 ? (
+                                    <p className="text-gray-600 text-sm">No projects</p>
+                                ) : (
+                                    workspaceProjects.map(project => (
+                                        <div key={project.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                            <Link to={`/projects/${project.id}`} className="hover:text-white transition-colors">
+                                                {project.name || '-'}
+                                            </Link>
+                                            {editMode && (
+                                                <Button variant="inline" action={() => handleDeleteProject(project.id)}>Remove</Button>
+                                            )}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    </>
+                )}
+            </div>
+
+            <Popup trigger={buttonPopup} setTrigger={setButtonPopup} title="Create Project">
+                <form onSubmit={handleSubmitAddProject} className="flex flex-col gap-3">
+                    {errorPop && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {errorPop}
+                        </div>
+                    )}
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Project name"
+                        value={formDataAddProject.name}
+                        onChange={handleChangeAddProject}
+                        required
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    />
+                    <textarea
+                        name="description"
+                        placeholder="Description"
+                        value={formDataAddProject.description}
+                        onChange={handleChangeAddProject}
+                        required
+                        rows={3}
+                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
+                    />
+                    <input
+                        type="date"
+                        name="due_date"
+                        value={formDataAddProject.due_date}
+                        onChange={handleChangeAddProject}
+                        required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    />
+                    <div className="flex gap-2 mt-2">
+                        <Button type="submit" variant="submit">Add</Button>
+                    </div>
+                </form>
+            </Popup>
+
+            <Popup trigger={buttonPopupMember} setTrigger={setButtonPopupMember} title="Add Member">
+                <form onSubmit={handleSubmitAddMember} className="flex flex-col gap-3">
+                    {errorPopMember && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {errorPopMember}
+                        </div>
+                    )}
+                    <select
+                        name="user_id"
+                        value={formDataAddMember.user_id}
+                        onChange={handleChangeAddMember}
+                        required
+                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                    >
+                        <option value="" className="bg-[#0f1623]">Select user</option>
+                        {availableUsersToAdd.map(u => (
+                            <option key={u.id} value={u.id} className="bg-[#0f1623]">
+                                {[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email || `User ${u.id}`}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="flex gap-2 mt-2">
+                        <Button type="submit" variant="submit" disabled={availableUsersToAdd.length === 0}>Add</Button>
+                    </div>
+                </form>
+            </Popup>
+        </AppLayout>
+    )
 }
 
 export default WorkspacePage
