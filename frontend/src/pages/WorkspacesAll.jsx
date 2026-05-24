@@ -118,11 +118,9 @@ function AllWorkspacesPage({ user, onLogout }) {
         <>
             <main>
             <div>
-                <h1>Welcome to all workspaces page</h1>
-                {user && <p>Logged in as: <strong>{[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email}</strong></p>}
-                <button onClick={handleLogout}>Logout</button>
-                <h2>Go back home</h2>
                 <button onClick={() => navigate('/home')}>Home</button>
+                <h1>Welcome to all workspaces page</h1>
+                
                 {loading && <p>Loading...</p>}
                 {error && <p style={{ color: 'red' }}>Error: {error}</p>}
                 {!loading && !error && (

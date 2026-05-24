@@ -117,9 +117,15 @@ class Enterprise_memberSerializer(serializers.HyperlinkedModelSerializer):
 
 class WorkspaceSerializer(serializers.HyperlinkedModelSerializer):
 	owner = UsersSerializer(many=False, read_only=True)
+	owner_id = serializers.PrimaryKeyRelatedField(
+		queryset=Users.objects.all(),
+		source='owner',
+		write_only=True,
+		required=False,
+	)
 	class Meta:
 		model = Workspace
-		fields = ["id", "enterprise", "name", "owner", "workspace_members", "workspace_projects"]
+		fields = ["id", "enterprise", "name", "owner", "owner_id", "workspace_members", "workspace_projects"]
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
 		context = self.context or {}
