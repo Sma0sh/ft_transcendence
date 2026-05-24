@@ -1,3 +1,4 @@
+import Priority from "../components/layout/priority/Priority";
 
 const API_BASE = '/api'
 const USER_CACHE_KEY = 'selfUserCache'
@@ -510,6 +511,7 @@ export const getUserContextLists = async (userId) => {
           enterpriseId: typeof workspace === 'object'
             ? extractId(workspace?.enterprise)
             : null,
+          priority: obj?.priority ?? null,
         }
       })
       .filter((item) => item.id && allowedProjectIds.has(item.projectId))
