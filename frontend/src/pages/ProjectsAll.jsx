@@ -105,11 +105,8 @@ function AllProjectsPage({ user, onLogout }) {
     return (
         <>
             <main>
-            <div>
+            <div><button onClick={() => navigate('/home')}>Home</button>
                 <h1>Welcome to all projects page</h1>
-                {user && <p>Logged in as: <strong>{[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email}</strong></p>}
-                <h2>Go back home</h2>
-                <button onClick={() => navigate('/home')}>Home</button>
                 {loading && <p>Loading...</p>}
                 {error && <p style={{ color: 'red' }}>Error: {error}</p>}
                 {!loading && !error && (

@@ -42,12 +42,9 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
         if (data.token) {
           setToken(data.token, data.refresh)
         }
-
         if (data.user) {
-          const contextLists = await getUserContextLists(data.user.id)
           const sessionUser = {
             ...data.user,
-            contextLists,
             isSetup: true
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
@@ -109,7 +106,6 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
         navigate('/home')
       else
         navigate('/post_register')
-
     } catch (err) {
       setError("Google login failed")
     }
