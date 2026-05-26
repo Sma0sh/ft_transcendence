@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { buildWebSocketURL } from "../../../services/websocket.service"
+import { IconCloudFog } from '@tabler/icons-react'
+import { getUserById } from "../../../services/api.service"
 import Button from "../btn/Button"
 
 const authHeader = () => ({
@@ -41,6 +43,23 @@ async function apiFetchEnterpriseUsers() {
     const members = Array.isArray(data) ? data : (data.results ?? [])
     const currentId = JSON.parse(localStorage.getItem('user') || 'null')?.id
     return members.map(m => m.user).filter(u => u && u.id !== currentId)
+}
+
+function status(last_seen)
+{
+    if (!last_seen)
+        return (
+            <IconCloudFog size={16} className="text-gray-500" />
+    )
+
+    const lastSeen = new Date(last_seen).getTime()
+    const dif = (Date.now() - lastSeen) < 60 * 1000 // 1 mind diff bettwen last time on website and rigth now
+
+    return (
+        <IconCloudFog size={16} className={`${
+                dif ? "text-green-500" : "text-gray-500"
+            }`} />
+    )
 }
 
 function chatDisplayName(chat) {
@@ -118,6 +137,7 @@ function ChatWidget() {
     const handleSelectUser = async (user) => {
         setPicking(false)
         const chat = await apiStartChat(user.id)
+        console.log(chat)
         if (!chat) return
         setChats(prev => prev.some(c => c.id === chat.id) ? prev : [chat, ...prev])
         setSelectedChat(chat)
@@ -190,10 +210,11 @@ function ChatWidget() {
                                         {enterpriseUsers.map(user => (
                                             <button
                                                 key={user.id}
-                                                className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                                                className="w-full flex items-center gap-2 text-left px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
                                                 onClick={() => { handleSelectUser(user); setSidebarVisible(false) }}
                                             >
-                                                {userDisplayName(user)}
+                                                <span>{userDisplayName(user)}</span>
+                                                {status(user.last_seen)}
                                             </button>
                                         ))}
                                     </>
@@ -208,13 +229,14 @@ function ChatWidget() {
                                             <button
                                                 key={chat.id}
                                                 onClick={() => { setSelectedChat(chat); setSidebarVisible(false) }}
-                                                className={`w-full text-left px-3 py-2 text-xs transition-colors ${
+                                                className={`w-full flex items-center gap-2 text-left px-3 py-2 text-xs transition-colors ${
                                                     selectedChat?.id === chat.id
                                                         ? 'bg-indigo-500/20 text-indigo-300'
                                                         : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                                                 }`}
                                             >
-                                                {chatDisplayName(chat)}
+                                                <span>{chatDisplayName(chat)}</span>
+                                                {status(chat.other_user.last_seen)}
                                             </button>
                                         ))}
                                     </>
@@ -234,8 +256,19 @@ function ChatWidget() {
 
                     <div className="flex-1 flex flex-col overflow-hidden">
                         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700">
-                            <h3 className="text-slate-100 text-sm font-medium truncate">
-                            {selectedChat ? chatDisplayName(selectedChat) : 'Select a chat'}
+                            <h3 className="text-slate-100 text-sm font-medium truncate w-full flex items-center justify-between">
+                                {selectedChat ? (
+                                    <>
+
+                                        <span className="truncate">
+                                            {chatDisplayName(selectedChat)}
+                                        </span>
+                                        {status(selectedChat.other_user.last_seen)}
+
+                                    </>
+                                    ) : (
+                                        "Select a chat"
+                                    )}
                             </h3>
 
                             <button
