@@ -8,6 +8,9 @@ import LinkButton from "../components/layout/btn/Button_Link"
 
 function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const navigate = useNavigate()
+  const [requires2FA, setRequires2FA] = useState(false)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [pendingEmail, setPendingEmail] = useState('')
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -38,7 +41,11 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
 
       const data = await response.json()
       if (response.ok) {
-        // Save token from response
+        if (data.requires_2fa) {
+          setRequires2FA(true)
+          setPendingEmail(data.email)
+          return
+        }
         if (data.token) {
           setToken(data.token, data.refresh)
         }
@@ -63,6 +70,47 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
       setLoading(false)
     }
   }
+
+const handleVerify2FA = async (e) => {
+  e.preventDefault()
+  setLoading(true)
+  setError('')
+  try {
+    const response = await fetch('/api/verify-login-code/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: pendingEmail,
+        code: verificationCode
+      })
+    })
+    const data = await response.json()
+    if (response.ok) {
+      setToken(data.token, data.refresh)
+      const sessionUser = {
+        ...data.user,
+        isSetup: true
+      }
+      localStorage.setItem(
+        'user',
+        JSON.stringify(sessionUser)
+      )
+      saveCachedUser(sessionUser)
+      setUser(sessionUser)
+      setIsAuthenticated(true)
+      setIsSetup(true)
+      navigate('/home')
+    } else {
+      setError(data.error || 'Verification failed')
+    }
+  } catch (err) {
+    setError('Network error')
+  } finally {
+    setLoading(false)
+  }
+}
 
   const handleGoogleLogin = async (credentialResponse) => {
     try {
@@ -124,7 +172,10 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
             {error}
           </div>
         )}
+        {
+          !requires2FA ? (
 
+        
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
           <input
@@ -156,9 +207,30 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
             onError={() => console.log("Login failed")}
           />
 
-          <Button type="submit" disabled={loading} variant="submit">{loading ? 'Signing In...' : 'Sign In'}</Button>
+          <button type="submit" disabled={loading} className="bg-white text-black py-2 rounded-lg">
+          {loading ? "Logging..." : "Login"}
+          </button>
 
         </form>
+        ) : (
+
+        <form onSubmit={handleVerify2FA} className="flex flex-col gap-4">
+          <p className="text-white text-sm text-center">
+            Enter the verification code sent to your email
+          </p>
+          <input
+            type="text"
+            placeholder="123456"
+            value={verificationCode}
+            onChange={(e) => setVerificationCode(e.target.value)}
+            required
+          />
+          <Button type="submit">
+            {loading ? 'Verifying...' : 'Verify Code'}
+          </Button>
+        </form>
+          )
+        }
       </div>
     </div>
   )

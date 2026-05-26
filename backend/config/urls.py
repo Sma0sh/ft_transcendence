@@ -26,7 +26,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include('webapp.urls')),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
-    path("api/", include("webapp.urls")),
 
     #documentation for client (api_key)
     path("api/schema/public/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_public", custom_settings={'TITLE': 'Public API', 'DESCRIPTION': 'Public endpoints only'}), name='schema_public'),
