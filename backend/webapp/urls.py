@@ -24,6 +24,7 @@ urlpatterns = [
     
     #login
     path("login/", login_views.login, name="login"),
+    path("verify-login-code/", login_views.verify_login_code, name="verify_login_code"),
     path("google-login/", GoogleLoginView.as_view(), name="google-login"),
     #register
     path("register/", register_views.register, name="register"),
