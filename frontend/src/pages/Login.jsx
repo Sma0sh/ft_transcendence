@@ -208,7 +208,7 @@ const handleVerify2FA = async (e) => {
           />
 
           <button type="submit" disabled={loading} className="bg-white text-black py-2 rounded-lg">
-          {loading ? "Verifying..." : "Verify"}
+          {loading ? "Logging..." : "Login"}
           </button>
 
         </form>
