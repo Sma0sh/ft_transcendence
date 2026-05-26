@@ -119,6 +119,20 @@ function App() {
       setIsAuthenticated(true)
     }
     setIsAuthReady(true)
+
+    const interval = setInterval(() => {
+      const token = getToken()
+      if (!token) return
+
+      fetch('/api/heartbeat/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+    }, 30000)
+
+    return () => clearInterval(interval)
   }, [])
 
   useAuthToken(isAuthenticated, handleExpired)

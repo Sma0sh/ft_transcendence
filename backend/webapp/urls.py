@@ -1,8 +1,7 @@
 from django.urls import path, include
 from rest_framework import routers
 from rest_framework_simplejwt.views import TokenRefreshView
-from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views, WorkspaceFileViewSet, TaskFileViewSet
-from webapp.views import chat_views
+from webapp.views import users_views, workspaces_views, projects_view, task_view, enterprise_views, login_views, register_views, forgot_views, WorkspaceFileViewSet, TaskFileViewSet, chat_views, heart_beat
 from webapp.views.google_register import GoogleLoginView
 
 router = routers.DefaultRouter()
@@ -49,4 +48,6 @@ urlpatterns = [
     path("chats/", chat_views.chats, name="chats"),
     path("chats/<int:chat_id>/messages/", chat_views.chat_messages, name="chat-messages"),
     path("chat/send/", chat_views.send_message, name="chat-send"),
+    #heart_beat
+    path("heartbeat/", heart_beat.heartbeat, name="heartBeat"),
 ]
