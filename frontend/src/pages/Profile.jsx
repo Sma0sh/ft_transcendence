@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks} from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
 import Priority from '../components/layout/priority/Priority';
+
 function Profile({ user, onLogout }){
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)

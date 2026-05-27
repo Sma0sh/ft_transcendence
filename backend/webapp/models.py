@@ -19,6 +19,7 @@ class Users(models.Model):
     login_attempts = models.IntegerField(default=0)
     is_google_user = models.BooleanField(default=False)
     # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
+    last_seen = models.DateTimeField(null=True, blank=True)
 
 class Enterprise(models.Model): #to discuss
     name = models.CharField(max_length=50, null=False, default='nonexisting')
@@ -91,7 +92,7 @@ class Task(models.Model):
         ('in_progress', 'In Progress'),
         ('done', 'Done')
     ], default='todo')
-    priority = models.IntegerField(default=0) #TODO define limit of priority
+    priority = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)

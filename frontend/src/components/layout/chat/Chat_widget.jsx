@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react"
-import "./Chat.css"
 import { buildWebSocketURL } from "../../../services/websocket.service"
+import { IconCloudFog } from '@tabler/icons-react'
+import { getUserById } from "../../../services/api.service"
+import Button from "../btn/Button"
 
 const authHeader = () => ({
     Authorization: `Bearer ${localStorage.getItem('authToken')}`,
@@ -43,6 +45,23 @@ async function apiFetchEnterpriseUsers() {
     return members.map(m => m.user).filter(u => u && u.id !== currentId)
 }
 
+function status(last_seen)
+{
+    if (!last_seen)
+        return (
+            <IconCloudFog size={16} className="text-gray-500" />
+    )
+
+    const lastSeen = new Date(last_seen).getTime()
+    const dif = (Date.now() - lastSeen) < 60 * 1000 // 1 mind diff bettwen last time on website and rigth now
+
+    return (
+        <IconCloudFog size={16} className={`${
+                dif ? "text-green-500" : "text-gray-500"
+            }`} />
+    )
+}
+
 function chatDisplayName(chat) {
     if (!chat?.other_user) return `Chat ${chat?.id ?? ''}`
     const { first_name, last_name } = chat.other_user
@@ -62,6 +81,7 @@ function ChatWidget() {
     const [picking, setPicking] = useState(false)
     const [enterpriseUsers, setEnterpriseUsers] = useState([])
     const [usersLoading, setUsersLoading] = useState(false)
+    const [sidebarVisible, setSidebarVisible] = useState(false)
     const currentUserId = useRef(null)
     const socketRef = useRef(null)
     const bottomRef = useRef(null)
@@ -117,6 +137,7 @@ function ChatWidget() {
     const handleSelectUser = async (user) => {
         setPicking(false)
         const chat = await apiStartChat(user.id)
+        console.log(chat)
         if (!chat) return
         setChats(prev => prev.some(c => c.id === chat.id) ? prev : [chat, ...prev])
         setSelectedChat(chat)
@@ -138,110 +159,174 @@ function ChatWidget() {
 
     if (!open) {
         return (
-            <button className="chat-button" onClick={() => setOpen(true)}>
-                Chat
-            </button>
+            <div className="fixed right-6 bottom-24 px-4 py-2 text-sm rounded-xl">
+                <button 
+                    onClick={() => setOpen(true)}
+                    className="bg-indigo-700 hover:bg-indigo-900 text-white px-6 py-3 rounded-xl shadow-lg text-base font-medium transition-colors"
+                >
+                    Chat
+                </button>
+            </div>
         )
     }
 
     return (
-        <div className="chat-overlay">
-            <div className="chat-window">
+        <>
+            <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setOpen(false)} />
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
+                <div className="flex w-full h-full max-w-7xl max-h-[85vh] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden relative">
 
-                <div className="chat-sidebar">
-                    <div className="sidebar-header" style={{ justifyContent: 'space-between' }}>
-                        <span>Chats</span>
-                        <button
-                            onClick={handleOpenPicker}
-                            style={{ background: 'none', border: '1px solid black', width: 28, height: 28, cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            title="New chat"
-                        >
-                            +
-                        </button>
+                    <div 
+                        className={` flex-col shrink-0 border-r border-slate-700 bg-slate-900 transition-all duration-300 overflow-hidden ${sidebarVisible ? 'w-48' : 'w-0 border-r-0'} 
+                        md:w-48 md:flex md:border-r`}
+                    >
+                        <div className="w-48">
+                            <div className="flex items-center justify-between px-3 py-3 border-b border-slate-700">
+                                <span className="text-slate-100 text-sm font-medium">Chats</span>
+
+                                <button
+                                    onClick={handleOpenPicker}
+                                    className="w-7 h-7 flex items-center justify-center rounded border border-slate-600 text-slate-400 hover:text-white hover:border-slate-400 transition-colors text-lg"
+                                >
+                                    +
+                                </button>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto">
+                                {picking ? (
+                                    <>
+                                        <div className="flex items-center justify-between px-3 py-2 border-b border-slate-700">
+                                            <span className="text-xs font-semibold text-slate-300">New chat</span>
+
+                                            <button
+                                            onClick={() => setPicking(false)}
+                                            className="text-slate-500 hover:text-slate-300 text-xs transition-colors"
+                                            >✕</button>
+                                        </div>
+                                        {usersLoading && <p className="px-3 py-3 text-xs text-slate-500">Loading…</p>}
+                                        {!usersLoading && enterpriseUsers.length === 0 && (
+                                            <p className="px-3 py-3 text-xs text-slate-500">No users found.</p>
+                                        )}
+                                        {enterpriseUsers.map(user => (
+                                            <button
+                                                key={user.id}
+                                                className="w-full flex items-center gap-2 text-left px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                                                onClick={() => { handleSelectUser(user); setSidebarVisible(false) }}
+                                            >
+                                                <span>{userDisplayName(user)}</span>
+                                                {status(user.last_seen)}
+                                            </button>
+                                        ))}
+                                    </>
+                                ) : (
+                                    <>
+                                        {chats.length === 0 && (
+                                            <p className="px-3 py-3 text-xs text-slate-500">
+                                                No chats yet. Press <strong>+</strong> to start one.
+                                            </p>
+                                        )}
+                                        {chats.map(chat => (
+                                            <button
+                                                key={chat.id}
+                                                onClick={() => { setSelectedChat(chat); setSidebarVisible(false) }}
+                                                className={`w-full flex items-center gap-2 text-left px-3 py-2 text-xs transition-colors ${
+                                                    selectedChat?.id === chat.id
+                                                        ? 'bg-indigo-500/20 text-indigo-300'
+                                                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                                }`}
+                                            >
+                                                <span>{chatDisplayName(chat)}</span>
+                                                {status(chat.other_user.last_seen)}
+                                            </button>
+                                        ))}
+                                    </>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="chat-list">
-                        {picking ? (
-                            <>
-                                <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <span style={{ fontSize: 13, fontWeight: 600 }}>New chat</span>
-                                    <button onClick={() => setPicking(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#666' }}>✕</button>
-                                </div>
-                                {usersLoading && <p style={{ padding: '12px', fontSize: '13px', color: '#888' }}>Loading…</p>}
-                                {!usersLoading && enterpriseUsers.length === 0 && (
-                                    <p style={{ padding: '12px', fontSize: '13px', color: '#888' }}>No users found.</p>
-                                )}
-                                {enterpriseUsers.map(user => (
-                                    <button
-                                        key={user.id}
-                                        className="chat-item"
-                                        onClick={() => handleSelectUser(user)}
+                    
+                    <button
+                        onClick={() => setSidebarVisible(!sidebarVisible)}
+                        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white transition-all duration-300 rounded-r-lg px-1 py-3 text-xs md:hidden"
+                        style={{ left: sidebarVisible ? '192px' : '0px' }}
+                    >
+                        {sidebarVisible ? '‹' : '›'}
+                    </button>
+
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700">
+                            <h3 className="text-slate-100 text-sm font-medium truncate w-full flex items-center justify-between">
+                                {selectedChat ? (
+                                    <>
+
+                                        <span className="truncate">
+                                            {chatDisplayName(selectedChat)}
+                                        </span>
+                                        {status(selectedChat.other_user.last_seen)}
+
+                                    </>
+                                    ) : (
+                                        "Select a chat"
+                                    )}
+                            </h3>
+
+                            <button
+                                className="text-slate-500 hover:text-slate-300 text-sm transition-colors ml-2"
+                                onClick={() => setOpen(false)}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-2">
+                            {!selectedChat && (
+                                <p className="text-slate-500 text-sm m-auto text-center">
+                                    Press <strong>›</strong> to select a conversation.
+                                </p>
+                            )}
+                            {messages.map((msg, i) => {
+                                const isMe = msg.sender?.id === currentUserId.current
+
+                                return (
+                                    <div
+                                        key={msg.id ?? i}
+                                        className={`max-w-[75%] px-3 py-2 rounded-lg text-sm ${
+                                            isMe
+                                            ? 'bg-indigo-500 text-white self-end'
+                                            : 'bg-slate-700 text-slate-200 self-start'
+                                        }`}
                                     >
-                                        {userDisplayName(user)}
-                                    </button>
-                                ))}
-                            </>
-                        ) : (
-                            <>
-                                {chats.length === 0 && (
-                                    <p style={{ padding: '12px', fontSize: '13px', color: '#888' }}>
-                                        No chats yet. Press <strong>+</strong> to start one.
-                                    </p>
-                                )}
-                                {chats.map(chat => (
-                                    <button
-                                        key={chat.id}
-                                        className={`chat-item ${selectedChat?.id === chat.id ? 'active' : ''}`}
-                                        onClick={() => setSelectedChat(chat)}
-                                    >
-                                        {chatDisplayName(chat)}
-                                    </button>
-                                ))}
-                            </>
-                        )}
+                                        {msg.content}
+                                    </div>
+                                )
+                            })}
+                            <div ref={bottomRef} />
+                        </div>
+
+                        <div className="flex gap-2 px-4 py-4 border-t border-slate-700">
+                            <input
+                                type="text"
+                                placeholder="Type a message..."
+                                value={input}
+                                onChange={e => setInput(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                disabled={!selectedChat}
+                                className="flex-1 bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors disabled:opacity-50"
+                            />
+
+                            <button
+                                onClick={handleSend}
+                                disabled={!selectedChat}
+                                className="bg-indigo-600 hover:bg-indigo-800 text-white px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                Send
+                            </button>
+                        </div>
                     </div>
                 </div>
-
-                <div className="chat-main">
-                    <div className="chat-header">
-                        <h3>
-                            {selectedChat ? chatDisplayName(selectedChat) : 'Select a chat'}
-                        </h3>
-                        <button className="close-btn" onClick={() => setOpen(false)}>X</button>
-                    </div>
-
-                    <div className="chat-messages">
-                        {!selectedChat && (
-                            <p style={{ color: '#aaa', fontSize: '13px', margin: 'auto' }}>
-                                Select a conversation or press <strong>+</strong> to start one.
-                            </p>
-                        )}
-                        {messages.map((msg, i) => {
-                            const isMe = msg.sender?.id === currentUserId.current
-                            return (
-                                <div key={msg.id ?? i} className={`message ${isMe ? 'user_us' : 'user_to'}`}>
-                                    {msg.content}
-                                </div>
-                            )
-                        })}
-                        <div ref={bottomRef} />
-                    </div>
-
-                    <div className="chat-input">
-                        <input
-                            type="text"
-                            placeholder="Type a message..."
-                            value={input}
-                            onChange={e => setInput(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            disabled={!selectedChat}
-                        />
-                        <button onClick={handleSend} disabled={!selectedChat}>Send</button>
-                    </div>
-                </div>
-
             </div>
-        </div>
+        </>
     )
 }
 

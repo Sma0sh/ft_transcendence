@@ -21,6 +21,7 @@ import TaskFilesPage from './pages/TaskFiles'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
 import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
 import Footer from './components/layout/footer/Footer'
+import ChatWidget from './components/layout/chat/Chat_widget'
 import LinkButton from "./components/layout/btn/Button_Link"
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
@@ -118,6 +119,20 @@ function App() {
       setIsAuthenticated(true)
     }
     setIsAuthReady(true)
+
+    const interval = setInterval(() => {
+      const token = getToken()
+      if (!token) return
+
+      fetch('/api/heartbeat/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+    }, 30000)
+
+    return () => clearInterval(interval)
   }, [])
 
   useAuthToken(isAuthenticated, handleExpired)
@@ -312,12 +327,13 @@ function App() {
             path="/users/:userid"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <UserPage user={user} onLogout={handleLogout} />
+                <UserPage users={user} onLogout={handleLogout} />
               </RequireAuth>
             }
           />
         </Routes>
         <Footer />
+        {isAuthenticated && <ChatWidget />}
       </Router>
     </>
   )
