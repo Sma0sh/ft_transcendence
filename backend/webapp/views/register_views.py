@@ -9,14 +9,15 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password
-from webapp.utils.auth import generate_tokens_for_user
+from webapp.utils.auth import generate_tokens_for_user, get_app_user
 from django.core.cache import cache
 import secrets
 import string
@@ -179,25 +180,32 @@ def invCodeCreate(request):
 	)
 	
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def invCodeVerify(request):
-	email = request.data.get('email')
 	code = request.data.get('code')
 
-	if not email or not code:
-		return Response({"error": "Invalid Fields."}, status=401)
-	
+	if not code:
+		return Response({"error": "Invalid Fields."}, status=400)
+
 	enterprise_name = cache.get(code)
 
 	if not enterprise_name:
 		return Response({"error": "Invalid Code."}, status=401)
 
-	app_user = Users.objects.get(email=email)
+	app_user = get_app_user(request)
+	if not app_user:
+		return Response({"error": "User not found."}, status=404)
 
 	if not Enterprise.objects.filter(name=enterprise_name).exists():
-		return Response({"error": "Somehow Enterprise dosen't exist."}, status=401)
+		return Response({"error": "Somehow Enterprise dosen't exist."}, status=400)
 
 	enterprise = Enterprise.objects.get(name=enterprise_name)
+
+	if Enterprise_member.objects.filter(enterprise=enterprise, user=app_user).exists():
+		return Response({"error": "Already a member of this enterprise."}, status=400)
+
 	Enterprise_member.objects.create(enterprise=enterprise, user=app_user, role='member')
+	cache.delete(code)
 
 	return Response(
 		{
