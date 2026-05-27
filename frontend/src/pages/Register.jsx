@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
 import { APP_NAME } from '../config'
 import Button from "../components/layout/btn/Button"
+import LinkButton from "../components/layout/btn/Button_Link"
 
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
@@ -177,6 +178,11 @@ function Register({ setIsAuthenticated, setUser }){
 				<Button disabled={loading} type="submit" variant="submit">
 					{loading ? 'Registering...' : 'Register'}
 				</Button>
+
+				<p className="text-center text-sm text-gray-400">
+					Already have an account?{' '}
+					<LinkButton href="/login" variant="inline">Login</LinkButton>
+				</p>
 
 			</form>
 			</div>
