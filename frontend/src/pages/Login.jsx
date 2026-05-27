@@ -1,5 +1,6 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
+import { APP_NAME } from '../config'
 import { GoogleLogin } from '@react-oauth/google'
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
@@ -164,7 +165,7 @@ const handleVerify2FA = async (e) => {
       <div className="w-full max-w-sm flex flex-col gap-6">
 
         <h1 className="text-2xl font-semibold text-white text-center">
-          Login to OL'7
+          Login to {APP_NAME}
         </h1>
 
         {error && (
