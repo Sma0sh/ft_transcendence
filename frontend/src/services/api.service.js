@@ -207,6 +207,22 @@ export const getTasks = async () => {
   }
 }
 
+export const getFriends = async () => {
+  try {
+    const response = await fetch(`${API_BASE}/users/getFriends/`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    })
+    if (!response.ok){
+      throw new Error(`Request failed: $(response.status)`)
+    }
+    const data = await response.json()
+    return Array.isArray(data) ? data : data.results || []
+  }catch(error){
+    console.error ('Failed to fetch tasks:', error)
+  }
+}
+
 export const getEnterprise = async () => {
   try {
     const response = await fetch(`${API_BASE}/enterprise`, {
@@ -450,11 +466,13 @@ export const getUserContextLists = async (userId) => {
     workspaceMemberships,
     projectMemberships,
     tasks,
+    friends,
   ] = await Promise.all([
     getMembershipList('enterprise_members', userId),
     getMembershipList('workspace_members', userId),
     getMembershipList('project_members', userId),
-    getTasks()
+    getTasks(),
+    getFriends()
   ])
 
   const enterpriseItems = ensureArray(enterpriseMemberships).map((member) => {

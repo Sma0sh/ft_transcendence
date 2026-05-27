@@ -12,7 +12,8 @@ function Profile({ user, onLogout }){
         enterprises: [],
         workspaces: [],
         projects: [],
-        tasks: []
+        tasks: [],
+        friends: [],
     })
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -50,6 +51,7 @@ function Profile({ user, onLogout }){
     const workspaces = contextLists.workspaces || []
     const projects = contextLists.projects || []
     const tasks = contextLists.tasks || []
+    const friends = contextLists.friends || []
 
     return (
         <>
@@ -91,6 +93,7 @@ function Profile({ user, onLogout }){
                             { label: 'Workspaces',  items: workspaces,  base: '/workspaces' },
                             { label: 'Projects',    items: projects,    base: '/projects' },
                             { label: 'Tasks',       items: tasks,       base: '/tasks' },
+                            { label: 'Friends',     items: friends,     base: '/users' },
                         ].map((section) => (
                             <div key={section.label}>
                                 <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">

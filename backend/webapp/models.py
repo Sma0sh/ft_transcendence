@@ -18,7 +18,10 @@ class Users(models.Model):
     oauth_id = models.CharField(max_length=100, null=True, blank=True)
     login_attempts = models.IntegerField(default=0)
     is_google_user = models.BooleanField(default=False)
-    # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
+    friends = models.ManyToManyField(
+        "self",
+        blank=True,
+    )
 
 class Enterprise(models.Model): #to discuss
     name = models.CharField(max_length=50, null=False, default='nonexisting')
