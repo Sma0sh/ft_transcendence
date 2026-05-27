@@ -19,7 +19,7 @@ const PrivacyPolicy = () => {
         <br></br>
 
         <p>
-          This Privacy Policy and Data Protection explains, clearly and transparently, how OL'7
+          This Privacy Policy and Data Protection explains, clearly and transparently, how TaskCast
           (hereinafter referred to as "we", "us" or "platform") collects, uses, stores and protects 
           the personal data of its users, in strict compliance with Regulation (EU) 2016/679 – General Data Protection Regulation 
           (GDPR) and applicable European and national legislation.
@@ -34,7 +34,7 @@ const PrivacyPolicy = () => {
         <h2 className="sectionTitle">1. Data Controller</h2>
 
         <p>
-          The data controller for personal data is the entity that operates and manages the OL'7 platform.
+          The data controller for personal data is the entity that operates and manages the TaskCast platform.
           <br></br>
           For any questions related to privacy, data protection or the exercise of your rights as a data subject, 
           you may contact us through the means indicated in the Contacts section (8).
