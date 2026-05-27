@@ -219,10 +219,15 @@ function WorkspacePage({ user, onLogout }) {
     useEffect(() => {
         const loadEnterpriseMembers = async () => {
             try {
-                const enterpriseUrl = currentUser?.enterprise?.[0]
-                if (!enterpriseUrl) return
-                const enterpriseId = enterpriseUrl.split('/').filter(Boolean).pop()
+                if (!workspace?.enterprise) return
+
+                const enterpriseId = String(workspace.enterprise)
+                    .split('/')
+                    .filter(Boolean)
+                    .pop()
+
                 const members = await getEnterpriseMembersByEnterpriseId(enterpriseId)
+
                 setEnterpriseMembers(Array.isArray(members) ? members : [])
             } catch (err) {
                 console.error(err)
