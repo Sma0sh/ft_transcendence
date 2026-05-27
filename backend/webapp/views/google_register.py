@@ -4,6 +4,7 @@ from rest_framework import status
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
 
+import os
 import requests as http_requests
 from google.auth.transport import requests as google_requests
 from django.core.files.base import ContentFile
@@ -29,7 +30,7 @@ class GoogleLoginView(APIView):
             idinfo = id_token.verify_oauth2_token(
                 token,
                 google_requests.Request(),
-                "946874993488-osueo2g9cnsndc8go16kui27ejbj25vg.apps.googleusercontent.com"
+                os.getenv("GOOGLE_OAUTH_CLIENT_ID")
             )
 
             email = idinfo.get("email")
