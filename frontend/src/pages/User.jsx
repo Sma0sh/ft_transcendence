@@ -1,11 +1,30 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink } from '../services/api.service'
+import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
 function UserPage(users, onLogout) {
 
+<<<<<<< HEAD
+=======
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
+
+function UserPage() {
+>>>>>>> feat/friend_list
     const navigate = useNavigate()
     const [user, setUser] = useState(null)
     const [userWorkspaces, setUserWorkspaces] = useState([])
@@ -42,6 +61,37 @@ function UserPage(users, onLogout) {
         loadUser()
     }, [userid])
 
+
+    const addFriend= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch('/api/users/addFriend/', {
+                method: 'POST',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    friend_id: Number(userid),
+                }),
+            })
+
+            let errorMessage = 'Failed to add friend'
+            const data = await response.json().catch(() => null)
+            errorMessage = data ? toErrorMessage(data, errorMessage) : errorMessage
+
+            if (response.ok) {
+                await getSelfUserCached(true) 
+        }} catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            //window.location.reload();
+        }
+    }
+
   return (
     <AppLayout user={users} onLogout={onLogout}>
         <div className="flex flex-col gap-8 max-w-auto">
@@ -58,6 +108,7 @@ function UserPage(users, onLogout) {
                 !user ? (
                      <p className="text-gray-500 text-sm">No information about the User.</p>
                 ) : (
+<<<<<<< HEAD
                     <div className="flex flex-col gap-6">
                         <div className="flex items-center gap-5">
 
@@ -132,6 +183,43 @@ function UserPage(users, onLogout) {
                             </div>
                         ))}
                     </div>
+=======
+                    <ul>
+                        <button onClick={() => addFriend()}>Add friend</button>&nbsp;&nbsp;
+                        <h1><strong>Profile page of: </strong> {[user.first_name, user.last_name].filter(Boolean).join(' ') || '-'}</h1>
+                        <li><strong>Email:</strong> {user.email || '-'}</li>
+                        <li><strong>Workspaces:</strong></li>
+                        <ul>
+                            {userWorkspaces.length > 0 ? (userWorkspaces.map((obj) => (
+                                <li key={obj.id}>
+                                    <Link to={`/workspaces/${obj.workspace?.id}`}>{obj.workspace?.name || '-'}</Link>
+                                </li>
+                            ))) : (<li>no workspaces</li>)}
+                        </ul>
+                        <li><strong>Projects:</strong></li>
+                        <ul>
+                            {userProjects.length > 0 ? (userProjects.map((obj) => (
+                                <li key={obj.project?.id}>
+                                    <Link to={`/projects/${obj.project?.id}`}>{obj.project?.name || '-'}</Link>
+                                </li>
+                            ))) : (<li>no projecs</li>)}
+                        </ul>
+                        <li><strong>Tasks:</strong></li>
+                        <ul>
+                            {userTasks.length > 0 ? (
+                                userTasks.map((obj) => (
+                                    <li key={obj?.id ?? obj?.task?.id}>
+                                        <Link to={`/tasks/${obj?.id ?? obj?.task?.id}`}>
+                                            {obj?.name ?? obj?.task?.name ?? '-'}
+                                        </Link>
+                                    </li>
+                                ))
+                            ) : (
+                                <li>no tasks</li>
+                            )}
+                        </ul>
+                    </ul>
+>>>>>>> feat/friend_list
                 )
             )}
         </div>

@@ -9,14 +9,17 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view, action
+from rest_framework.decorators import api_view, action, permission_classes
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
 from webapp.utils.auth import get_app_user
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class CanManageUser(BasePermission):
@@ -139,3 +142,37 @@ class UsersViewSet(viewsets.ModelViewSet):
         )
 
         return Response(serializer.data)
+    
+
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated])
+    def addFriend(self, request):
+        try:
+            app_user = get_app_user(request)
+            friend = Users.objects.get(id=request.data.get('friend_id'))
+        except Users.DoesNotExist:
+            return Response({"detail": "User not found"}, status=404)
+        app_user.friends.add(friend)
+        app_user.save()
+        return Response({"success": True}, status=201)
+
+
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
+    def getFriends(self, request):
+        try:
+            me = get_app_user(request)
+        except Users.DoesNotExist:
+            return Response({"detail": "User not found"}, status=404)
+        try:
+            serializer = UsersSerializer(
+                me.friends.all(),
+                many=True,
+                context={
+                    **self.get_serializer_context(),
+                    "show_all": True,
+                    "requester_user_id": me.id
+                }
+            )
+            return Response({"success": serializer.data}, status=200)
+        except Exception as e:
+            logger.exception("get_friends: unexpected error for user %s", getattr(me, 'id', None))
+            return Response({"error": "Failed to fetch friends.", "detail": str(e)}, status=500)
