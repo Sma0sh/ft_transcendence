@@ -1,6 +1,21 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink } from '../services/api.service'
+import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect } from 'react'
+
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
 
 function UserPage() {
     const navigate = useNavigate()
@@ -38,6 +53,37 @@ function UserPage() {
         loadUser()
     }, [userid])
 
+
+    const addFriend= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch('/api/users/addFriend/', {
+                method: 'POST',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    friend_id: Number(userid),
+                }),
+            })
+
+            let errorMessage = 'Failed to add friend'
+            const data = await response.json().catch(() => null)
+            errorMessage = data ? toErrorMessage(data, errorMessage) : errorMessage
+
+            if (response.ok) {
+                await getSelfUserCached(true) 
+        }} catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            //window.location.reload();
+        }
+    }
+
   return (
     <div>
         <button onClick={() => navigate('/home')}>Home</button>&nbsp;&nbsp;
@@ -48,6 +94,7 @@ function UserPage() {
                     <p>No information about the User.</p>
                 ) : (
                     <ul>
+                        <button onClick={() => addFriend()}>Add friend</button>&nbsp;&nbsp;
                         <h1><strong>Profile page of: </strong> {[user.first_name, user.last_name].filter(Boolean).join(' ') || '-'}</h1>
                         <li><strong>Email:</strong> {user.email || '-'}</li>
                         <li><strong>Workspaces:</strong></li>

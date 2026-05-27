@@ -48,4 +48,7 @@ urlpatterns = [
     path("chats/", chat_views.chats, name="chats"),
     path("chats/<int:chat_id>/messages/", chat_views.chat_messages, name="chat-messages"),
     path("chat/send/", chat_views.send_message, name="chat-send"),
+    # #users
+    # path("getFriends/", users_views.getFriends, name="getFriends"),
+    # path("addFriend/", users_views.addFriend, name="addFriend"),
 ]
