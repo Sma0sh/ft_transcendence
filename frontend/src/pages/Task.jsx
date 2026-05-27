@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId } from '../services/api.service'
+import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect, useCallback } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
 
@@ -73,11 +73,8 @@ function TaskPage() {
             const user = await getSelfUser()
             const response = await fetch('/api/newComment/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
-                    userEmail: user.email,
                     taskId: taskid,
                     comment: newComment
                 })
@@ -115,9 +112,7 @@ function TaskPage() {
         try {
             const response = await fetch('/api/taskEdit/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: getAuthHeaders(),
                 body: JSON.stringify(formDataEditTask)
             })
     
@@ -146,9 +141,7 @@ function TaskPage() {
         try {
             const response = await fetch('/api/userManage/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
                     id: taskid,
                     taskMembers: taskMembers
