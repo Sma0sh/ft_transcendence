@@ -212,6 +212,11 @@ const handleVerify2FA = async (e) => {
           {loading ? "Logging..." : "Login"}
           </button>
 
+          <p className="text-center text-sm text-gray-400">
+            Don't have an account?{' '}
+            <LinkButton href="/register" variant="inline">Create new account</LinkButton>
+          </p>
+
         </form>
         ) : (
 

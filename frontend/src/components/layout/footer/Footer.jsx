@@ -9,7 +9,7 @@ function Footer() {
         <p>© {new Date().getFullYear()} {APP_NAME}. All rights reserved.</p>
 
         <div className="flex gap-6">
-          <a href="/home" className="hover:text-gray-300 transition-colors">Home</a>
+          <a href="/" className="hover:text-gray-300 transition-colors">Home</a>
           <a href="/privacy_policy" className="hover:text-gray-300 transition-colors">Privacy</a>
           <a href="/terms_of_service" className="hover:text-gray-300 transition-colors">Terms</a>
         </div>
