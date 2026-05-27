@@ -10,8 +10,8 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 				"first_name", "last_name", "email", 
 				"password", "last_password", "login_attempts", 
 				"workspace_owner", "workspaces", 'projects', 
-				"projects_owned", "tasks", "created_tasks", "profile_picture", "last_seen"]
-	
+				"projects_owned", "tasks", "created_tasks", "profile_picture", "friends", "last_seen"]
+
 	def validate(self, attrs):
 		request = self.context.get("request")
 
