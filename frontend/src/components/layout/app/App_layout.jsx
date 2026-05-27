@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import Sidebar from '../sidebar/Sidebar'
-import ChatWidget from '../chat/Chat_widget'
 
 function AppLayout({ user, onLogout, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -46,7 +45,6 @@ function AppLayout({ user, onLogout, children }) {
 
       </div>
 
-      <ChatWidget />
     </div>
   )
 }

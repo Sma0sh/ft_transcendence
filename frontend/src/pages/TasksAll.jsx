@@ -117,39 +117,38 @@ function AllTasksPage({ user, onLogout }) {
     <>
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
-                <main>
-                    <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
-                        <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
-                    </div>
+                
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
+                    <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
+                </div>
 
-                    {loading && <p>Loading...</p>}
-                    {error && 
-                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-                        <p style={{ color: 'red' }}>Error: {error}</p>
-                    </div>
-                    }
-                    {!loading && !error && (
-                        !profileUser ? (
-                            <p className="text-gray-500 text-sm">No information about user.</p>
-                        ) : (
-                            <div className="flex flex-col gap-2 mt-6">
-                                {tasksList.map((obj) => (
-                                        <Link
-                                        key={obj.id}
-                                        to={`/tasks/${obj.id}`}
-                                        className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
-                                        >
-                                            <span>{obj.name}</span>
-                                            <Priority priority={obj.priority} />
+                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
+                {error && 
+                <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                    <p style={{ color: 'red' }}>Error: {error}</p>
+                </div>
+                }
+                {!loading && !error && (
+                    !profileUser ? (
+                        <p className="text-gray-500 text-sm">No information about user.</p>
+                    ) : (
+                        <div className="flex flex-col gap-2 mt-6">
+                            {tasksList.map((obj) => (
+                                    <Link
+                                    key={obj.id}
+                                    to={`/tasks/${obj.id}`}
+                                    className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
+                                    >
+                                        <span>{obj.name}</span>
+                                        <Priority priority={obj.priority} />
 
-                                        </Link>
-                                ))}
-                            </div>
-                        )
-                    )}
-                </main>
-
+                                    </Link>
+                            ))}
+                        </div>
+                    )
+                )}
+                
                 <Popup trigger={buttonPopup} setTrigger={setButtonPopup} title="Create Task">
 
                     <form onSubmit={handleSubmitAddTask} className="flex flex-col gap-3">
