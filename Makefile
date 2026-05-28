@@ -12,7 +12,7 @@ CERT_DIR = ssl
 
 ##@ BUILD AND LAUNCH THE PROJECT
 
-launch: env certs build migratemk migrate fill_db staticfiles ## Build and launch the project
+launch: env certs secrets build migratemk migrate fill_db staticfiles ## Build and launch the project
 
 up:	## Create and start containers
 	docker compose up -d
@@ -22,11 +22,11 @@ build:	## Create and build images before starting containers
 
 down:	## Stop and remove containers, networks, delete secrets
 	docker compose down
-# 	rm -rf ./secrets/
+ 	rm -rf ./secrets/
 
 downv:	## [destructive] Stop and remove containers, networks, and remove named volumes
 	docker compose down -v
-# 	rm -rf ./secrets/
+ 	rm -rf ./secrets/
 
 pruneall: ## [destructive] Remove all project's containers, images, and volumes and prune all unused Docker data
 	docker compose down --rmi all -v
@@ -50,10 +50,10 @@ certs: ## Generate ssl certificates
 			-subj "/C=US/ST=State/L=City/O=Org/OU=OrgUnit/CN=${DOMAIN_NAME}"; \
 	fi;
 
-# secrets:	## Generate temp passwords (if not set)
-# 	@mkdir -p secrets
-# 	@python3 -c "from django.core.management.utils import get_random_secret_key; \
-# 		print(get_random_secret_key())" | tr -d '\n' > secrets/django_secret_key.txt
+secrets:	## Generate temp passwords (if not set)
+	@mkdir -p secrets
+	@python3 -c "from django.core.management.utils import get_random_secret_key; \
+		print(get_random_secret_key())" | tr -d '\n' > secrets/django_secret_key.txt
 
 ##@ LISTS
 
