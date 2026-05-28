@@ -29,7 +29,7 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,api,nginx").split(",")
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,taskcast.42.fr,api,nginx").split(",")
     if host.strip()
 ]
 MEDIA_URL = '/media/'

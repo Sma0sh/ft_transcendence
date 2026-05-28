@@ -36,7 +36,10 @@ function AppLayout({ user, onLogout, children }) {
               <span className="w-5 h-0.5 bg-current block" />
             </div>
           </button>
-          <h1 className="text-white font-semibold">{APP_NAME}</h1>
+          <div className="flex items-center gap-2">
+            <img src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
+            <h1 className="text-white font-semibold">{APP_NAME}</h1>
+          </div>
           <div className="w-5" />
         </header>
 
