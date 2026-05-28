@@ -30,7 +30,7 @@ urlpatterns = [
     path("api/tasks_comments/<int:pk>/", views.task_view.Task_CommentsViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 
     path("api/login/", views.login_views.login, name='login'),
-    path("api/verify-login-code/", views.verify_login_code, name="verify_login_code"),
+    path("api/verify-login-code/", views.login_views.verify_login_code, name="verify_login_code"),
     
     path("api/register/", views.register_views.register, name='register'),
     path("api/setupEnterprise/", views.register_views.setupEnterprise, name="setupEnterprise"),

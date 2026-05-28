@@ -3,7 +3,6 @@
 ssl/
 secrets/
 
-
 # Django
 *.pyc
 __pycache__/
@@ -34,3 +33,8 @@ logs/
 *.njsproj
 *.sln
 *.sw?
+
+# "save"/build folders
+media/
+sent_emails/
+staticfiles/
