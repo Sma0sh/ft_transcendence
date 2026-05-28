@@ -12,7 +12,7 @@ CERT_DIR = ssl
 
 ##@ BUILD AND LAUNCH THE PROJECT
 
-launch: env certs build migratemk migrate fill_db ## Build and launch the project
+launch: env certs build migratemk migrate fill_db staticfiles ## Build and launch the project
 
 up:	## Create and start containers
 	docker compose up -d
@@ -92,6 +92,9 @@ migratemk:
 
 migrate:
 	docker compose exec api python manage.py migrate
+
+staticfiles:
+	docker compose exec api python manage.py collectstatic
 #---------------------------------------------------------------------
 
 ##@ VIRTUAL ENVIRONMENT
