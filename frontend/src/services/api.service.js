@@ -223,9 +223,10 @@ export const getFriends = async () => {
       throw new Error(`Request failed: ${response.status}`)
     }
     const data = await response.json()
-    return Array.isArray(data) ? data : data.results || []
+    //console.log(data)
+    return Array.isArray(data.success) ? data.success : []
   }catch(error){
-    console.error ('Failed to fetch tasks:', error)
+    console.error ('Failed to fetch friends:', error)
     throw error
   }
 }
@@ -528,6 +529,15 @@ export const getUserContextLists = async (userId) => {
     })
 
   const allowedProjectIds = new Set(projectItems.map((item) => item.id))
+  const friendsItems = ensureArray(friends).map((friend) => {
+    const name = typeof friend === 'object' 
+      ? [friend?.first_name, friend?.last_name].filter(Boolean).join(' ') || friend?.name || ''
+      : ''
+    return {
+      id: extractId(friend),
+      name: name,
+    }
+  })
 
   return {
     enterprises: enterpriseItems,
@@ -550,7 +560,8 @@ export const getUserContextLists = async (userId) => {
           priority: obj?.priority ?? null,
         }
       })
-      .filter((item) => item.id && allowedProjectIds.has(item.projectId))
+      .filter((item) => item.id && allowedProjectIds.has(item.projectId)),
+      friends: friendsItems
   }
 }
 
