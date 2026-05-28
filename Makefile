@@ -22,11 +22,11 @@ build:	## Create and build images before starting containers
 
 down:	## Stop and remove containers, networks, delete secrets
 	docker compose down
- 	rm -rf ./secrets/
+	rm -rf ./secrets/
 
 downv:	## [destructive] Stop and remove containers, networks, and remove named volumes
 	docker compose down -v
- 	rm -rf ./secrets/
+	rm -rf ./secrets/
 
 pruneall: ## [destructive] Remove all project's containers, images, and volumes and prune all unused Docker data
 	docker compose down --rmi all -v
