@@ -73,9 +73,13 @@ class UsersViewSet(viewsets.ModelViewSet):
             user=app_user
         ).values_list('enterprise_id', flat=True)
 
+        enterprise_user_ids = Enterprise_member.objects.filter(
+            enterprise__id__in=user_enterprises
+        ).values_list('user_id', flat=True)
+
         return Users.objects.filter(
             Q(id=app_user.id) |
-            Q(enterprise__id__in=user_enterprises)
+            Q(id__in=enterprise_user_ids)
         ).distinct()
 
     def get_serializer_context(self):
