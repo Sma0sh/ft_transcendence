@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends} from '../services/api.service'
+import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends, getSelfUser} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -95,11 +95,42 @@ function UserPage(users, onLogout) {
 
             if (response.ok) {
                 await getSelfUserCached(true)
+                setAreFriends(true)
         }} catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            setAreFriends(true)
+            //window.location.reload();
+        }
+    }
+
+    const rmFriend= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch('/api/users/rmFriend/', {
+                method: 'PUT',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    friend_id: Number(userid),
+                }),
+            })
+
+            let errorMessage = 'Failed to remove friend'
+            const data = await response.json().catch(() => null)
+            errorMessage = data ? toErrorMessage(data, errorMessage) : errorMessage
+
+            if (response.ok) {
+                await getSelfUserCached(true)
+                setAreFriends(false)
+        }} catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
             //window.location.reload();
         }
     }
@@ -112,6 +143,9 @@ function UserPage(users, onLogout) {
                 <h1 className="text-2xl font-semibold text-white">User Profile</h1>
                 {!areFriends && (
                     <Button variant="outline" action={addFriend}>Add Friend</Button>
+                )}
+                {areFriends && (
+                    <Button variant="outline" action={rmFriend}>Remove Friend</Button>
                 )}
             </div>
 
