@@ -8,6 +8,7 @@ const navItems = [
   { label: 'Projects',   path: '/projects' },
   { label: 'Tasks',      path: '/tasks' },
   { label: 'Profile',    path: '/profile' },
+  { label: 'Chat',       path: null },
 ]
 
 function Sidebar({ onLogout, onClose}) {
@@ -38,7 +39,7 @@ function Sidebar({ onLogout, onClose}) {
         {navItems.map((item) => (
           <button
             key={item.path}
-            onClick={() => { navigate(item.path); onClose?.() }}
+            onClick={() => { if (item.path) { navigate(item.path) } else { window.dispatchEvent(new CustomEvent('open-chat')) } onClose?.() }}
             className="text-left text-gray-400 hover:text-white hover:bg-white/5 px-3 py-2.5 rounded-lg text-sm transition-colors"
           >
             {item.label}
