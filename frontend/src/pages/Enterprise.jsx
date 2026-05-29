@@ -9,7 +9,6 @@ function EnterprisePage({ user, onLogout }) {
     const { enterpriseid } = useParams()
     const [enterprise, setEnterprise] = useState(null)
     const [enterpriseMembers, setEnterpriseMembers] = useState([])
-    const [enterpriseWorkspaces, setEnterpriseWorkspaces] = useState([])
     const [error, setError] = useState('')
     const [code, setCode] = useState('')
     const [codeError, setCodeError] = useState('')
@@ -35,10 +34,8 @@ function EnterprisePage({ user, onLogout }) {
 
                 const eid = parseInt(enterpriseid)
                 const enterpriseInfo = (thisUser?.contextLists?.enterprises || []).find(e => e.id === eid)
-                const workspaces = (thisUser?.contextLists?.workspaces || []).filter(w => w.enterpriseId === eid)
 
                 setEnterprise(enterpriseInfo || null)
-                setEnterpriseWorkspaces(workspaces)
 
                 const membersData = await getEnterpriseMembersByEnterpriseId(enterpriseid)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
@@ -129,40 +126,32 @@ function EnterprisePage({ user, onLogout }) {
                         )}
 
                         <div>
-                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Members</h3>
-                            <div className="flex flex-col gap-1">
-                                {enterpriseMembers.length === 0 ? (
-                                    <p className="text-gray-600 text-sm">No members</p>
-                                ) : (
-                                    enterpriseMembers.map(member => (
-                                        <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                            <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
-                                                {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'}
+                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-4">Members</h3>
+                            {enterpriseMembers.length === 0 ? (
+                                <p className="text-gray-600 text-sm">No members</p>
+                            ) : (
+                                <div className="flex flex-wrap gap-4">
+                                    {enterpriseMembers.map(member => {
+                                        const name = [member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'
+                                        const initials = [member.user?.first_name?.[0], member.user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?'
+                                        return (
+                                            <Link
+                                                key={member.id}
+                                                to={member.user?.id === currentUser?.id ? '/profile' : `/users/${member.user?.id}`}
+                                                className="flex flex-col items-center gap-2 p-4 w-28 bg-white/5 rounded-xl hover:bg-white/10 transition-colors"
+                                            >
+                                                <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center text-white text-lg font-medium select-none">
+                                                    {initials}
+                                                </div>
+                                                <span className={`text-xs capitalize ${member.role === 'admin' ? 'text-blue-400' : 'text-gray-500'}`}>
+                                                    {member.role}
+                                                </span>
+                                                <span className="text-gray-300 text-sm text-center leading-tight">{name}</span>
                                             </Link>
-                                            <span className="text-gray-500 text-xs capitalize">{member.role}</span>
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Workspaces</h3>
-                            <div className="flex flex-col gap-1">
-                                {enterpriseWorkspaces.length === 0 ? (
-                                    <p className="text-gray-600 text-sm">No workspaces</p>
-                                ) : (
-                                    enterpriseWorkspaces.map(workspace => (
-                                        <Link
-                                            key={workspace.id}
-                                            to={`/workspaces/${workspace.id}`}
-                                            className="flex items-center text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
-                                        >
-                                            {workspace.name}
-                                        </Link>
-                                    ))
-                                )}
-                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </>
                 )}

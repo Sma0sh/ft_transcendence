@@ -27,7 +27,6 @@ function UserPage(users, onLogout) {
     const [userProjects, setUserProjects] = useState([])
     const [userTasks, setUserTasks] = useState([])
     const [areFriends, setAreFriends] = useState(false)
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {userid} = useParams()
 
@@ -51,8 +50,6 @@ function UserPage(users, onLogout) {
 
             } catch (err) {
                 setError(err.message || 'Failed to load User')
-            } finally {
-                setLoading(false)
             }
         }
         loadUser()
@@ -74,7 +71,6 @@ function UserPage(users, onLogout) {
 
 
     const addFriend= async (e) => {
-        setLoading(true)
         setError('')
 
         try {
@@ -98,7 +94,6 @@ function UserPage(users, onLogout) {
         }} catch (err) {
             setError('Network error - is backend running?')
         } finally {
-            setLoading(false)
             setAreFriends(true)
             //window.location.reload();
         }
@@ -115,10 +110,9 @@ function UserPage(users, onLogout) {
                 )}
             </div>
 
-            {loading && <p className="text-gray-500 text-sm">Loading...</p>}
             {error && <p className="text-red-400 text-sm">Error: {error}</p>}
 
-            {!loading && !error && (
+            {!error && (
                 !user ? (
                      <p className="text-gray-500 text-sm">No information about the User.</p>
                 ) : (
