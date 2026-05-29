@@ -36,6 +36,9 @@ function UserPage(users, onLogout) {
             try {
                 const userData = await getUserById(userid)
                 setUser(userData)
+                const me = await getSelfUser()
+                if (me.id == userid)
+                    navigate('/profile', { replace: true })
                 const workspaceLinks = Array.isArray(userData?.workspaces) ? userData.workspaces : []
                 const projectLinks = Array.isArray(userData?.projects) ? userData.projects : []
                 const taskLinks = Array.isArray(userData?.tasks) ? userData.tasks : []
