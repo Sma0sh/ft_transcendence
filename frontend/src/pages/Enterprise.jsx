@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID, getSelfUser } from '../services/api.service'
+import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -24,14 +24,25 @@ function EnterprisePage({ user, onLogout }) {
     useEffect(() => {
         const loadEnterprise = async () => {
             try {
-                const [enterpriseData, membersData, workspacesData] = await Promise.all([
-                    getEnterpriseById(enterpriseid),
-                    getEnterpriseMembersByEnterpriseId(enterpriseid),
-                    getEnterpriseWorkspacesByEnterpriseID(enterpriseid)
-                ])
-                setEnterprise(Array.isArray(enterpriseData) ? (enterpriseData[0] || null) : enterpriseData)
+                let thisUser = await getSelfUserCached()
+                thisUser = Array.isArray(thisUser) ? (thisUser[0] || null) : thisUser
+
+                if (thisUser && !thisUser.contextLists) {
+                    const lists = await getUserContextLists(thisUser.id)
+                    thisUser = { ...thisUser, contextLists: lists }
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
+                }
+
+                const eid = parseInt(enterpriseid)
+                const enterpriseInfo = (thisUser?.contextLists?.enterprises || []).find(e => e.id === eid)
+                const workspaces = (thisUser?.contextLists?.workspaces || []).filter(w => w.enterpriseId === eid)
+
+                setEnterprise(enterpriseInfo || null)
+                setEnterpriseWorkspaces(workspaces)
+
+                const membersData = await getEnterpriseMembersByEnterpriseId(enterpriseid)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
-                setEnterpriseWorkspaces(Array.isArray(workspacesData) ? workspacesData : [])
             } catch (err) {
                 setError(err.message || 'Failed to load enterprise')
             } finally {

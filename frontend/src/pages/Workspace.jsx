@@ -84,13 +84,12 @@ function WorkspacePage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopup(false)
+                setWorkspaceProjects(prev => [...prev, data.project])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
         } catch (err) {
             setErrorPop('Network error - is backend running?')
-        } finally {
-            window.location.reload()
         }
     }
 
@@ -115,14 +114,13 @@ function WorkspacePage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopupMember(false)
-                await getSelfUserCached(true)
+                const members = await getWorkspaceMembersByWorkspaceId(workspaceid)
+                setWorkspaceMembers(Array.isArray(members) ? members : [])
             } else {
                 setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
             }
         } catch (err) {
             setErrorPopMember(err.message || 'Failed to add member')
-        } finally {
-            window.location.reload()
         }
     }
 
@@ -152,7 +150,6 @@ function WorkspacePage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -182,7 +179,6 @@ function WorkspacePage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -212,7 +208,6 @@ function WorkspacePage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 

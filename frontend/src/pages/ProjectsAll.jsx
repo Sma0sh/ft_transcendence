@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getProjects, getAuthHeaders } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
-function AllProjectsPage({ user, onLogout }) {
+function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [projectsList, setProjectsList] = useState([])
@@ -48,9 +48,8 @@ function AllProjectsPage({ user, onLogout }) {
             console.log(data);
 
             if (response.ok) {
-                setButtonPopup(false);
-                await getSelfUserCached(true);
-                window.location.reload();
+                setButtonPopup(false)
+                setProjectsList(prev => [...prev, data.project])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
@@ -87,8 +86,7 @@ function AllProjectsPage({ user, onLogout }) {
                 }
 
                 setProfileUser(thisUser)
-                const allVisibleProjects = await getProjects()
-                setProjectsList(Array.isArray(allVisibleProjects) ? allVisibleProjects : [])
+                setProjectsList(thisUser?.contextLists?.projects || [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -96,7 +94,7 @@ function AllProjectsPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, [])
+    }, [membershipVersion])
 
     const adminWorkspaces = (profileUser?.contextLists?.workspaces || []).filter(
         (workspace) => workspace?.id && workspace?.role && workspace.role !== 'member'

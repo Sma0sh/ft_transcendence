@@ -14,8 +14,15 @@
 [ ] Paginação era importante
 [ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
 [x] Falta link para página de Login em Register e para Register em Login
-[ ] Privacidade e Termos sem estilo
+[x] Privacidade e Termos sem estilo
 [ ] E-mail de contacto não existe
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
 [ ] ainda é necessário rever termos e políticas
+[ ] Enterprise view for non-admin
+[ ] comentários grandes nas tasks saem dos elementos em vez de redimensionar
+[ ] chat blocks on leading whitespaces, weird behavior
+[ ] comentários tarefas com limite de 10, zero indicação no UI
+[ ] task add user (empty) keeps adding add user boxes
+[ ] user isn't part of project but sees all tasks
+[ ] project deveria ter visão a que workspace pertence
