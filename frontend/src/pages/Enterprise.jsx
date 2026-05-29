@@ -10,7 +10,6 @@ function EnterprisePage({ user, onLogout }) {
     const [enterprise, setEnterprise] = useState(null)
     const [enterpriseMembers, setEnterpriseMembers] = useState([])
     const [enterpriseWorkspaces, setEnterpriseWorkspaces] = useState([])
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [code, setCode] = useState('')
     const [codeError, setCodeError] = useState('')
@@ -45,18 +44,16 @@ function EnterprisePage({ user, onLogout }) {
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
             } catch (err) {
                 setError(err.message || 'Failed to load enterprise')
-            } finally {
-                setLoading(false)
             }
         }
         loadEnterprise()
     }, [])
 
     useEffect(() => {
-        if (!loading && enterpriseMembers.length > 0 && !isAdmin) {
+        if (enterpriseMembers.length > 0 && !isAdmin) {
             navigate('/home', { replace: true })
         }
-    }, [loading, enterpriseMembers, isAdmin])
+    }, [enterpriseMembers, isAdmin])
 
     const handleInviteToken = async () => {
         setCodeError('')
@@ -92,14 +89,13 @@ function EnterprisePage({ user, onLogout }) {
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
                     </div>
                 )}
 
-                {!loading && !error && enterprise && (
+                {!error && enterprise && (
                     <>
                         <div className="flex items-center justify-between">
                             <h1 className="text-2xl font-semibold text-white">{enterprise.name}</h1>
