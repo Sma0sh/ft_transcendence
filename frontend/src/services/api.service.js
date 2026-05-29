@@ -410,6 +410,9 @@ export const getTaskById = async (taskId) => {
     const data = await response.json()
     return data
   }catch(error){
+    if (error.message?.includes('404')) {
+        throw error
+    }
     console.error ('Failed to fetch task:', error)
     throw error
   }
