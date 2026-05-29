@@ -34,7 +34,8 @@ function EnterpriseRedirect() {
   useEffect(() => {
     const resolve = async () => {
       const stored = JSON.parse(localStorage.getItem('user') || 'null')
-      const fromCache = (stored?.contextLists?.enterprises || []).find(e => e.role === 'admin')
+      const enterprises = stored?.contextLists?.enterprises || []
+      const fromCache = enterprises.find(e => e.role === 'admin') || enterprises[0]
       if (fromCache?.id) {
         navigate(`/enterprise/${fromCache.id}`, { replace: true })
         return
@@ -45,9 +46,9 @@ function EnterpriseRedirect() {
           headers: { Authorization: `Bearer ${token}` }
         })
         const members = await res.json()
-        const adminMember = Array.isArray(members) && members.find(m => m.role === 'admin')
-        if (adminMember?.enterprise?.id) {
-          navigate(`/enterprise/${adminMember.enterprise.id}`, { replace: true })
+        const member = Array.isArray(members) && (members.find(m => m.role === 'admin') || members[0])
+        if (member?.enterprise?.id) {
+          navigate(`/enterprise/${member.enterprise.id}`, { replace: true })
         } else {
           navigate('/home', { replace: true })
         }
