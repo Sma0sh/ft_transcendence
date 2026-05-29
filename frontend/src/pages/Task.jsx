@@ -28,6 +28,7 @@ function TaskPage({ user, onLogout }) {
     const [addSlots, setAddSlots] = useState([])
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
+    const [submittingComment, setSubmittingComment] = useState(false)
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
@@ -40,8 +41,16 @@ function TaskPage({ user, onLogout }) {
         return fallback
     }
 
+    const loadComments = useCallback(async () => {
+        const commentsData = await getCommentsByTaskId(taskid)
+        setComments(commentsData)
+    }, [taskid])
+
     const loadTaskData = useCallback(async () => {
-        const taskData = await getTaskById(taskid)
+        const [taskData, commentsData] = await Promise.all([
+            getTaskById(taskid),
+            getCommentsByTaskId(taskid),
+        ])
         const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
         setTask(normalizedTask)
         setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
@@ -53,14 +62,13 @@ function TaskPage({ user, onLogout }) {
             priority: normalizedTask?.priority ?? 0,
             dueDate: normalizedTask?.due_date || "",
         })
-        const commentsData = await getCommentsByTaskId(taskid)
         setComments(commentsData)
         return normalizedTask
     }, [taskid])
 
     const handleAddComment = async (e) => {
         e.preventDefault()
-        setLoading(true)
+        setSubmittingComment(true)
         setError('')
         try {
             await getSelfUser()
@@ -72,14 +80,14 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setNewComment('')
+                await loadComments()
             } else {
                 setError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
-            setLoading(false)
-            window.location.reload()
+            setSubmittingComment(false)
         }
     }
 
@@ -101,7 +109,14 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setShowPopupEditTask(false)
-                await getSelfUserCached(true)
+                setTask(prev => ({
+                    ...prev,
+                    name: formDataEditTask.name,
+                    description: formDataEditTask.description,
+                    status: formDataEditTask.status,
+                    priority: Number(formDataEditTask.priority),
+                    due_date: formDataEditTask.dueDate,
+                }))
             } else {
                 setError(toErrorMessage(data, 'Failed to edit task'))
             }
@@ -109,7 +124,6 @@ function TaskPage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -126,7 +140,8 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setShowPopupMangUsers(false)
-                await getSelfUserCached(true)
+                setAddSlots([])
+                setTask(prev => ({ ...prev, assigned_to: [...taskMembers] }))
             } else {
                 setError(toErrorMessage(data, 'Failed to manage users'))
             }
@@ -134,7 +149,6 @@ function TaskPage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -195,20 +209,24 @@ function TaskPage({ user, onLogout }) {
 
     useEffect(() => {
         if (!task?.project?.id) return undefined
-        const token = getToken()
-        if (!token) return undefined
+        if (!getToken()) return undefined
         const socket = connectProjectSocket({
             projectId: task.project.id,
-            token,
             onMessage: async (message) => {
                 const changedTaskId = message?.task?.id || message?.comment?.task_id
                 if (String(changedTaskId) !== String(taskid)) return
-                try { await loadTaskData() } catch (err) { console.error('Failed to refresh task after websocket event', err) }
+                try {
+                    if (message.type?.startsWith('comment.')) {
+                        await loadComments()
+                    } else {
+                        await loadTaskData()
+                    }
+                } catch (err) { console.error('Failed to refresh after websocket event', err) }
             },
             onError: (event) => { console.error('Websocket error', event) },
         })
         return () => { if (socket) socket.close() }
-    }, [task?.project?.id, taskid, loadTaskData])
+    }, [task?.project?.id, taskid, loadTaskData, loadComments])
 
     const inputClass = "bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
     const selectClass = "bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
@@ -297,7 +315,9 @@ function TaskPage({ user, onLogout }) {
                                     className={`${inputClass} resize-none`}
                                 />
                                 <div className="flex gap-2">
-                                    <Button type="submit" variant="submit">Add Comment</Button>
+                                    <Button type="submit" variant="submit" disabled={submittingComment}>
+                                    {submittingComment ? 'Adding...' : 'Add Comment'}
+                                </Button>
                                 </div>
                             </form>
                         </div>

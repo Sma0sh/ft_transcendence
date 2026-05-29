@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getWorkspaces, getAuthHeaders } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
-function AllWorkspacesPage({ user, onLogout }) {
+function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [workspacesList, setWorkspacesList] = useState([])
@@ -35,6 +35,7 @@ function AllWorkspacesPage({ user, onLogout }) {
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
                 setProfileUser(thisUser)
+                setWorkspacesList(thisUser?.contextLists?.workspaces || [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -42,19 +43,7 @@ function AllWorkspacesPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, [])
-
-    useEffect(() => {
-        const loadWorkspaces = async () => {
-            try {
-                const workspaces = await getWorkspaces()
-                setWorkspacesList(Array.isArray(workspaces) ? workspaces : [])
-            } catch (err) {
-                console.error('Failed to load workspaces:', err)
-            }
-        }
-        loadWorkspaces()
-    }, [])
+    }, [membershipVersion])
 
     useEffect(() => {
         if (profileUser?.contextLists?.enterprises?.[0]?.id) {

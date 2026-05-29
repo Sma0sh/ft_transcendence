@@ -82,8 +82,8 @@ function ProjectPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopup(false)
-                await getSelfUserCached(true)
-                window.location.reload()
+                const tasks = await getProjectTasksByProjectID(projectid)
+                setProjectTasks(Array.isArray(tasks) ? tasks : [])
             } else {
                 setErrorPop(toErrorMessage(data, 'Failed to create task'))
             }
@@ -112,8 +112,8 @@ function ProjectPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopupMember(false)
-                await getSelfUserCached(true)
-                window.location.reload()
+                const members = await getProjectMembersByProjectId(projectid)
+                setProjectMembers(Array.isArray(members) ? members : [])
             } else {
                 setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
             }
@@ -208,7 +208,6 @@ function ProjectPage({ user, onLogout }) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 

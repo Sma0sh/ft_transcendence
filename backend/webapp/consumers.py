@@ -4,6 +4,42 @@ from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from webapp.models import Chat, Enterprise_member, Project, Project_member, Users, Workspace_member
 
 
+class UserConsumer(AsyncJsonWebsocketConsumer):
+    async def connect(self):
+        user = self.scope.get("user")
+        if not user or not user.is_authenticated:
+            await self.close(code=4401)
+            return
+
+        app_user = await self._get_app_user(user.id)
+        if not app_user:
+            await self.close(code=4403)
+            return
+
+        self.group_name = f"user_{app_user.id}"
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.accept()
+        await self.send_json({"type": "connection.ready"})
+
+    async def disconnect(self, close_code):
+        if hasattr(self, "group_name"):
+            await self.channel_layer.group_discard(self.group_name, self.channel_name)
+
+    async def receive_json(self, content, **kwargs):
+        if content.get("type") == "ping":
+            await self.send_json({"type": "pong"})
+
+    async def user_event(self, event):
+        await self.send_json(event["payload"])
+
+    @database_sync_to_async
+    def _get_app_user(self, auth_user_id):
+        try:
+            return Users.objects.get(auth_user_id=auth_user_id)
+        except Users.DoesNotExist:
+            return None
+
+
 class ProjectTaskConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
         user = self.scope.get("user")

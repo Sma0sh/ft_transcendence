@@ -23,7 +23,7 @@ function normalizeErrorMessage(err) {
     return String(err)
 }
 
-function AllTasksPage({ user, onLogout }) {
+function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
     const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [tasksList, setTasksList] = useState([])
@@ -65,8 +65,7 @@ function AllTasksPage({ user, onLogout }) {
                 }))
 
                 setProfileUser(thisUser)
-                const allVisibleTasks = await getTasks()
-                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
+                setTasksList(thisUser?.contextLists?.tasks || [])
             } catch (err) {
                 setError(err.message || 'Failed to load user')
             } finally {
@@ -74,7 +73,7 @@ function AllTasksPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, []) 
+    }, [membershipVersion])
 
     function handleChangeAddTask(e) {
         const { name, value } = e.target
@@ -101,8 +100,8 @@ function AllTasksPage({ user, onLogout }) {
 
             if (response.ok) {
                 setButtonPopup(false)
-                await getSelfUserCached(true)
-                window.location.reload()
+                const allVisibleTasks = await getTasks()
+                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
             } else {
                 setErrorPop(normalizeErrorMessage(data))
             }

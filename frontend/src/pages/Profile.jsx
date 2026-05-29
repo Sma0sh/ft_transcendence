@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks} from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
 import Priority from '../components/layout/priority/Priority';
@@ -22,20 +22,18 @@ function Profile({ user, onLogout }){
     useEffect(() => {
         const load = async () => {
             try {
-                const headers = { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-                const res = await fetch('/api/users/me/', { headers })
+                let thisUser = await getSelfUserCached()
+                thisUser = Array.isArray(thisUser) ? (thisUser[0] || null) : thisUser
 
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}))
-                    throw new Error(err.detail || 'Failed to load user')
+                if (thisUser && !thisUser.contextLists) {
+                    const lists = await getUserContextLists(thisUser.id)
+                    thisUser = { ...thisUser, contextLists: lists }
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
                 }
 
-                const data = await res.json()
-                setProfileUser(data)
-
-                const lists = await getUserContextLists(data.id)
-                setContextLists(lists)
-
+                setProfileUser(thisUser)
+                setContextLists(thisUser?.contextLists || {})
             } catch (e) {
                 console.error(e)
                 setError(e.message || 'Failed to load user')

@@ -20,7 +20,8 @@ import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import TaskFilesPage from './pages/TaskFiles'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
-import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
+import { clearToken, clearCachedUser, getToken, refreshAccessToken, getSelfUserCached } from './services/api.service'
+import { connectUserSocket } from './services/websocket.service'
 import Footer from './components/layout/footer/Footer'
 import ChatWidget from './components/layout/chat/Chat_widget'
 import LinkButton from "./components/layout/btn/Button_Link"
@@ -94,6 +95,7 @@ function App() {
   const [isSetup, setIsSetup] = useState(false)
 	const [user, setUser] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
+  const [membershipVersion, setMembershipVersion] = useState(0)
 
   const handleExpired = () => {
     clearToken()
@@ -135,6 +137,19 @@ function App() {
 
     return () => clearInterval(interval)
   }, [])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    const socket = connectUserSocket({
+      onMessage: async (message) => {
+        if (message.type === 'membership.changed') {
+          await getSelfUserCached(true)
+          setMembershipVersion(v => v + 1)
+        }
+      },
+    })
+    return () => socket?.close()
+  }, [isAuthenticated])
 
   useAuthToken(isAuthenticated, handleExpired)
 
@@ -264,7 +279,7 @@ function App() {
             path="/workspaces"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllWorkspacesPage user={user} onLogout={handleLogout} />
+                <AllWorkspacesPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />
@@ -288,7 +303,7 @@ function App() {
             path="/projects"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllProjectsPage user={user} onLogout={handleLogout} />
+                <AllProjectsPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />
@@ -304,7 +319,7 @@ function App() {
             path="/tasks"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllTasksPage user={user} onLogout={handleLogout} />
+                <AllTasksPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />
