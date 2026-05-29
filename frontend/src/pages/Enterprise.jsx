@@ -1,11 +1,10 @@
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
 function EnterprisePage({ user, onLogout }) {
-    const navigate = useNavigate()
     const { enterpriseid } = useParams()
     const [enterprise, setEnterprise] = useState(null)
     const [enterpriseMembers, setEnterpriseMembers] = useState([])
@@ -45,12 +44,6 @@ function EnterprisePage({ user, onLogout }) {
         }
         loadEnterprise()
     }, [])
-
-    useEffect(() => {
-        if (enterpriseMembers.length > 0 && !isAdmin) {
-            navigate('/home', { replace: true })
-        }
-    }, [enterpriseMembers, isAdmin])
 
     const handleInviteToken = async () => {
         setCodeError('')
