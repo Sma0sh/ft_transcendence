@@ -19,3 +19,4 @@
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
 [ ] ainda é necessário rever termos e políticas
+[x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
