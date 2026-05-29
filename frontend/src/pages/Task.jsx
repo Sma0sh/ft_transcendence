@@ -11,7 +11,6 @@ function TaskPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [task, setTask] = useState(null)
     const [taskMembers, setTaskMembers] = useState([])
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {taskid} = useParams()
     const [showPopupEditTask, setShowPopupEditTask] = useState(false)
@@ -104,7 +103,6 @@ function TaskPage({ user, onLogout }) {
 
     const handleSubmitEditTask = async (e) => {
         e.preventDefault()
-        setLoading(true)
         setError('')
         try {
             const response = await fetch('/api/taskEdit/', {
@@ -128,14 +126,11 @@ function TaskPage({ user, onLogout }) {
             }
         } catch {
             setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
         }
     }
 
     const handleSubmitMangUsers = async (e) => {
         e.preventDefault()
-        setLoading(true)
         setError('')
         try {
             const response = await fetch('/api/userManage/', {
@@ -153,13 +148,10 @@ function TaskPage({ user, onLogout }) {
             }
         } catch {
             setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
         }
     }
 
     const deleteTask = async () => {
-        setLoading(true)
         setError('')
         try {
             const token = getToken()
@@ -180,8 +172,6 @@ function TaskPage({ user, onLogout }) {
             }
         } catch {
             setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -206,8 +196,6 @@ function TaskPage({ user, onLogout }) {
                 setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load task')
-            } finally {
-                setLoading(false)
             }
         }
         loadTask()
@@ -251,14 +239,13 @@ function TaskPage({ user, onLogout }) {
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
                     </div>
                 )}
 
-                {!loading && !error && task && (
+                {!error && task && (
                     <>
                         <div className="flex items-center justify-between">
                             <h1 className="text-2xl font-semibold text-white">{task.name}</h1>
