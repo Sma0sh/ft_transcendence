@@ -20,6 +20,10 @@ class Users(models.Model):
     is_google_user = models.BooleanField(default=False)
     # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
     last_seen = models.DateTimeField(null=True, blank=True)
+    friends = models.ManyToManyField(
+        "self",
+        blank=True,
+    )
 
 class Enterprise(models.Model): #to discuss
     name = models.CharField(max_length=50, null=False, default='nonexisting')

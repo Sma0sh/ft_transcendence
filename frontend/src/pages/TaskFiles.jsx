@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
+import AppLayout from '../components/layout/app/App_layout'
+import Button from '../components/layout/btn/Button'
 
-function TaskFilesPage() {
+function TaskFilesPage({ user, onLogout }) {
     const { taskid } = useParams()
     const navigate = useNavigate()
     const [files, setFiles] = useState([])
@@ -14,25 +16,14 @@ function TaskFilesPage() {
     const loadFiles = async () => {
         setLoading(true)
         setError('')
-
         try {
-            const response = await fetch(
-                `/api/task-files/?task=${taskid}`,
-                {
-                    method: 'GET',
-                    headers: getAuthHeaders(),
-                }
-            )
-
+            const response = await fetch(`/api/task-files/?task=${taskid}`, {
+                method: 'GET',
+                headers: getAuthHeaders(),
+            })
             const data = await response.json()
-
-            setFiles(
-                Array.isArray(data)
-                    ? data
-                    : (data.results ?? [])
-            )
-        } catch (err) {
-            console.error(err)
+            setFiles(Array.isArray(data) ? data : (data.results ?? []))
+        } catch {
             setError('Failed to load task files')
         } finally {
             setLoading(false)
@@ -45,46 +36,30 @@ function TaskFilesPage() {
 
     const handleUpload = async (e) => {
         e.preventDefault()
-
         if (!selectedFile) {
             setError('Please select a file')
             return
         }
-
         try {
             setError('')
             setUploading(true)
             const formData = new FormData()
-
             formData.append('file', selectedFile)
             formData.append('task', taskid)
-
-            const response = await fetch(
-                '/api/task-files/',
-                {
-                    method: 'POST',
-                    headers: getAuthHeaders(true),
-                    body: formData,
-                }
-            )
-
+            const response = await fetch('/api/task-files/', {
+                method: 'POST',
+                headers: getAuthHeaders(true),
+                body: formData,
+            })
             const data = await response.json()
-
             if (response.ok) {
                 setSelectedFile(null)
-
-                // reset input visually
                 document.getElementById('task-file-input').value = ''
-
                 await loadFiles()
             } else {
-                setError(
-                    data?.detail ||
-                    JSON.stringify(data)
-                )
+                setError(data?.detail || JSON.stringify(data))
             }
-        } catch (err) {
-            console.error(err)
+        } catch {
             setError('Upload failed')
         } finally {
             setUploading(false)
@@ -92,158 +67,88 @@ function TaskFilesPage() {
     }
 
     const handleDelete = async (id) => {
-        const confirmed = window.confirm(
-            'Delete file?'
-        )
-
+        const confirmed = window.confirm('Delete file?')
         if (!confirmed) return
-
         try {
-            const response = await fetch(
-                `/api/task-files/${id}/`,
-                {
-                    method: 'DELETE',
-                    headers: getAuthHeaders(),
-                }
-            )
-
+            const response = await fetch(`/api/task-files/${id}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+            })
             if (response.ok) {
-                setFiles(prev =>
-                    prev.filter(f => f.id !== id)
-                )
+                setFiles(prev => prev.filter(f => f.id !== id))
             } else {
                 setError('Delete failed')
             }
-        } catch (err) {
-            console.error(err)
+        } catch {
             setError('Delete failed')
         }
     }
 
     return (
-        <div>
-            <button onClick={() => navigate(`/tasks/${taskid}`)}>Back</button>
-            <h1>Task Files</h1>
+        <AppLayout user={user} onLogout={onLogout}>
+            <div className="flex flex-col gap-8 max-w-auto">
 
-            {error && (
-                <p style={{ color: 'red' }}>
-                    {error}
-                </p>
-            )}
-
-            <form onSubmit={handleUpload}>
-                <input
-                    id="task-file-input"
-                    type="file"
-                    accept="
-                        .doc,
-                        .docx,
-                        .pdf,
-                        .rar,
-                        .zip,
-                        .xlsx,
-                        .png,
-                        .jpeg,
-                        .jpg,
-                        .txt
-                    "
-                    onChange={(e) =>
-                        setSelectedFile(
-                            e.target.files[0]
-                        )
-                    }
-                />
-
-                <button type="submit" disabled={uploading}>
-                    {uploading ? 'Uploading...' : 'Upload'}
-                </button>
-            </form>
-
-            {loading ? (
-                <p>Loading...</p>
-            ) : (
-                <>
-                    {files.length === 0 && (
-                        <p>
-                            No files uploaded yet.
-                        </p>
-                    )}
-
-                    <ul>
-                        {files.map(file => (
-                            <li key={file.id}>
-                                <a
-                                    href={file.file}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    {file.original_name}
-                                </a>
-
-                                {' '}
-                                <small>
-                                    uploaded by{' '}
-                                    {file.uploaded_by?.first_name}
-                                    {' '}
-                                    {file.uploaded_by?.last_name}
-                                </small>
-
-                                {' '}
-
-                                <button
-                                    onClick={() =>
-                                        handleDelete(file.id)
-                                    }
-                                >
-                                    Delete
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </>
-            )}
-            {uploading && (
-                <div
-                    style={{
-                        width: '100%',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        marginTop: '15px',
-                    }}
-                >
-                    <div
-                        style={{
-                            width: '300px',
-                            height: '10px',
-                            backgroundColor: '#ddd',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                        }}
-                    >
-                        <div
-                            style={{
-                                width: '100%',
-                                height: '100%',
-                                backgroundColor: '#4caf50',
-                                animation: 'loadingBar 1s linear infinite',
-                            }}
-                        />
-                    </div>
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-semibold text-white">Task Files</h1>
+                    <Button variant="outline" action={() => navigate(`/tasks/${taskid}`)}>Back</Button>
                 </div>
-            )}
-        </div>
+
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                        {error}
+                    </div>
+                )}
+
+                <form onSubmit={handleUpload} className="flex items-center gap-3">
+                    <input
+                        id="task-file-input"
+                        type="file"
+                        accept=".doc,.docx,.pdf,.rar,.zip,.xlsx,.png,.jpeg,.jpg,.txt"
+                        onChange={(e) => setSelectedFile(e.target.files[0])}
+                        className="text-sm text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-white/30 file:text-sm file:text-white file:bg-transparent file:cursor-pointer hover:file:bg-white/10 transition-colors"
+                    />
+                    <Button type="submit" variant="outline" disabled={uploading}>
+                        {uploading ? 'Uploading...' : 'Upload'}
+                    </Button>
+                </form>
+
+                {uploading && (
+                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-full bg-white/40 animate-pulse rounded-full" />
+                    </div>
+                )}
+
+                {loading ? (
+                    <p className="text-gray-500 text-sm">Loading...</p>
+                ) : (
+                    <div className="flex flex-col gap-1">
+                        {files.length === 0 ? (
+                            <p className="text-gray-600 text-sm">No files uploaded yet.</p>
+                        ) : (
+                            files.map(file => (
+                                <div key={file.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                    <div className="flex flex-col gap-0.5">
+                                        <a
+                                            href={file.file}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="hover:text-white transition-colors"
+                                        >
+                                            {file.original_name}
+                                        </a>
+                                        <span className="text-gray-500 text-xs">
+                                            uploaded by {file.uploaded_by?.first_name} {file.uploaded_by?.last_name}
+                                        </span>
+                                    </div>
+                                    <Button variant="inline" action={() => handleDelete(file.id)}>Delete</Button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
+            </div>
+        </AppLayout>
     )
 }
-
-const styles = `
-@keyframes loadingBar {
-    0% {
-        transform: translateX(-100%);
-    }
-    100% {
-        transform: translateX(100%);
-    }
-}
-`
 
 export default TaskFilesPage

@@ -50,4 +50,7 @@ urlpatterns = [
     path("chat/send/", chat_views.send_message, name="chat-send"),
     #heart_beat
     path("heartbeat/", heart_beat.heartbeat, name="heartBeat"),
+    # #users
+    # path("getFriends/", users_views.getFriends, name="getFriends"),
+    # path("addFriend/", users_views.addFriend, name="addFriend"),
 ]

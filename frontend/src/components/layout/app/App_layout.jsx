@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import Sidebar from '../sidebar/Sidebar'
+import { APP_NAME } from '../../../config'
 
 function AppLayout({ user, onLogout, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -35,7 +36,10 @@ function AppLayout({ user, onLogout, children }) {
               <span className="w-5 h-0.5 bg-current block" />
             </div>
           </button>
-          <h1 className="text-white font-semibold">OL'7</h1>
+          <div className="flex items-center gap-2">
+            <img src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
+            <h1 className="text-white font-semibold">{APP_NAME}</h1>
+          </div>
           <div className="w-5" />
         </header>
 

@@ -1,7 +1,9 @@
 import { useState, useRef } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
+import { APP_NAME } from '../config'
 import Button from "../components/layout/btn/Button"
+import LinkButton from "../components/layout/btn/Button_Link"
 
 function Register({ setIsAuthenticated, setUser }){
 	const navigate = useNavigate()
@@ -69,7 +71,7 @@ function Register({ setIsAuthenticated, setUser }){
 			<div className="w-full max-w-sm flex flex-col gap-6">
 
 			<h1 className="text-2xl font-semibold text-white text-center">
-				Register to OL'7
+				Register to {APP_NAME}
 			</h1>
 
 			<form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -166,7 +168,7 @@ function Register({ setIsAuthenticated, setUser }){
 							className="accent-sky-500 hover:accent-sky-600"
 						/>
 						<span>
-							&nbsp;I acknowledge that I have read, consent and agree to OL'7’s&nbsp;
+							&nbsp;I acknowledge that I have read, consent and agree to {APP_NAME}’s&nbsp;
 							<a href="/terms_of_service" target="_blank" className="underline underline-offset-1">Terms&Conditions</a> and&nbsp;
 							<a href="/privacy_policy" target="_blank" className="underline underline-offset-1">Privacy Policy</a>.
 						</span>
@@ -176,6 +178,11 @@ function Register({ setIsAuthenticated, setUser }){
 				<Button disabled={loading} type="submit" variant="submit">
 					{loading ? 'Registering...' : 'Register'}
 				</Button>
+
+				<p className="text-center text-sm text-gray-400">
+					Already have an account?{' '}
+					<LinkButton href="/login" variant="inline">Login</LinkButton>
+				</p>
 
 			</form>
 			</div>

@@ -1,0 +1,10 @@
+services:
+  api:
+    volumes:
+      - ./backend:/app
+      - media_data:/app/media
+
+  frontend:
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

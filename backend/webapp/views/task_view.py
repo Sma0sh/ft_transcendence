@@ -10,13 +10,13 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
 from django.contrib.auth.hashers import check_password
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import BasePermission, IsAuthenticated, SAFE_METHODS
 from webapp.utils.auth import get_app_user
 from rest_framework.parsers import MultiPartParser, FormParser
 
@@ -297,21 +297,37 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 
 		return context
 
-#criaçao of task 
+#criaçao of task
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def taskCreate(request):
-	email = request.data.get('email')
 	task_name =  request.data.get('name')
 	description =  request.data.get('description')
 	priority =  request.data.get('priority')
 	due_date = request.data.get('dueDate')
 	project_id = request.data.get('project_id')
 
-	if not email or not task_name or not description or not priority or not due_date or not project_id:
-		return Response({"error": "Invalid Fields."}, status=401)
+	if not task_name or not description or not priority or not due_date or not project_id:
+		return Response({"error": "Invalid Fields."}, status=400)
 
-	app_user = Users.objects.get(email=email)
-	project= Project.objects.get(id=project_id) #por default ja que ainda nao consigo esta informaçao. #claro que consegues tens que acreditar mais em ti
+	app_user = get_app_user(request)
+	if not app_user:
+		return Response({"error": "User not found."}, status=404)
+
+	try:
+		project = Project.objects.get(id=project_id)
+	except Project.DoesNotExist:
+		return Response({"error": "Project not found."}, status=404)
+
+	has_access = (
+		app_user.is_super
+		or Project_member.objects.filter(user=app_user, project=project).exists()
+		or Workspace_member.objects.filter(user=app_user, workspace=project.workspace).exists()
+		or Enterprise_member.objects.filter(user=app_user, enterprise__enterprise_workspaces=project.workspace).exists()
+	)
+	if not has_access:
+		return Response({"error": "Permission denied."}, status=403)
+
 	task = Task.objects.create(name=task_name, description=description, priority=priority, project=project, created_by=app_user, status='todo', due_date=due_date)
 	task.assigned_to.add(app_user)
 
@@ -329,8 +345,9 @@ def taskCreate(request):
 		}, status=201
 	)
 
-#edit of task 
+#edit of task
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def taskEdit(request):
 	task_id = request.data.get('id')
 	task_name =  request.data.get('name')
@@ -340,9 +357,28 @@ def taskEdit(request):
 	status = request.data.get('status')
 
 	if not task_id or not task_name or not description or not priority or not due_date or not status:
-		return Response({"error": "Invalid Fields."}, status=401)
+		return Response({"error": "Invalid Fields."}, status=400)
 
-	task = Task.objects.get(id=task_id)
+	app_user = get_app_user(request)
+	if not app_user:
+		return Response({"error": "User not found."}, status=404)
+
+	try:
+		task = Task.objects.get(id=task_id)
+	except Task.DoesNotExist:
+		return Response({"error": "Task not found."}, status=404)
+
+	can_edit = (
+		app_user.is_super
+		or task.created_by == app_user
+		or task.assigned_to.filter(id=app_user.id).exists()
+		or Enterprise_member.objects.filter(user=app_user, role="admin", enterprise__enterprise_workspaces__workspace_projects__tasks=task).exists()
+		or Workspace_member.objects.filter(user=app_user, role="admin", workspace__workspace_projects__tasks=task).exists()
+		or Project_member.objects.filter(user=app_user, role='admin', project=task.project).exists()
+	)
+	if not can_edit:
+		return Response({"error": "Permission denied."}, status=403)
+
 	task.name = task_name
 	task.description = description
 	task.priority = priority
@@ -362,14 +398,33 @@ def taskEdit(request):
 
 #user manegment
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def userManage(request):
 	task_id = request.data.get('id')
 	new_taskMembers = request.data.get('taskMembers', [])
 
 	if not task_id or not new_taskMembers:
-		return Response({"error": "Invalid Fields."}, status=401)
+		return Response({"error": "Invalid Fields."}, status=400)
 
-	task = Task.objects.get(id=task_id)
+	app_user = get_app_user(request)
+	if not app_user:
+		return Response({"error": "User not found."}, status=404)
+
+	try:
+		task = Task.objects.get(id=task_id)
+	except Task.DoesNotExist:
+		return Response({"error": "Task not found."}, status=404)
+
+	can_manage = (
+		app_user.is_super
+		or task.created_by == app_user
+		or Enterprise_member.objects.filter(user=app_user, role="admin", enterprise__enterprise_workspaces__workspace_projects__tasks=task).exists()
+		or Workspace_member.objects.filter(user=app_user, role="admin", workspace__workspace_projects__tasks=task).exists()
+		or Project_member.objects.filter(user=app_user, role='admin', project=task.project).exists()
+	)
+	if not can_manage:
+		return Response({"error": "Permission denied."}, status=403)
+
 	user_ids = [u["id"] for u in new_taskMembers]
 	task.assigned_to.set(user_ids)
 
@@ -385,17 +440,35 @@ def userManage(request):
 
 #new comment
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def newComment(request):
-	email = request.data.get('userEmail')
 	task_id = request.data.get('taskId')
 	comment = request.data.get('comment')
 
-	if not email or not task_id or not comment:
-		return Response({"error": "Invalid Fields."}, status=401)
+	if not task_id or not comment:
+		return Response({"error": "Invalid Fields."}, status=400)
 
-	app_user = Users.objects.get(email=email)
-	task = Task.objects.get(id=task_id)
-	New_Comment = Task_Comments.objects.create(user=app_user, task=task, comment=comment)
+	app_user = get_app_user(request)
+	if not app_user:
+		return Response({"error": "User not found."}, status=404)
+
+	try:
+		task = Task.objects.get(id=task_id)
+	except Task.DoesNotExist:
+		return Response({"error": "Task not found."}, status=404)
+
+	has_access = (
+		app_user.is_super
+		or task.created_by == app_user
+		or task.assigned_to.filter(id=app_user.id).exists()
+		or Project_member.objects.filter(user=app_user, project=task.project).exists()
+		or Workspace_member.objects.filter(user=app_user, workspace=task.project.workspace).exists()
+		or Enterprise_member.objects.filter(user=app_user, enterprise__enterprise_workspaces=task.project.workspace).exists()
+	)
+	if not has_access:
+		return Response({"error": "Permission denied."}, status=403)
+
+	new_comment_obj = Task_Comments.objects.create(user=app_user, task=task, comment=comment)
 
 	return Response(
 		{
@@ -403,7 +476,7 @@ def newComment(request):
 			"task_comment":
 			{
 				"user": app_user.email,
-				"coment": New_Comment.comment
+				"coment": new_comment_obj.comment
 			}
 		}, status=201
 	)
