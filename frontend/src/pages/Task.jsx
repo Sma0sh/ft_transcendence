@@ -41,21 +41,30 @@ function TaskPage({ user, onLogout }) {
     }
 
     const loadTaskData = useCallback(async () => {
-        const taskData = await getTaskById(taskid)
-        const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
-        setTask(normalizedTask)
-        setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
-        setFormDataEditTask({
-            id: normalizedTask?.id,
-            name: normalizedTask?.name || "",
-            description: normalizedTask?.description || "",
-            status: normalizedTask?.status || "todo",
-            priority: normalizedTask?.priority ?? 0,
-            dueDate: normalizedTask?.due_date || "",
-        })
-        const commentsData = await getCommentsByTaskId(taskid)
-        setComments(commentsData)
-        return normalizedTask
+        try {
+            const taskData = await getTaskById(taskid)
+            const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
+            setTask(normalizedTask)
+            setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+            setFormDataEditTask({
+                id: normalizedTask?.id,
+                name: normalizedTask?.name || "",
+                description: normalizedTask?.description || "",
+                status: normalizedTask?.status || "todo",
+                priority: normalizedTask?.priority ?? 0,
+                dueDate: normalizedTask?.due_date || "",
+            })
+            const commentsData = await getCommentsByTaskId(taskid)
+            setComments(commentsData)
+            return normalizedTask
+        } catch (err)
+        {
+            if (err.message?.includes('404')) {
+                navigate('/tasks/', { replace: true })
+                return null
+            }
+            throw err
+        }
     }, [taskid])
 
     const handleAddComment = async (e) => {
@@ -203,7 +212,20 @@ function TaskPage({ user, onLogout }) {
             onMessage: async (message) => {
                 const changedTaskId = message?.task?.id || message?.comment?.task_id
                 if (String(changedTaskId) !== String(taskid)) return
-                try { await loadTaskData() } catch (err) { console.error('Failed to refresh task after websocket event', err) }
+                if (message?.type === 'task.deleted') {
+                    navigate('/tasks/', { replace: true })
+                    return
+                }
+                try { 
+                    await loadTaskData()
+                } catch (err) 
+                {
+                    if (err.message?.includes('404')) {
+                        navigate('/tasks/', { replace: true })
+                        return
+                    }
+                    console.error('Failed to refresh task after websocket event', err) 
+                }
             },
             onError: (event) => { console.error('Websocket error', event) },
         })
