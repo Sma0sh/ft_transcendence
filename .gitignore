@@ -3,12 +3,12 @@
 ssl/
 secrets/
 
-
 # Django
 *.pyc
 __pycache__/
 *.sqlite3
 venv/
+.venv/
 
 # React
 node_modules/
@@ -35,5 +35,7 @@ logs/
 *.sln
 *.sw?
 
-/backend/media
-/backend/sent_emails
+# "save"/build folders
+media/
+sent_emails/
+staticfiles/

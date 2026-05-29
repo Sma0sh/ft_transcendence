@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
-import { getSelfUser } from '../services/api.service'
+import { getSelfUser, getAuthHeaders } from '../services/api.service'
 import Button from "../components/layout/btn/Button"
 
 function PostRegister({ setIsSetup }){
@@ -76,14 +76,10 @@ function PostRegister({ setIsSetup }){
         console.log("Code:", collData.code)
 
         try {
-            const user = await getSelfUser()
             const response = await fetch('/api/invCodeVerify/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
-                    email: user.email,
                     code: collData.code
                 })
             })

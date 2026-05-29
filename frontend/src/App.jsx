@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { APP_NAME } from './config'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import Terms_of_service from './pages/Terms_of_service'
@@ -202,7 +203,7 @@ function App() {
                         <div className="text-center flex flex-col items-center gap-6 px-4">
 
                           <h1 className="text-5xl font-semibold text-white tracking-tight">
-                            Welcome to OL'7
+                            Welcome to {APP_NAME}
                           </h1>
 
                           <p className="text-gray-400 text-lg max-w-md">

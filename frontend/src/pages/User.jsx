@@ -1,16 +1,32 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink } from '../services/api.service'
+import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
 function UserPage(users, onLogout) {
 
+
+    const toErrorMessage = (value, fallback = 'Something went wrong') => {
+        if (typeof value === 'string') return value
+        if (Array.isArray(value)) return value.join(', ')
+        if (value && typeof value === 'object') {
+            if (typeof value.error === 'string') return value.error
+            if (typeof value.detail === 'string') return value.detail
+            try {
+                return JSON.stringify(value)
+            } catch {
+                return fallback
+            }
+        }
+        return fallback
+    }
     const navigate = useNavigate()
     const [user, setUser] = useState(null)
     const [userWorkspaces, setUserWorkspaces] = useState([])
     const [userProjects, setUserProjects] = useState([])
     const [userTasks, setUserTasks] = useState([])
+    const [areFriends, setAreFriends] = useState(false)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {userid} = useParams()
@@ -42,13 +58,61 @@ function UserPage(users, onLogout) {
         loadUser()
     }, [userid])
 
+    useEffect(() => {
+        const loadFriends = async () => {
+            try {
+                const friends = await getFriends()
+                const friendExists = friends.some((friend) => String(friend?.id) === String(userid))
+                setAreFriends(friendExists)
+            } catch (err) {
+                console.error(err)
+            }
+        }
+
+        loadFriends()
+    }, [userid])
+
+
+    const addFriend= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch('/api/users/addFriend/', {
+                method: 'POST',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    friend_id: Number(userid),
+                }),
+            })
+
+            let errorMessage = 'Failed to add friend'
+            const data = await response.json().catch(() => null)
+            errorMessage = data ? toErrorMessage(data, errorMessage) : errorMessage
+
+            if (response.ok) {
+                await getSelfUserCached(true)
+        }} catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
+            setAreFriends(true)
+            //window.location.reload();
+        }
+    }
+
   return (
     <AppLayout user={users} onLogout={onLogout}>
         <div className="flex flex-col gap-8 max-w-auto">
             
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold text-white">User Profile</h1>
-                <Button variant="outline">"Add Friend"?</Button>
+                {!areFriends && (
+                    <Button variant="outline" action={addFriend}>Add Friend</Button>
+                )}
             </div>
 
             {loading && <p className="text-gray-500 text-sm">Loading...</p>}

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders } from '../services/api.service'
 import { Popup } from '../components/layout/popup/Popup'
 import Button from '../components/layout/btn/Button'
 import AppLayout from '../components/layout/app/App_layout';
@@ -93,7 +93,7 @@ function AllTasksPage({ user, onLogout }) {
             }
             const response = await fetch('/api/taskCreate/', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify(payload)
             })
 

@@ -3,8 +3,9 @@
 # Diogo Teixeira, Maria Fortunato, Miguel Loureiro, Teresa Chow, 2026          #
 # ============================================================================ #
 
-VENV = transcendence
+VENV = .venv
 CERT_DIR = ssl
+DOMAIN_NAME=taskcast.42.fr
 
 # ============================================================================ #
 # RULES                                                                        #
@@ -12,7 +13,7 @@ CERT_DIR = ssl
 
 ##@ BUILD AND LAUNCH THE PROJECT
 
-launch: env certs secrets build migratemk migrate fill_db ## Build and launch the project
+launch: env certs setup secrets build migratemk migrate fill_db staticfiles ## Build and launch the project
 
 up:	## Create and start containers
 	docker compose up -d
@@ -35,6 +36,10 @@ pruneall: ## [destructive] Remove all project's containers, images, and volumes 
 rebuild: down launch  ## Stop and remove containers, rebuild and launch
 
 ##@ SETUP
+
+setup:	## Set custom domain to point to localhost
+	@grep -q "$(DOMAIN_NAME)" /etc/hosts \
+		|| sudo sh -c "echo '127.0.0.1 $(DOMAIN_NAME)' >> /etc/hosts"
 
 env: ## Copy .env from template (if not set)
 	@if [ ! -f ".env" ]; then \
@@ -92,6 +97,9 @@ migratemk:
 
 migrate:
 	docker compose exec api python manage.py migrate
+
+staticfiles:
+	docker compose exec api python manage.py collectstatic
 #---------------------------------------------------------------------
 
 ##@ VIRTUAL ENVIRONMENT
@@ -119,7 +127,7 @@ help:	## Display this help info
 	@echo
 
 .PHONY: launch up build secrets down downv pruneall rebuild \
-	env certs secrets ls_i ls_ci ls_v ps psa logs venv help \
+	setup env certs secrets ls_i ls_ci ls_v ps psa logs venv help \
 	fill_db migratels migratemk migrate # review
 
 # ============================================================================ #

@@ -1,5 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { APP_NAME } from '../../../config'
 
 const navItems = [
   { label: 'Enterprise', path: '/enterprise' },
@@ -21,7 +22,10 @@ function Sidebar({ onLogout, onClose}) {
     <aside className="h-full w-64 bg-slate-900 border-r border-white/10 flex flex-col px-4 py-6">
 
       <div className="flex items-center justify-between px-2 mb-8">
-        <h1 className="text-white font-semibold text-xl">OL'7</h1>
+        <div className="flex items-center gap-2">
+          <img src="/taskcast-logo.svg" alt="logo" className="w-6 h-6 brightness-0 invert" />
+          <h1 className="text-white font-semibold text-xl">{APP_NAME}</h1>
+        </div>
         <button
           onClick={onClose}
           className="md:hidden text-gray-400 hover:text-white transition-colors text-xl"

@@ -2,7 +2,6 @@ Django
 channels
 channels-redis
 daphne
-gunicorn
 PyMySQL
 Pillow
 cryptography
@@ -15,3 +14,4 @@ markdown
 django-filter
 django-cors-headers
 drf-spectacular
+whitenoise
