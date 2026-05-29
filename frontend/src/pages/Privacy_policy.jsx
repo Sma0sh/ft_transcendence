@@ -4,11 +4,12 @@
 
 // 8. Cookies
 
-const PrivacyPolicy = () => {
+import AppLayout from '../components/layout/app/App_layout'
+
+const PrivacyPolicy = ({ user, onLogout }) => {
   return (
-  <>
-    <div className="min-h-screen bg-slate-800 px-5 py-10">
-      <div className="max-w-4xl mx-auto text-gray-300 leading-relaxed">
+  <AppLayout user={user} onLogout={onLogout}>
+    <div className="max-w-4xl mx-auto text-gray-300 leading-relaxed">
         <h1 className="text-3xl font-bold text-white mb-2">
           Privacy Policy
         </h1>
@@ -122,8 +123,7 @@ const PrivacyPolicy = () => {
         </p>
 
       </div>
-    </div>
-  </>
+  </AppLayout>
   )
 }
 export default PrivacyPolicy

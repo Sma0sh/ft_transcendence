@@ -5,9 +5,11 @@
 // 4.Intellectual Property
 // 5.Data Processing
 
-const TermsService = () => {
+import AppLayout from '../components/layout/app/App_layout'
+
+const TermsService = ({ user, onLogout }) => {
   return (
-    <div className="min-h-screen bg-slate-800 px-5 py-10">
+    <AppLayout user={user} onLogout={onLogout}>
       <div className="max-w-4xl mx-auto text-gray-300 leading-relaxed">
         <h1 className="text-3xl font-bold text-white mb-2">
           Terms of Service
@@ -124,7 +126,7 @@ const TermsService = () => {
         </p>
 
       </div>
-    </div>
+    </AppLayout>
   )
 }
 export default TermsService

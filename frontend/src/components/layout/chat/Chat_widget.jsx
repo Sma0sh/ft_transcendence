@@ -122,6 +122,12 @@ function ChatWidget() {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [messages])
 
+    useEffect(() => {
+        const handler = () => setOpen(true)
+        window.addEventListener('open-chat', handler)
+        return () => window.removeEventListener('open-chat', handler)
+    }, [])
+
     const handleOpenPicker = async () => {
         setPicking(true)
         setUsersLoading(true)
@@ -153,18 +159,7 @@ function ChatWidget() {
         }
     }
 
-    if (!open) {
-        return (
-            <div className="fixed right-6 bottom-24 px-4 py-2 text-sm rounded-xl">
-                <button 
-                    onClick={() => setOpen(true)}
-                    className="bg-indigo-700 hover:bg-indigo-900 text-white px-6 py-3 rounded-xl shadow-lg text-base font-medium transition-colors"
-                >
-                    Chat
-                </button>
-            </div>
-        )
-    }
+    if (!open) return null
 
     return (
         <>

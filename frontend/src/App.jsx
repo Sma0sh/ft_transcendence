@@ -202,12 +202,12 @@ function App() {
           <Route
             path="/terms_of_service"
             element={
-              <Terms_of_service />
+              <Terms_of_service user={user} onLogout={handleLogout} />
             } />
           <Route
             path="/privacy_policy"
             element={
-              <Privacy_policy />
+              <Privacy_policy user={user} onLogout={handleLogout} />
             }/>
           <Route
             path="/"
