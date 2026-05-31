@@ -182,3 +182,15 @@ class UsersViewSet(viewsets.ModelViewSet):
         except Exception as e:
             logger.exception("get_friends: unexpected error for user %s", getattr(me, 'id', None))
             return Response({"error": "Failed to fetch friends.", "detail": str(e)}, status=500)
+
+
+    @action(detail=False, methods=['put'], permission_classes=[IsAuthenticated])
+    def rmFriend(self, request):
+        try:
+            app_user = get_app_user(request)
+            friend = Users.objects.get(id=request.data.get('friend_id'))
+        except Users.DoesNotExist:
+            return Response({"detail": "User not found"}, status=404)
+        app_user.friends.remove(friend)
+        app_user.save()
+        return Response({"success": True}, status=200)
