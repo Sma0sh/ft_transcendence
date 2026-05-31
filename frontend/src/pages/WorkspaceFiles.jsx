@@ -141,21 +141,23 @@ function WorkspaceFilesPage({ user, onLogout }) {
                             <p className="text-gray-600 text-sm">No files uploaded yet.</p>
                         ) : (
                             files.map(file => (
-                                <div key={file.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                    <div className="flex flex-col gap-0.5">
-                                        <a
-                                            href={file.file}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="hover:text-white transition-colors"
-                                        >
-                                            {file.original_name}
-                                        </a>
-                                        <span className="text-gray-500 text-xs">
-                                            uploaded by {file.uploaded_by?.first_name} {file.uploaded_by?.last_name}
-                                        </span>
+                                <div key={file.id} className="flex flex-col text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex flex-col gap-0.5">
+                                            <a
+                                                href={file.file}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="hover:text-white transition-colors"
+                                            >
+                                                {file.original_name}
+                                            </a>
+                                            <span className="text-gray-500 text-xs">
+                                                uploaded by {file.uploaded_by?.first_name} {file.uploaded_by?.last_name}
+                                            </span>
+                                        </div>
+                                        <Button variant="inline" action={() => handleDelete(file.id)}>Delete</Button>
                                     </div>
-                                    <Button variant="inline" action={() => handleDelete(file.id)}>Delete</Button>
                                 </div>
                             ))
                         )}

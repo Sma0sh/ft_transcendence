@@ -86,7 +86,13 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
 
             if (response.ok) {
                 setButtonPopup(false);
-                await getSelfUserCached(true);
+                const refreshed = await getSelfUserCached(true);
+                const contextLists = await getUserContextLists(refreshed.id || profileUser?.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
+                setProfileUser(updatedUser)
+                setWorkspacesList(updatedUser?.contextLists?.workspaces || [])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }

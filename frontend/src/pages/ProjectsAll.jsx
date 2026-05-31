@@ -53,7 +53,13 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
 
             if (response.ok) {
                 setButtonPopup(false)
-                setProjectsList(prev => [...prev, data.project])
+                const refreshed = await getSelfUserCached(true)
+                const contextLists = await getUserContextLists(refreshed.id || profileUser?.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
+                setProfileUser(updatedUser)
+                setProjectsList(updatedUser?.contextLists?.projects || [])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
