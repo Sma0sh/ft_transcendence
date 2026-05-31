@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile, Chat, Message
+from webapp.limits import PROFILE_PICTURE_MAX_MB
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -26,9 +27,9 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 					"profile_picture": "Only PNG and JPEG images are allowed."
 				})
 
-			if file.size > 5 * 1024 * 1024:
+			if file.size > PROFILE_PICTURE_MAX_MB * 1024 * 1024:
 				raise serializers.ValidationError({
-					"profile_picture": "Image size must be under 5MB."
+					"profile_picture": f"Image size must be under {PROFILE_PICTURE_MAX_MB}MB."
 			})
 		return attrs
 

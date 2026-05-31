@@ -22,6 +22,7 @@ function WorkspacePage({ user, onLogout }) {
     const [errorsPop, setErrorsPop] = useState({})
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
     const [formDataAddMember, setFormDataAddMember] = useState({ user_id: '', role: 'member' })
+    const [pendingRoles, setPendingRoles] = useState({})
     const [errorPopMember, setErrorPopMember] = useState('')
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = workspaceMembers.find(obj => obj.user?.id === currentUser?.id)
@@ -138,7 +139,13 @@ function WorkspacePage({ user, onLogout }) {
         }
     }
 
-    const handleRoleChange = async (memberId, newRole) => {
+    const handleRoleChange = (memberId, newRole) => {
+        setPendingRoles(prev => ({ ...prev, [memberId]: newRole }))
+    }
+
+    const handleRoleSave = async (memberId) => {
+        const newRole = pendingRoles[memberId]
+        if (!newRole) return
         try {
             const response = await fetch(`/api/workspace_members/${memberId}/`, {
                 method: 'PATCH',
@@ -149,6 +156,7 @@ function WorkspacePage({ user, onLogout }) {
                 setWorkspaceMembers(prev =>
                     prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
                 )
+                setPendingRoles(prev => { const n = { ...prev }; delete n[memberId]; return n })
             }
         } catch { /* silent */ }
     }
@@ -334,13 +342,16 @@ function WorkspacePage({ user, onLogout }) {
                                                         {canManage && !isSelf ? (
                                                             <>
                                                                 <select
-                                                                    value={member.role}
+                                                                    value={pendingRoles[member.id] ?? member.role}
                                                                     onChange={(e) => handleRoleChange(member.id, e.target.value)}
                                                                     className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
                                                                 >
                                                                     <option value="admin">Admin</option>
                                                                     <option value="member">Member</option>
                                                                 </select>
+                                                                {pendingRoles[member.id] !== undefined && (
+                                                                    <Button variant="inline" action={() => handleRoleSave(member.id)}>Save</Button>
+                                                                )}
                                                                 {editMode && (
                                                                     <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
                                                                 )}

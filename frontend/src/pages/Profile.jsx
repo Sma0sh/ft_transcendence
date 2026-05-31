@@ -58,7 +58,7 @@ function Profile({ user, onLogout }){
             <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Profile</h1>
+                    <h1 className="text-2xl font-semibold text-white">Profile</h1>
                     <LinkButton href="/edit-profile" variant="outline">Edit Profile</LinkButton>
                 </div>
 
@@ -91,7 +91,7 @@ function Profile({ user, onLogout }){
                             { label: 'Workspaces',  items: workspaces,  base: '/workspaces' },
                             { label: 'Projects',    items: projects,    base: '/projects' },
                             { label: 'Tasks',       items: tasks,       base: '/tasks' },
-                            { label: 'Friends',     items: friends,     base: '/users' },
+                            { label: 'Saved Contacts', items: friends, base: '/users' },
                         ].map((section) => (
                             <div key={section.label}>
                                 <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">

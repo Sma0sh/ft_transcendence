@@ -8,6 +8,7 @@ from drf_spectacular.utils import extend_schema
 from django.contrib.auth.hashers import make_password
 from webapp.utils.auth import generate_tokens_for_user, get_app_user
 from webapp.utils.validators import validate_password_complexity
+from webapp.limits import FIRST_NAME_MAX, LAST_NAME_MAX, ENTERPRISE_NAME_MAX
 from django.core.cache import cache
 import secrets
 
@@ -46,13 +47,13 @@ def register(request):
 
     if not first_name or not first_name.strip():
         errors["first_name"] = ["First name is required"]
-    elif len(first_name) > 50:
-        errors["first_name"] = ["First name must be 50 characters or less"]
+    elif len(first_name) > FIRST_NAME_MAX:
+        errors["first_name"] = [f"First name must be {FIRST_NAME_MAX} characters or less"]
 
     if not last_name or not last_name.strip():
         errors["last_name"] = ["Last name is required"]
-    elif len(last_name) > 50:
-        errors["last_name"] = ["Last name must be 50 characters or less"]
+    elif len(last_name) > LAST_NAME_MAX:
+        errors["last_name"] = [f"Last name must be {LAST_NAME_MAX} characters or less"]
 
     if password != password_confirm:
         errors["password"] = ["Passwords do not match"]
@@ -115,10 +116,13 @@ def setupEnterprise(request):
 	if not email or not enterprise_name:
 		return Response({"error": "Invalid Fields."}, status=400)
 
-	if len(enterprise_name.strip()) > 50:
-		return Response({"error": "Enterprise name must be 50 characters or less."}, status=400)
+	if len(enterprise_name.strip()) > ENTERPRISE_NAME_MAX:
+		return Response({"error": f"Enterprise name must be {ENTERPRISE_NAME_MAX} characters or less."}, status=400)
 
 	app_user = Users.objects.get(email=email)
+
+	if Enterprise_member.objects.filter(user=app_user).exists():
+		return Response({"error": "User is already part of an enterprise."}, status=400)
 
 	if Enterprise.objects.filter(name=enterprise_name).exists():
 		return Response({"error": "Enterprise already exists."}, status=409)
@@ -190,8 +194,8 @@ def invCodeVerify(request):
 
 	enterprise = Enterprise.objects.get(name=enterprise_name)
 
-	if Enterprise_member.objects.filter(enterprise=enterprise, user=app_user).exists():
-		return Response({"error": "Already a member of this enterprise."}, status=400)
+	if Enterprise_member.objects.filter(user=app_user).exists():
+		return Response({"error": "User is already part of an enterprise."}, status=400)
 
 	Enterprise_member.objects.create(enterprise=enterprise, user=app_user, role='member')
 	cache.delete(code)
