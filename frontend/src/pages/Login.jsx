@@ -63,8 +63,10 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
           setToken(data.token, data.refresh)
         }
         if (data.user) {
+          const contextLists = await getUserContextLists(data.user.id)
           const sessionUser = {
             ...data.user,
+            contextLists,
             isSetup: true
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
@@ -105,8 +107,10 @@ const handleVerify2FA = async (e) => {
           setToken(data.token, data.refresh)
         }
         if (data.user) {
+          const contextLists = await getUserContextLists(data.user.id)
           const sessionUser = {
             ...data.user,
+            contextLists,
             isSetup: data.is_seted
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))

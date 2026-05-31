@@ -46,7 +46,6 @@ function Profile({ user, onLogout }){
     }, [])
 
     // prevent undifined behavior from the lists
-    const enterprises = contextLists.enterprises || []
     const workspaces = contextLists.workspaces || []
     const projects = contextLists.projects || []
     const tasks = contextLists.tasks || []
@@ -87,7 +86,6 @@ function Profile({ user, onLogout }){
                         </div>
 
                         {[
-                            { label: 'Enterprises', items: enterprises, base: '/enterprise' },
                             { label: 'Workspaces',  items: workspaces,  base: '/workspaces' },
                             { label: 'Projects',    items: projects,    base: '/projects' },
                             { label: 'Tasks',       items: tasks,       base: '/tasks' },
