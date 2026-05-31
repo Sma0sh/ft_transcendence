@@ -8,6 +8,7 @@ export const buildWebSocketURL = (path, token) => {
 }
 
 const RECONNECT_DELAY_MS = 3000
+const MAX_TOKEN_WAIT_MS = 10000
 const PING_INTERVAL_MS = 30000
 const NO_RETRY_CODES = new Set([1000, 4403])
 
@@ -31,9 +32,27 @@ const createManagedSocket = ({ getUrl, onMessage, onOpen, onClose, onError }) =>
   const connect = () => {
     if (destroyed) return
 
+    // Browser WebSocket APIs can't set auth headers, so token is passed via query string.
+    // The app layer (useAuthToken hook) refreshes the token every 4 min in localStorage.
+    // If token is expired here, wait briefly for the refresh cycle to provide a new one.
     const token = localStorage.getItem('authToken')
     if (isTokenExpired(token)) {
-      reconnectTimeout = setTimeout(connect, 1000)
+      // Token expired — poll localStorage for up to MAX_TOKEN_WAIT_MS in case
+      // the app-layer refresh cycle is about to write a fresh token.
+      let waited = 0
+      const pollInterval = 1000
+      const waitForToken = () => {
+        if (destroyed) return
+        waited += pollInterval
+        const freshToken = localStorage.getItem('authToken')
+        if (!isTokenExpired(freshToken)) {
+          connect()
+        } else if (waited < MAX_TOKEN_WAIT_MS) {
+          reconnectTimeout = setTimeout(waitForToken, pollInterval)
+        }
+        // After MAX_TOKEN_WAIT_MS, give up — user session likely ended
+      }
+      reconnectTimeout = setTimeout(waitForToken, pollInterval)
       return
     }
 

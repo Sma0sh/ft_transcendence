@@ -1,10 +1,12 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getProjectById, getProjectMembersByProjectId, getProjectTasksByProjectID, getSelfUserCached, getWorkspaceMembersByWorkspaceId, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 import Priority from '../components/layout/priority/Priority'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function ProjectPage({ user, onLogout }) {
     const navigate = useNavigate()
@@ -19,6 +21,7 @@ function ProjectPage({ user, onLogout }) {
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [errorPopMember, setErrorPopMember] = useState('')
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = projectMembers.find(obj => obj.user?.id === currentUser?.id)
@@ -71,6 +74,10 @@ function ProjectPage({ user, onLogout }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
 
         try {
             const payload = { ...formDataAddTask, priority: Number(formDataAddTask.priority) }
@@ -87,7 +94,7 @@ function ProjectPage({ user, onLogout }) {
             } else {
                 setErrorPop(toErrorMessage(data, 'Failed to create task'))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
@@ -117,7 +124,7 @@ function ProjectPage({ user, onLogout }) {
             } else {
                 setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
             }
-        } catch (err) {
+        } catch {
             setErrorPopMember('Network error - is backend running?')
         } finally {
             setLoading(false)
@@ -143,7 +150,9 @@ function ProjectPage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -172,7 +181,9 @@ function ProjectPage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -201,7 +212,9 @@ function ProjectPage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -237,7 +250,9 @@ function ProjectPage({ user, onLogout }) {
             try {
                 const members = await getWorkspaceMembersByWorkspaceId(project.workspace.id)
                 setWorkspaceMembers(Array.isArray(members) ? members : [])
-            } catch {}
+            } catch {
+                // Ignore member refresh failures and keep the current list.
+            }
         }
         loadWorkspaceMembers()
     }, [project])
@@ -366,8 +381,9 @@ function ProjectPage({ user, onLogout }) {
                         value={formDataAddTask.name}
                         onChange={handleChangeAddTask}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <textarea
                         name="description"
                         placeholder="Description"

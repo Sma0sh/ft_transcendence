@@ -152,6 +152,8 @@ function App() {
     return () => socket?.close()
   }, [isAuthenticated])
 
+  // Validates auth on mount: refreshAccessToken() is called immediately,
+  // and if the refresh token is expired/invalid, handleExpired() clears state.
   useAuthToken(isAuthenticated, handleExpired)
 
   const handleLogout = () => {

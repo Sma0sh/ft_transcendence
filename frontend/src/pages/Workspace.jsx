@@ -1,9 +1,11 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function WorkspacePage({ user, onLogout }) {
     const navigate = useNavigate()
@@ -17,6 +19,7 @@ function WorkspacePage({ user, onLogout }) {
     const [buttonPopup, setButtonPopup] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
     const [formDataAddMember, setFormDataAddMember] = useState({ user_id: '', role: 'member' })
     const [errorPopMember, setErrorPopMember] = useState('')
@@ -72,6 +75,11 @@ function WorkspacePage({ user, onLogout }) {
     const handleSubmitAddProject = async (e) => {
         e.preventDefault()
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddProject.name, 'Project name', LIMITS.PROJECT_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); return }
+
         try {
             const response = await fetch('/api/projectCreate/', {
                 method: 'POST',
@@ -88,7 +96,7 @@ function WorkspacePage({ user, onLogout }) {
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         }
     }
@@ -119,8 +127,8 @@ function WorkspacePage({ user, onLogout }) {
             } else {
                 setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
             }
-        } catch (err) {
-            setErrorPopMember(err.message || 'Failed to add member')
+        } catch {
+            setErrorPopMember('Failed to add member')
         }
     }
 
@@ -143,7 +151,9 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -172,7 +182,9 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -201,7 +213,9 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
@@ -345,8 +359,9 @@ function WorkspacePage({ user, onLogout }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <textarea
                         name="description"
                         placeholder="Description"

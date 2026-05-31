@@ -1,19 +1,20 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
-    const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [workspacesList, setWorkspacesList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [formDataAddWorkspace, setFormDataAddWorkspace] = useState({
         name: "",
         enterprise_id: "",
@@ -66,6 +67,10 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddWorkspace.name, 'Workspace name', LIMITS.WORKSPACE_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
     
         try {
             const response = await fetch('/api/workspaceCreate/', {
@@ -85,20 +90,13 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
             console.log(formDataAddWorkspace)
             //window.location.reload()
         }
-    }
-
-
-
-    const handleLogout = () => {
-        onLogout()
-        window.location.href = '/'
     }
 
     const canAddWorkspace = (profileUser?.contextLists?.enterprises || []).filter((
@@ -159,8 +157,9 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
                         value={formDataAddWorkspace.name}
                         onChange={handleChangeAddWorkspace}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <div className="flex gap-2 mt-2">
                         <Button type="submit" variant="submit">Add</Button>
                     </div>

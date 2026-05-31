@@ -4,6 +4,8 @@ import { APP_NAME } from '../config'
 import { GoogleLogin } from '@react-oauth/google'
 import { jwtDecode } from "jwt-decode"
 import { setToken, saveCachedUser, getUserContextLists } from '../services/api.service'
+import { validateEmail } from '../utils/validation'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 import Button from "../components/layout/btn/Button"
 import LinkButton from "../components/layout/btn/Button_Link"
 
@@ -17,7 +19,7 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
     password: ''
   })
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState({})
 
   const handleChange = (e) => {
     setFormData({
@@ -29,7 +31,18 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
+    setErrors({})
+
+    const validationErrors = {}
+    const emailErr = validateEmail(formData.email)
+    if (emailErr) validationErrors.email = [emailErr]
+    if (!formData.password) validationErrors.password = ['Password is required']
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      setLoading(false)
+      return
+    }
 
     try {
       const response = await fetch('/api/login/', {
@@ -63,10 +76,10 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
         setIsSetup(true)
         navigate('/home')
       } else {
-        setError(data.error || 'Login failed')
+        setErrors({ general: [data.error || 'Login failed'] })
       }
     } catch (err) {
-      setError('Network error - is backend running?')
+      setErrors({ general: ['Network error - is backend running?'] })
     } finally {
       setLoading(false)
     }
@@ -75,7 +88,7 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
 const handleVerify2FA = async (e) => {
   e.preventDefault()
   setLoading(true)
-  setError('')
+  setErrors({})
   try {
     const response = await fetch('/api/verify-login-code/', {
       method: 'POST',
@@ -104,10 +117,10 @@ const handleVerify2FA = async (e) => {
       setIsSetup(true)
       navigate('/home')
     } else {
-      setError(data.error || 'Verification failed')
+      setErrors({ general: [data.error || 'Verification failed'] })
     }
   } catch (err) {
-    setError('Network error')
+    setErrors({ general: ['Network error'] })
   } finally {
     setLoading(false)
   }
@@ -128,7 +141,7 @@ const handleVerify2FA = async (e) => {
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.error || 'Google login failed')
+        setErrors({ general: [data.error || 'Google login failed'] })
         return
       }
 
@@ -156,7 +169,7 @@ const handleVerify2FA = async (e) => {
       else
         navigate('/post_register')
     } catch (err) {
-      setError("Google login failed")
+      setErrors({ general: ["Google login failed"] })
     }
   }
 
@@ -168,9 +181,9 @@ const handleVerify2FA = async (e) => {
           Login to {APP_NAME}
         </h1>
 
-        {error && (
+        {errors.general && (
           <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-            {error}
+            {errors.general.join('. ')}
           </div>
         )}
         {
@@ -179,6 +192,7 @@ const handleVerify2FA = async (e) => {
         
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
+          <div>
           <input
             type="text"
             name="email"
@@ -186,9 +200,12 @@ const handleVerify2FA = async (e) => {
             value={formData.email}
             onChange={handleChange}
             required
-            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
           />
+          <FieldError errors={errors} field="email" />
+          </div>
 
+          <div>
           <input
             type="password"
             name="password"
@@ -196,8 +213,10 @@ const handleVerify2FA = async (e) => {
             value={formData.password}
             onChange={handleChange}
             required
-            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
           />
+          <FieldError errors={errors} field="password" />
+          </div>
 
           <p className="text-right">
             <LinkButton href="/forgot_password" variant="inline">Forgot Password?</LinkButton>

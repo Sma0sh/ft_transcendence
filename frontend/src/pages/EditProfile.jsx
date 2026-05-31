@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import AppLayout from '../components/layout/app/App_layout';
+import { validateName, validateFileSize, validateFileType, LIMITS } from '../utils/validation'
 import LinkButton from "../components/layout/btn/Button_Link"
 import Button from "../components/layout/btn/Button"
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function EditProfile({ user, setUser, onLogout }) {
   const navigate = useNavigate()
@@ -47,6 +49,23 @@ function EditProfile({ user, setUser, onLogout }) {
     setLoading(true)
     setErrors({})
 
+    const validationErrors = {}
+    const fnErr = validateName(formData.first_name, 'First name', LIMITS.FIRST_NAME_MAX)
+    if (fnErr) validationErrors.first_name = [fnErr]
+    const lnErr = validateName(formData.last_name, 'Last name', LIMITS.LAST_NAME_MAX)
+    if (lnErr) validationErrors.last_name = [lnErr]
+    if (image) {
+      const sizeErr = validateFileSize(image)
+      if (sizeErr) validationErrors.profile_picture = [sizeErr]
+      const typeErr = validateFileType(image)
+      if (typeErr) validationErrors.profile_picture = [typeErr]
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      setLoading(false)
+      return
+    }
+
     try {
       const token = localStorage.getItem('authToken')
 
@@ -75,7 +94,7 @@ function EditProfile({ user, setUser, onLogout }) {
       } else {
         setErrors(data)
       }
-    } catch (err) {
+    } catch {
       setErrors({ general: ["Failed to update profile"] })
     } finally {
       setLoading(false)
@@ -93,7 +112,7 @@ function EditProfile({ user, setUser, onLogout }) {
 
         {errors.general && (
           <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-            {errors.general}
+            {Array.isArray(errors.general) ? errors.general.join('. ') : errors.general}
           </div>
         )}
 
@@ -104,7 +123,7 @@ function EditProfile({ user, setUser, onLogout }) {
               <img
                 src={preview || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                 alt="Profile"
-                className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
+                className={`w-24 h-24 rounded-full object-cover border-2 ${errors.profile_picture ? 'border-red-500/60' : 'border-slate-700'}`}
               />
 
             <label className="cursor-pointer text-sm text-slate-400 hover:text-slate-200 transition-colors">
@@ -113,9 +132,10 @@ function EditProfile({ user, setUser, onLogout }) {
                 type="file"
                 accept="image/png, image/jpeg"
                 onChange={handleImageChange}
-                className="hidden"
+                className={`hidden ${inputErrorClass(errors, 'profile_picture')}`}
               />
             </label>
+            <FieldError errors={errors} field="profile_picture" />
           </div>
 
           <div className="flex flex-col gap-4">
@@ -129,8 +149,9 @@ function EditProfile({ user, setUser, onLogout }) {
                 value={formData.first_name}
                 onChange={handleChange}
                 required
-                className="bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors"
+                className={`bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors ${inputErrorClass(errors, 'first_name')}`}
               />
+              <FieldError errors={errors} field="first_name" />
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -143,8 +164,9 @@ function EditProfile({ user, setUser, onLogout }) {
                 value={formData.last_name}
                 onChange={handleChange}
                 required
-                className="bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors"
+                className={`bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-slate-500 transition-colors ${inputErrorClass(errors, 'last_name')}`}
               />
+              <FieldError errors={errors} field="last_name" />
             </div>
           </div>
 

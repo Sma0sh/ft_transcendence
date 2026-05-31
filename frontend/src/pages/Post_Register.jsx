@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
 import { getSelfUser, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import Button from "../components/layout/btn/Button"
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function PostRegister({ setIsSetup }){
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [step, setStep] = useState("choose")
-    const [error, setError] = useState();
+    const [errors, setErrors] = useState({})
     const [enteData, setEnteData] = useState({
         name: '',
     })
@@ -31,7 +33,10 @@ function PostRegister({ setIsSetup }){
 
     const handleSubmitEnterprise = async (e) => {
         e.preventDefault()
-        setError('')
+        setErrors({})
+
+        const nameErr = validateName(enteData.name, 'Enterprise name', LIMITS.ENTERPRISE_NAME_MAX)
+        if (nameErr) { setErrors({ name: [nameErr] }); return }
 
         try {
             const user = await getSelfUser()
@@ -61,10 +66,10 @@ function PostRegister({ setIsSetup }){
                 setIsSetup(true)
                 navigate('/home')
             } else {
-                setError(data.error || 'Failed to create an enterprise')
+                setErrors({ general: [data.error || 'Failed to create an enterprise'] })
             }
-        } catch (err) {
-            setError("Network error - is backend running?");
+        } catch {
+            setErrors({ general: ["Network error - is backend running?"] })
         } finally {
             setLoading(false)
         }
@@ -72,8 +77,9 @@ function PostRegister({ setIsSetup }){
 
     const handleSubmitCollaborator = async (e) => {
         e.preventDefault()
-        setError('')
-        console.log("Code:", collData.code)
+        setErrors({})
+
+        if (!(collData.code || '').trim()) { setErrors({ code: ['Invite code is required'] }); return }
 
         try {
             const response = await fetch('/api/invCodeVerify/', {
@@ -97,10 +103,10 @@ function PostRegister({ setIsSetup }){
                 setIsSetup(true)
                 navigate('/home')
             } else {
-                setError(data.error || 'Failed to join an enterprise')
+                setErrors({ general: [data.error || 'Failed to join an enterprise'] })
             }
-        } catch (err) {
-            setError("Network error - is backend running?");
+        } catch {
+            setErrors({ general: ["Network error - is backend running?"] })
         } finally {
             setLoading(false)
         }
@@ -128,7 +134,7 @@ function PostRegister({ setIsSetup }){
                 <div className="space-y-8">
                     <p className="text-2xl font-semibold text-white text-center">Create an Enterprise</p>
                     <form onSubmit={handleSubmitEnterprise} className="space-y-4">
-                        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
+                        {errors.general && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{Array.isArray(errors.general) ? errors.general.join('. ') : errors.general}</div>}
 
                         <div>
                             <p className="text-gray-500 text-sm">Start your enterprise.
@@ -142,8 +148,9 @@ function PostRegister({ setIsSetup }){
                             value={enteData.name}
                             onChange={handleChangeEnterprise}
                             required
-                            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'name')}`}
                         />
+                        <FieldError errors={errors} field="name" />
                         
 
                         <div className="grid grid-cols-2 gap-4">
@@ -163,7 +170,7 @@ function PostRegister({ setIsSetup }){
                 <div className="space-y-8">
                     <p className="text-2xl font-semibold text-white text-center">Join an Enterprise</p>
                     <form onSubmit={handleSubmitCollaborator} className="space-y-4">
-                        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{error}</div>}
+                        {errors.general && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">{Array.isArray(errors.general) ? errors.general.join('. ') : errors.general}</div>}
 
                         <div>
                             <p className="text-gray-500 text-sm">Join a enterprise.
@@ -177,8 +184,9 @@ function PostRegister({ setIsSetup }){
                             value={collData.code}
                             onChange={handleChangeCollaborator}
                             required
-                            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'code')}`}
                             />
+                        <FieldError errors={errors} field="code" />
 
                         <div className="grid grid-cols-2 gap-4">
                             <Button type="submit" disabled={loading}>

@@ -1,19 +1,20 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
-    const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [projectsList, setProjectsList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [formDataAddProject, setFormDataAddProject] = useState({
         name: "",
         description: "",
@@ -33,6 +34,10 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddProject.name, 'Project name', LIMITS.PROJECT_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
     
         try {
             const response = await fetch('/api/projectCreate/', {
@@ -45,7 +50,6 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
             })
     
             const data = await response.json()
-            console.log(data);
 
             if (response.ok) {
                 setButtonPopup(false)
@@ -53,7 +57,7 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
@@ -170,8 +174,9 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <textarea
                         name="description"
                         placeholder="Project description"

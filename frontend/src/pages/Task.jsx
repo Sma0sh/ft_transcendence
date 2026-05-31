@@ -2,10 +2,12 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect, useCallback } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 import Priority from '../components/layout/priority/Priority'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function TaskPage({ user, onLogout }) {
     const navigate = useNavigate()
@@ -14,6 +16,7 @@ function TaskPage({ user, onLogout }) {
     const [error, setError] = useState('')
     const {taskid} = useParams()
     const [showPopupEditTask, setShowPopupEditTask] = useState(false)
+    const [editTaskErrors, setEditTaskErrors] = useState({})
     const [formDataEditTask, setFormDataEditTask] = useState({
         id: taskid,
         name: "",
@@ -23,6 +26,7 @@ function TaskPage({ user, onLogout }) {
         dueDate: "",
     })
     const [showPopupMangUsers, setShowPopupMangUsers] = useState(false)
+    const [manageUsersError, setManageUsersError] = useState('')
     const [allUsers, setAllUsers] = useState([])
     const [addSlots, setAddSlots] = useState([])
     const [comments, setComments] = useState([])
@@ -103,7 +107,11 @@ function TaskPage({ user, onLogout }) {
 
     const handleSubmitEditTask = async (e) => {
         e.preventDefault()
-        setError('')
+        setEditTaskErrors({})
+
+        const nameErr = validateName(formDataEditTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
+        if (nameErr) { setEditTaskErrors({ name: [nameErr] }); return }
+
         try {
             const response = await fetch('/api/taskEdit/', {
                 method: 'POST',
@@ -122,16 +130,16 @@ function TaskPage({ user, onLogout }) {
                     due_date: formDataEditTask.dueDate,
                 }))
             } else {
-                setError(toErrorMessage(data, 'Failed to edit task'))
+                setEditTaskErrors({ general: [toErrorMessage(data, 'Failed to edit task')] })
             }
         } catch {
-            setError('Network error - is backend running?')
+            setEditTaskErrors({ general: ['Network error - is backend running?'] })
         }
     }
 
     const handleSubmitMangUsers = async (e) => {
         e.preventDefault()
-        setError('')
+        setManageUsersError('')
         try {
             const response = await fetch('/api/userManage/', {
                 method: 'POST',
@@ -144,10 +152,10 @@ function TaskPage({ user, onLogout }) {
                 setAddSlots([])
                 setTask(prev => ({ ...prev, assigned_to: [...taskMembers] }))
             } else {
-                setError(toErrorMessage(data, 'Failed to manage users'))
+                setManageUsersError(toErrorMessage(data, 'Failed to manage users'))
             }
         } catch {
-            setError('Network error - is backend running?')
+            setManageUsersError('Network error - is backend running?')
         }
     }
 
@@ -167,7 +175,9 @@ function TaskPage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     errorMessage = toErrorMessage(data, errorMessage)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(errorMessage)
             }
         } catch {
@@ -330,14 +340,20 @@ function TaskPage({ user, onLogout }) {
 
             <Popup trigger={showPopupEditTask} setTrigger={setShowPopupEditTask} title="Edit Task">
                 <form onSubmit={handleSubmitEditTask} className="flex flex-col gap-3">
+                    {editTaskErrors.general && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {Array.isArray(editTaskErrors.general) ? editTaskErrors.general.join('. ') : editTaskErrors.general}
+                        </div>
+                    )}
                     <input
                         type="text"
                         name="name"
                         placeholder="Name"
                         value={formDataEditTask.name}
                         onChange={handleChangeEditTask}
-                        className={inputClass}
+                        className={`${inputClass} ${inputErrorClass(editTaskErrors, 'name')}`}
                     />
+                    <FieldError errors={editTaskErrors} field="name" />
                     <textarea
                         name="description"
                         placeholder="Description"
@@ -372,6 +388,11 @@ function TaskPage({ user, onLogout }) {
 
             <Popup trigger={showPopupMangUsers} setTrigger={setShowPopupMangUsers} title="Manage Users">
                 <form onSubmit={handleSubmitMangUsers} className="flex flex-col gap-3">
+                    {manageUsersError && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {manageUsersError}
+                        </div>
+                    )}
                     <div className="flex flex-col gap-1">
                         {taskMembers.map((u) => (
                             <div key={u.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">

@@ -1,11 +1,12 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import Button from '../components/layout/btn/Button'
 import AppLayout from '../components/layout/app/App_layout';
 import Priority from '../components/layout/priority/Priority';
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function normalizeErrorMessage(err) {
     if (!err) return 'Unknown error'
@@ -24,13 +25,13 @@ function normalizeErrorMessage(err) {
 }
 
 function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
-    const navigate = useNavigate()
     const [profileUser, setProfileUser] = useState(null)
     const [tasksList, setTasksList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [availableProjectsToAdd, setAvailableProjectsToAdd] = useState([])
     const [formDataAddTask, setFormDataAddTask] = useState({
         email: "",
@@ -84,6 +85,10 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
 
         try {
             const payload = {
@@ -105,7 +110,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
             } else {
                 setErrorPop(normalizeErrorMessage(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
@@ -164,8 +169,9 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             value={formDataAddTask.name}
                             onChange={handleChangeAddTask}
                             required
-                            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                         />
+                        <FieldError errors={errorsPop} field="name" />
 
                         <select
                             name="project_id"
