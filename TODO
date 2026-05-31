@@ -26,3 +26,4 @@
 [ ] task add user (empty) keeps adding add user boxes
 [ ] user isn't part of project but sees all tasks
 [ ] project deveria ter visão a que workspace pertence
+[x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil

@@ -117,6 +117,9 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
         }
     }
 
+    const canAddtask = (profileUser?.contextLists?.projects || []).filter((
+        obj) => obj?.id && obj.role )
+
     return (
     <>
         <AppLayout user={user} onLogout={onLogout}>
@@ -124,7 +127,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                 
                 <div className="flex items-center justify-between">
                     <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
-                    <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
+                    { canAddtask.length > 0 && <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>}
                 </div>
 
                 {error &&
@@ -133,9 +136,9 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                 </div>
                 }
                 {!loading && !error && (
-                    !profileUser ? (
-                        <p className="text-gray-500 text-sm">No information about user.</p>
-                    ) : (
+                    tasksList.length === 0 ? (
+                        <p className="text-gray-600 text-sm">No tasks yet.</p>
+                        ) : (
                         <div className="flex flex-col gap-2 mt-6">
                             {tasksList.map((obj) => (
                                     <Link
@@ -145,7 +148,6 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                                     >
                                         <span>{obj.name}</span>
                                         <Priority priority={obj.priority} />
-
                                     </Link>
                             ))}
                         </div>
