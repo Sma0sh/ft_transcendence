@@ -1,7 +1,8 @@
 import { useState } from "react"; //useState add functional componentes, when state changes componetn re-renders
 import { useNavigate } from 'react-router-dom'
-import { setToken } from '../services/api.service'
+import { validateEmail, validatePassword, validatePasswordMatch } from '../utils/validation'
 import Button from "../components/layout/btn/Button"
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function ForgotPassword() {
   const navigate = useNavigate()
@@ -61,7 +62,26 @@ function ForgotPassword() {
 	const handleSubmit = async (e) => {
 		e.preventDefault()
 		setLoading(true)
-		setErrors('')
+		setErrors({})
+
+		if (step === "1") {
+			const emailErr = validateEmail(formData.email)
+			if (emailErr) { setErrors({ email: [emailErr] }); setLoading(false); return }
+		}
+		if (step === "2") {
+			const code = (formData.code || '').trim()
+			if (!code || !/^\d{6}$/.test(code)) {
+				setErrors({ code: ['Please enter a valid 6-digit code'] }); setLoading(false); return
+			}
+		}
+		if (step === "3") {
+			const validationErrors = {}
+			const pwErrors = validatePassword(formData.password)
+			if (pwErrors) validationErrors.password = pwErrors
+			const matchErr = validatePasswordMatch(formData.password, formData.password_confirm)
+			if (matchErr) (validationErrors.password = validationErrors.password || []).push(matchErr)
+			if (Object.keys(validationErrors).length > 0) { setErrors(validationErrors); setLoading(false); return }
+		}
 
 		try {
       if (step === "1") {
@@ -169,19 +189,10 @@ function ForgotPassword() {
                 onChange={handleChange}
                 required
                 disabled={loading}
-                className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
               />
+              <FieldError errors={errors} field="email" />
             </div>
-
-              {errors.email && (
-              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-                <ul>
-                {errors.email.map((err, i) => (
-                  <li key={i}>{err}</li>
-                ))}
-                </ul>
-              </div>
-              )}
             </>
           )}
 
@@ -203,9 +214,9 @@ function ForgotPassword() {
                         onChange={handleChange}
                         required
                         disabled={loading}
-                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 px-4 py-2.5 rounded-lg text-xl tracking-widest text-center font-mono focus:outline-none focus:border-white/30 transition-colors"    
+                        className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 px-4 py-2.5 rounded-lg text-xl tracking-widest text-center font-mono focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'code')}`}
                       />
-                
+                      <FieldError errors={errors} field="code" />
 
                 <p className="text-center text-sm text-gray-500">
                   Didn't receive it?{" "}
@@ -214,15 +225,6 @@ function ForgotPassword() {
 
               </div>
 
-              {errors.code && (
-              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-                <ul>
-                {errors.code.map((err, i) => (
-                  <li key={i}>{err}</li>
-                ))}
-                </ul>
-              </div>
-              )}
             </>
           )}
 
@@ -242,7 +244,7 @@ function ForgotPassword() {
                   onChange={handleChange}
                   required
                   disabled={loading}
-                  className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                  className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
                 />
 
                 <input
@@ -253,19 +255,10 @@ function ForgotPassword() {
                   onChange={handleChange}
                   required
                   disabled={loading}
-                  className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                  className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
                 />
+                <FieldError errors={errors} field="password" />
               </div>
-
-              {errors.password && (
-              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-                <ul>
-                {errors.password.map((err, i) => (
-                  <li key={i}>{err}</li>
-                ))}
-                </ul>
-              </div>
-              )}
 
             </>
           )}

@@ -98,7 +98,7 @@ class Task(models.Model):
     ], default='todo')
     priority = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)  # updates on every .save()
     due_date = models.DateField(null=True, blank=True)
 
 class Task_Comments(models.Model):

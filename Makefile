@@ -13,7 +13,7 @@ DOMAIN_NAME=taskcast.42.fr
 
 ##@ BUILD AND LAUNCH THE PROJECT
 
-launch: env certs setup secrets build migratemk migrate fill_db staticfiles ## Build and launch the project
+launch: check-deps env certs setup secrets build migratemk migrate fill_db staticfiles ## Build and launch the project
 
 up:	## Create and start containers
 	docker compose up -d
@@ -34,6 +34,59 @@ pruneall: ## [destructive] Remove all project's containers, images, and volumes 
 	docker system prune -af --volumes
 
 rebuild: down launch  ## Stop and remove containers, rebuild and launch
+
+##@ DEPENDENCIES
+
+check-deps:	## Check if all required dependencies are installed
+	@echo "Checking dependencies..."
+	@ok=1; \
+	command -v docker >/dev/null 2>&1 \
+		&& echo "  $(CYA)✓$(NC) docker $$(docker --version | grep -oP '\d+\.\d+\.\d+')" \
+		|| { echo "  $(RED)✗$(NC) docker not found"; ok=0; }; \
+	command -v docker compose >/dev/null 2>&1 \
+		&& echo "  $(CYA)✓$(NC) docker compose $$(docker compose version --short 2>/dev/null)" \
+		|| { echo "  $(RED)✗$(NC) docker compose not found"; ok=0; }; \
+	command -v python3 >/dev/null 2>&1 \
+		&& echo "  $(CYA)✓$(NC) python3 $$(python3 --version | cut -d' ' -f2)" \
+		|| { echo "  $(RED)✗$(NC) python3 not found"; ok=0; }; \
+	command -v openssl >/dev/null 2>&1 \
+		&& echo "  $(CYA)✓$(NC) openssl $$(openssl version | cut -d' ' -f2)" \
+		|| { echo "  $(RED)✗$(NC) openssl not found"; ok=0; }; \
+	python3 -c "import django" >/dev/null 2>&1 \
+		&& echo "  $(CYA)✓$(NC) python3-django (for secret generation)" \
+		|| { echo "  $(RED)✗$(NC) python3 django module not found"; ok=0; }; \
+	if [ $$ok -eq 0 ]; then \
+		echo "\n  Run $(YEL)make install-deps$(NC) to install missing dependencies."; \
+		exit 1; \
+	else \
+		echo "  All dependencies satisfied."; \
+	fi
+
+install-deps:	## Install required dependencies (Docker, Python3, OpenSSL, Django)
+	@echo "Installing dependencies (requires sudo)..."
+	@sudo apt-get update -qq
+	@sudo apt-get install -y -qq \
+		ca-certificates curl gnupg lsb-release \
+		python3 python3-pip python3-venv \
+		openssl
+	@if ! command -v docker >/dev/null 2>&1; then \
+		echo "Installing Docker..."; \
+		sudo install -m 0755 -d /etc/apt/keyrings; \
+		curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg; \
+		sudo chmod a+r /etc/apt/keyrings/docker.gpg; \
+		echo "deb [arch=$$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+			https://download.docker.com/linux/ubuntu $$(lsb_release -cs) stable" | \
+			sudo tee /etc/apt/sources.list.d/docker.list > /dev/null; \
+		sudo apt-get update -qq; \
+		sudo apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-compose-plugin; \
+		sudo usermod -aG docker $$USER; \
+		echo "$(YEL)NOTE:$(NC) Log out and back in for Docker group to take effect."; \
+	else \
+		echo "  Docker already installed."; \
+	fi
+	@pip3 install --quiet --break-system-packages django 2>/dev/null \
+		|| pip3 install --quiet django
+	@echo "$(CYA)Done.$(NC) Run $(YEL)make check-deps$(NC) to verify."
 
 ##@ SETUP
 
@@ -128,7 +181,7 @@ help:	## Display this help info
 
 .PHONY: launch up build secrets down downv pruneall rebuild \
 	setup env certs secrets ls_i ls_ci ls_v ps psa logs venv help \
-	fill_db migratels migratemk migrate # review
+	fill_db migratels migratemk migrate check-deps install-deps # review
 
 # ============================================================================ #
 # UTILS: SHELL FORMATTING                                                      #

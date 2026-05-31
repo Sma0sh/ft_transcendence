@@ -52,9 +52,11 @@ class UsersViewSet(viewsets.ModelViewSet):
     serializer_class = UsersSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageUser]
     filter_backends = [DjangoFilterBackend]
+    # NOTE: password/last_password/is_super removed — filterable sensitive fields
+    # would allow blind extraction of hashes via filter oracle attacks.
     filterset_fields = [
-        'id', "is_super", 'first_name', 'last_name', 'email',
-        'password', 'last_password', 'workspaces', 'projects',
+        'id', 'first_name', 'last_name', 'email',
+        'workspaces', 'projects',
         'projects_owned', 'tasks', 'created_tasks', 'enterprise'
         ]
 

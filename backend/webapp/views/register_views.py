@@ -1,26 +1,15 @@
-from django.shortcuts import render
-from django.http import HttpResponse
-from django.db.models import Q
 from django.contrib.auth.models import User
-from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments
+from webapp.models import Users, Enterprise, Enterprise_member
 from webapp.serializers import RegisterRequestSerealizer, RegisterResponseSerealizer
-from rest_framework import permissions, viewsets
-from django_filters.rest_framework import DjangoFilterBackend
-from django.contrib.auth import login as django_login
-from django.contrib.auth.hashers import check_password
-from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
-from rest_framework.views import APIView
-from rest_framework_api_key.permissions import HasAPIKey
-from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password
 from webapp.utils.auth import generate_tokens_for_user, get_app_user
+from webapp.utils.validators import validate_password_complexity
 from django.core.cache import cache
 import secrets
-import string
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -55,28 +44,25 @@ def register(request):
     if not email or not password:
         return Response({"detail": "Email and password required"}, status=400)
 
+    if not first_name or not first_name.strip():
+        errors["first_name"] = ["First name is required"]
+    elif len(first_name) > 50:
+        errors["first_name"] = ["First name must be 50 characters or less"]
+
+    if not last_name or not last_name.strip():
+        errors["last_name"] = ["Last name is required"]
+    elif len(last_name) > 50:
+        errors["last_name"] = ["Last name must be 50 characters or less"]
+
     if password != password_confirm:
         errors["password"] = ["Passwords do not match"]
 
     if Users.objects.filter(email=email).exists():
         errors["email"] = ["User with that email already exists"]
 
-    if len(password) < 8:
-        errors.setdefault("password", []).append("Password must be at least 8 characters")
-
-    special_chars = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
-
-    if not any(c.isupper() for c in password):
-        errors.setdefault("password", []).append("Must include uppercase letter")
-
-    if not any(c.islower() for c in password):
-        errors.setdefault("password", []).append("Must include lowercase letter")
-
-    if not any(c.isdigit() for c in password):
-        errors.setdefault("password", []).append("Must include number")
-
-    if not any(c in special_chars for c in password):
-        errors.setdefault("password", []).append("Must include special character")
+    pw_errors = validate_password_complexity(password)
+    if pw_errors:
+        errors.setdefault("password", []).extend(pw_errors)
 
     if errors:
         return Response(errors, status=400)
@@ -127,12 +113,15 @@ def setupEnterprise(request):
 	enterprise_name = request.data.get('name')
 
 	if not email or not enterprise_name:
-		return Response({"error": "Invalid Fields."}, status=401)
+		return Response({"error": "Invalid Fields."}, status=400)
+
+	if len(enterprise_name.strip()) > 50:
+		return Response({"error": "Enterprise name must be 50 characters or less."}, status=400)
 
 	app_user = Users.objects.get(email=email)
 
 	if Enterprise.objects.filter(name=enterprise_name).exists():
-		return Response({"error": "Enterprise alredy exists."}, status=401)
+		return Response({"error": "Enterprise already exists."}, status=409)
 
 	enterprise = Enterprise.objects.create(name=enterprise_name)
 	Enterprise_member.objects.create(enterprise=enterprise, user=app_user, role='admin')
@@ -154,17 +143,17 @@ def invCodeCreate(request):
 	email = request.data.get('email')
 
 	if not enterprise_name or not email:
-		return Response({"error": "Invalid Fields."}, status=401)
+		return Response({"error": "Invalid Fields."}, status=400)
 	
 	if not Enterprise.objects.filter(name=enterprise_name).exists():
-		return Response({"error": "Enterprise dosen't exist."}, status=401)
+		return Response({"error": "Enterprise doesn't exist."}, status=404)
 
 	enterprise = Enterprise.objects.get(name=enterprise_name)
 	app_user = Users.objects.get(email=email)
 	user_info = Enterprise_member.objects.get(enterprise=enterprise, user=app_user)
 
 	if user_info.role != "admin":
-		return Response({"error": "You don't have permision to invite."}, status=401)
+		return Response({"error": "You don't have permission to invite."}, status=403)
 
 	code = create_unique_code()
 	cache.set(code, enterprise_name, timeout=21600) # 6 hours
@@ -190,14 +179,14 @@ def invCodeVerify(request):
 	enterprise_name = cache.get(code)
 
 	if not enterprise_name:
-		return Response({"error": "Invalid Code."}, status=401)
+		return Response({"error": "Invalid Code."}, status=400)
 
 	app_user = get_app_user(request)
 	if not app_user:
 		return Response({"error": "User not found."}, status=404)
 
 	if not Enterprise.objects.filter(name=enterprise_name).exists():
-		return Response({"error": "Somehow Enterprise dosen't exist."}, status=400)
+		return Response({"error": "Enterprise doesn't exist."}, status=404)
 
 	enterprise = Enterprise.objects.get(name=enterprise_name)
 

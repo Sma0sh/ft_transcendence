@@ -2,6 +2,8 @@ import { useState, useRef } from "react"; //useState add functional componentes,
 import { useNavigate } from 'react-router-dom'
 import { setToken } from '../services/api.service'
 import { APP_NAME } from '../config'
+import { validateEmail, validatePassword, validatePasswordMatch, validateName, LIMITS } from '../utils/validation'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 import Button from "../components/layout/btn/Button"
 import LinkButton from "../components/layout/btn/Button_Link"
 
@@ -31,7 +33,26 @@ function Register({ setIsAuthenticated, setUser }){
 	const handleSubmit = async (e) => {
 		e.preventDefault()
 		setLoading(true)
-		setErrors('')
+		setErrors({})
+
+		const validationErrors = {}
+		const emailErr = validateEmail(formData.email)
+		if (emailErr) validationErrors.email = [emailErr]
+		const nameErr = validateName(formData.first_name, 'First name', LIMITS.FIRST_NAME_MAX)
+		if (nameErr) validationErrors.first_name = [nameErr]
+		const lastErr = validateName(formData.last_name, 'Last name', LIMITS.LAST_NAME_MAX)
+		if (lastErr) validationErrors.last_name = [lastErr]
+		const pwErrors = validatePassword(formData.password)
+		if (pwErrors) validationErrors.password = pwErrors
+		const matchErr = validatePasswordMatch(formData.password, formData.password_confirm)
+		if (matchErr) (validationErrors.password = validationErrors.password || []).push(matchErr)
+		if (!formData.agreeTerms) validationErrors.agreeTerms = ['You must agree to the Terms & Privacy Policy']
+
+		if (Object.keys(validationErrors).length > 0) {
+			setErrors(validationErrors)
+			setLoading(false)
+			return
+		}
 
 		try {
 			const response = await fetch('/api/register/', {
@@ -74,7 +95,7 @@ function Register({ setIsAuthenticated, setUser }){
 				Register to {APP_NAME}
 			</h1>
 
-			<form onSubmit={handleSubmit} className="flex flex-col gap-4">
+			<form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
 
 				{errors.general && (
 				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
@@ -92,39 +113,33 @@ function Register({ setIsAuthenticated, setUser }){
 					placeholder='email'
 					value={formData.email}
 					onChange={handleChange}
-					required 
-					className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+					className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
 					/>
+				<FieldError errors={errors} field="email" />
 
-				{errors.email && (
-				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-					<ul>
-					{errors.email.map((err, i) => (
-						<li key={i}>{err}</li>
-					))}
-					</ul>
-				</div>
-				)}
-
-				<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-2 gap-4">
+					<div>
 					<input
 						type="text"
 						name="first_name"
 						placeholder='first name'
 						value={formData.first_name}
 						onChange={handleChange}
-						required 
-						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'first_name')}`}
 						/>
+					<FieldError errors={errors} field="first_name" />
+					</div>
+					<div>
 					<input
 						type="text"
 						name="last_name"
 						placeholder='last name'
 						value={formData.last_name}
 						onChange={handleChange}
-						required
-						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'last_name')}`}
 						/>
+					<FieldError errors={errors} field="last_name" />
+					</div>
 				</div>
 				<div className="grid grid-cols-2 gap-4">
 					<input
@@ -133,8 +148,7 @@ function Register({ setIsAuthenticated, setUser }){
 						placeholder='password'
 						value={formData.password}
 						onChange={handleChange}
-						required 
-						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
 						/>
 					<input
 						type="password"
@@ -142,20 +156,10 @@ function Register({ setIsAuthenticated, setUser }){
 						placeholder='confirm password'
 						value={formData.password_confirm}
 						onChange={handleChange}
-						required 
-						className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+						className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
 						/>
 				</div>
-
-				{errors.password && (
-				<div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-					<ul>
-					{errors.password.map((err, i) => (
-						<li key={i}>{err}</li>
-					))}
-					</ul>
-				</div>
-				)}
+				<FieldError errors={errors} field="password" />
 				
 				<div>
 					<label className="text-gray-400 text-base text-justify max-w-md">
@@ -164,7 +168,6 @@ function Register({ setIsAuthenticated, setUser }){
 							name="agreeTerms"
 							value={formData.agreeTerms}
 							onChange={handleChange}
-							required 
 							className="accent-sky-500 hover:accent-sky-600"
 						/>
 						<span>
@@ -173,7 +176,8 @@ function Register({ setIsAuthenticated, setUser }){
 							<a href="/privacy_policy" target="_blank" className="underline underline-offset-1">Privacy Policy</a>.
 						</span>
 					</label>
-				</div>
+						<FieldError errors={errors} field="agreeTerms" />
+					</div>
 
 				<Button disabled={loading} type="submit" variant="submit">
 					{loading ? 'Registering...' : 'Register'}
