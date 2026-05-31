@@ -127,8 +127,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                     <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
-                {error && 
+                {error &&
                 <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                     <p style={{ color: 'red' }}>Error: {error}</p>
                 </div>

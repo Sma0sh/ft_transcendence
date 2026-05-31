@@ -607,6 +607,25 @@ try {
     return [];
   }
 }
+export const googleLoginService = async (accessToken) => {
+  const response = await fetch('/api/google-login/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: accessToken })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Google login failed')
+
+  if (data.token) setToken(data.token, data.refresh)
+  if (data.user) {
+    const contextLists = await getUserContextLists(data.user.id)
+    const sessionUser = { ...data.user, contextLists, isSetup: data.is_seted }
+    localStorage.setItem('user', JSON.stringify(sessionUser))
+    saveCachedUser(sessionUser)
+  }
+  return data
+}
+
 // const response = await fetch("https://example.org/post", {
 //   method: "POST",
 //   body: JSON.stringify({ username: "example" }),

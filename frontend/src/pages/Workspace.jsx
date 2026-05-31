@@ -138,6 +138,21 @@ function WorkspacePage({ user, onLogout }) {
         }
     }
 
+    const handleRoleChange = async (memberId, newRole) => {
+        try {
+            const response = await fetch(`/api/workspace_members/${memberId}/`, {
+                method: 'PATCH',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ role: newRole })
+            })
+            if (response.ok) {
+                setWorkspaceMembers(prev =>
+                    prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
+                )
+            }
+        } catch { /* silent */ }
+    }
+
     const handleRemoveMember = async (workspaceMemberId) => {
         const confirmed = window.confirm('Remove this user from the workspace?')
         if (!confirmed) return
@@ -260,7 +275,6 @@ function WorkspacePage({ user, onLogout }) {
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
@@ -309,16 +323,37 @@ function WorkspacePage({ user, onLogout }) {
                                 ) : (
                                     workspaceMembers
                                         .filter(m => m.user?.id !== workspace.owner?.id)
-                                        .map(member => (
-                                            <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                                <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
-                                                    {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}
-                                                </Link>
-                                                {canManage && editMode && (
-                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
-                                                )}
-                                            </div>
-                                        ))
+                                        .map(member => {
+                                            const isSelf = member.user?.id === currentUser?.id
+                                            return (
+                                                <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                                    <Link to={isSelf ? '/profile' : `/users/${member.user?.id}`} className="hover:text-white transition-colors">
+                                                        {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}
+                                                    </Link>
+                                                    <div className="flex items-center gap-2">
+                                                        {canManage && !isSelf ? (
+                                                            <>
+                                                                <select
+                                                                    value={member.role}
+                                                                    onChange={(e) => handleRoleChange(member.id, e.target.value)}
+                                                                    className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+                                                                >
+                                                                    <option value="admin">Admin</option>
+                                                                    <option value="member">Member</option>
+                                                                </select>
+                                                                {editMode && (
+                                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <span className={`text-xs capitalize px-2 py-1 rounded ${member.role === 'admin' ? 'text-blue-400 bg-blue-500/10' : 'text-gray-500 bg-white/5'}`}>
+                                                                {member.role}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )
+                                        })
                                 )}
                             </div>
                         </div>
