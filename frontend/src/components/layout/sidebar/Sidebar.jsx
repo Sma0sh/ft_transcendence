@@ -66,7 +66,7 @@ function Sidebar({ user, onLogout, onClose}) {
         </button>
         <button
           onClick={handleLogout}
-          className="text-left text-red-400 hover:text-red-300 hover:bg-red-500/10 px-3 py-2.5 rounded-lg text-sm transition-colors"
+          className="w-full text-center border border-red-500/50 text-red-400 hover:bg-red-500/15 px-5 py-2.5 rounded-full text-sm font-medium transition-colors"
         >
           Logout
         </button>
