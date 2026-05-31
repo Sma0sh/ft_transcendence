@@ -181,7 +181,7 @@ function App() {
             element={
               isAuthenticated
                 ? <Navigate to="/post_register" replace />
-                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} setIsSetup={setIsSetup} />
             } />
           <Route
             path="/forgot_password"
@@ -229,8 +229,8 @@ function App() {
                           </p>
 
                           <div className="flex gap-3 mt-2">
-                            <LinkButton href="/login">Login</LinkButton>
-                            <LinkButton href="/register" variant="outline">Register</LinkButton>
+                            <LinkButton href="/login" className="min-w-28 text-center">Login</LinkButton>
+                            <LinkButton href="/register" variant="outline" className="min-w-28 text-center">Register</LinkButton>
                           </div>
 
                       </div>

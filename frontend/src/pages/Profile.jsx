@@ -62,7 +62,6 @@ function Profile({ user, onLogout }){
                     <LinkButton href="/edit-profile" variant="outline">Edit Profile</LinkButton>
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && <p className="text-red-400 text-sm">Error: {error}</p>}
 
                 {!loading && !error && (

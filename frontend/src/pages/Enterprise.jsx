@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
-import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
+import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -75,6 +75,34 @@ function EnterprisePage({ user, onLogout }) {
         setTimeout(() => setCopied(false), 2000)
     }
 
+    const handleRoleChange = async (memberId, newRole) => {
+        try {
+            const response = await fetch(`/api/enterprise_members/${memberId}/`, {
+                method: 'PATCH',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ role: newRole })
+            })
+            if (response.ok) {
+                setEnterpriseMembers(prev =>
+                    prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
+                )
+            }
+        } catch { /* silent */ }
+    }
+
+    const handleRemoveMember = async (memberId) => {
+        if (!confirm('Remove this member from the enterprise?')) return
+        try {
+            const response = await fetch(`/api/enterprise_members/${memberId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            })
+            if (response.ok || response.status === 204) {
+                setEnterpriseMembers(prev => prev.filter(m => m.id !== memberId))
+            }
+        } catch { /* silent */ }
+    }
+
     return (
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
@@ -123,24 +151,55 @@ function EnterprisePage({ user, onLogout }) {
                             {enterpriseMembers.length === 0 ? (
                                 <p className="text-gray-600 text-sm">No members</p>
                             ) : (
-                                <div className="flex flex-wrap gap-4">
+                                <div className="flex flex-col gap-3">
                                     {enterpriseMembers.map(member => {
                                         const name = [member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'
                                         const initials = [member.user?.first_name?.[0], member.user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?'
+                                        const isSelf = member.user?.id === currentUser?.id
+                                        const picture = member.user?.profile_picture
                                         return (
-                                            <Link
-                                                key={member.id}
-                                                to={member.user?.id === currentUser?.id ? '/profile' : `/users/${member.user?.id}`}
-                                                className="flex flex-col items-center gap-2 p-4 w-28 bg-white/5 rounded-xl hover:bg-white/10 transition-colors"
-                                            >
-                                                <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center text-white text-lg font-medium select-none">
-                                                    {initials}
+                                            <div key={member.id} className="flex items-center gap-4 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+                                                <Link
+                                                    to={isSelf ? '/profile' : `/users/${member.user?.id}`}
+                                                    className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white text-sm font-medium select-none shrink-0 overflow-hidden"
+                                                >
+                                                    {picture
+                                                        ? <img src={picture} alt={name} className="w-full h-full object-cover" />
+                                                        : initials}
+                                                </Link>
+                                                <div className="flex-1 min-w-0">
+                                                    <Link
+                                                        to={isSelf ? '/profile' : `/users/${member.user?.id}`}
+                                                        className="text-gray-200 text-sm font-medium hover:text-white truncate block"
+                                                    >
+                                                        {name}
+                                                    </Link>
+                                                    <span className="text-gray-500 text-xs">{member.user?.email}</span>
                                                 </div>
-                                                <span className={`text-xs capitalize ${member.role === 'admin' ? 'text-blue-400' : 'text-gray-500'}`}>
-                                                    {member.role}
-                                                </span>
-                                                <span className="text-gray-300 text-sm text-center leading-tight">{name}</span>
-                                            </Link>
+                                                {isAdmin && !isSelf ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <select
+                                                            value={member.role}
+                                                            onChange={(e) => handleRoleChange(member.id, e.target.value)}
+                                                            className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+                                                        >
+                                                            <option value="admin">Admin</option>
+                                                            <option value="editor">Editor</option>
+                                                            <option value="member">Member</option>
+                                                        </select>
+                                                        <button
+                                                            onClick={() => handleRemoveMember(member.id)}
+                                                            className="text-red-400 hover:text-red-300 text-xs px-2 py-1 rounded hover:bg-red-500/10 transition-colors"
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <span className={`text-xs capitalize px-2 py-1 rounded ${member.role === 'admin' ? 'text-blue-400 bg-blue-500/10' : 'text-gray-500 bg-white/5'}`}>
+                                                        {member.role}
+                                                    </span>
+                                                )}
+                                            </div>
                                         )
                                     })}
                                 </div>

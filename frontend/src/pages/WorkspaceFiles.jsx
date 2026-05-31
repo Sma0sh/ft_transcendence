@@ -133,9 +133,7 @@ function WorkspaceFilesPage({ user, onLogout }) {
                     </div>
                 )}
 
-                {loading ? (
-                    <p className="text-gray-500 text-sm">Loading...</p>
-                ) : (
+                {!loading && (
                     <div className="flex flex-col gap-1">
                         {files.length === 0 ? (
                             <p className="text-gray-600 text-sm">No files uploaded yet.</p>

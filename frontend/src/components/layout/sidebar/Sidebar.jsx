@@ -8,7 +8,6 @@ const navItems = [
   { label: 'Projects',   path: '/projects' },
   { label: 'Tasks',      path: '/tasks' },
   { label: 'Profile',    path: '/profile' },
-  { label: 'Chat',       path: null },
 ]
 
 function Sidebar({ onLogout, onClose}) {
@@ -47,12 +46,20 @@ function Sidebar({ onLogout, onClose}) {
         ))}
       </nav>
 
-      <button
-        onClick={handleLogout}
-        className="text-left text-red-400 hover:text-red-300 hover:bg-red-500/10 px-3 py-2.5 rounded-lg text-sm transition-colors"
-      >
-        Logout
-      </button>
+      <div className="flex flex-col gap-2">
+        <button
+          onClick={() => { window.dispatchEvent(new CustomEvent('open-chat')); onClose?.() }}
+          className="w-full text-center bg-blue-600 text-white hover:bg-blue-500 px-5 py-2.5 rounded-full text-sm font-medium transition-colors"
+        >
+          Chat
+        </button>
+        <button
+          onClick={handleLogout}
+          className="text-left text-red-400 hover:text-red-300 hover:bg-red-500/10 px-3 py-2.5 rounded-lg text-sm transition-colors"
+        >
+          Logout
+        </button>
+      </div>
     </aside>
   )
 }
