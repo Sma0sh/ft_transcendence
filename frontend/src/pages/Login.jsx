@@ -102,20 +102,24 @@ const handleVerify2FA = async (e) => {
     })
     const data = await response.json()
     if (response.ok) {
-      setToken(data.token, data.refresh)
-      const sessionUser = {
-        ...data.user,
-        isSetup: true
-      }
-      localStorage.setItem(
-        'user',
-        JSON.stringify(sessionUser)
-      )
-      saveCachedUser(sessionUser)
-      setUser(sessionUser)
-      setIsAuthenticated(true)
-      setIsSetup(true)
-      navigate('/home')
+        if (data.token) {
+          setToken(data.token, data.refresh)
+        }
+        if (data.user) {
+          const sessionUser = {
+            ...data.user,
+            isSetup: data.is_seted
+          }
+          localStorage.setItem('user', JSON.stringify(sessionUser))
+          saveCachedUser(sessionUser)
+          setUser(sessionUser)
+        }
+        setIsAuthenticated(true)
+        setIsSetup(data.is_seted)
+        if (data.is_seted)
+          navigate('/home')
+        else
+          navigate('/post_register')
     } else {
       setErrors({ general: [data.error || 'Verification failed'] })
     }
@@ -248,7 +252,8 @@ const handleVerify2FA = async (e) => {
             placeholder="123456"
             value={verificationCode}
             onChange={(e) => setVerificationCode(e.target.value)}
-            required
+            maxLength={6}
+            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm text-center tracking-widest font-mono focus:outline-none focus:border-white/30 transition-colors"
           />
           <Button type="submit">
             {loading ? 'Verifying...' : 'Verify Code'}

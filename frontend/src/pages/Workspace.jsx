@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders } from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
@@ -93,6 +93,12 @@ function WorkspacePage({ user, onLogout }) {
             if (response.ok) {
                 setButtonPopup(false)
                 setWorkspaceProjects(prev => [...prev, data.project])
+                // Refresh contextLists cache so All Projects page stays in sync
+                const refreshed = await getSelfUserCached(true)
+                const contextLists = await getUserContextLists(refreshed.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
