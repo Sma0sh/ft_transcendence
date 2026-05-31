@@ -3,6 +3,8 @@ Shared validation helpers for backend views.
 Centralises password rules so register and reset stay in sync.
 """
 
+from webapp.limits import PASSWORD_MIN
+
 SPECIAL_CHARS = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
 
 
@@ -16,8 +18,8 @@ def validate_password_complexity(password):
     if not password:
         return ["Password is required"]
 
-    if len(password) < 8:
-        errors.append("Password must be at least 8 characters")
+    if len(password) < PASSWORD_MIN:
+        errors.append(f"Password must be at least {PASSWORD_MIN} characters")
     if not any(c.isupper() for c in password):
         errors.append("Must include uppercase letter")
     if not any(c.islower() for c in password):

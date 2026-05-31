@@ -1,12 +1,13 @@
 from django.db import models
 from django.contrib.auth.models import User
+from webapp.limits import FIRST_NAME_MAX, LAST_NAME_MAX, ENTERPRISE_NAME_MAX, WORKSPACE_NAME_MAX, PROJECT_NAME_MAX, TASK_NAME_MAX
 
 # Create your models here.
 
 class Users(models.Model):
     auth_user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True, related_name='app_profile')
-    first_name = models.CharField(max_length=50, null=False, default='nonexisting')
-    last_name = models.CharField(max_length=50, null=False, default='nonexisting')
+    first_name = models.CharField(max_length=FIRST_NAME_MAX, null=False, default='nonexisting')
+    last_name = models.CharField(max_length=LAST_NAME_MAX, null=False, default='nonexisting')
     email = models.CharField(max_length=255,unique=True, null=False, default='nonexisting')
     password = models.CharField(max_length=128, null=True, blank=True)  # null for no password
     last_password = models.CharField(max_length=128, null=True, blank=True)
@@ -26,7 +27,7 @@ class Users(models.Model):
     )
 
 class Enterprise(models.Model): #to discuss
-    name = models.CharField(max_length=50, null=False, default='nonexisting')
+    name = models.CharField(max_length=ENTERPRISE_NAME_MAX, null=False, default='nonexisting')
 
 class Enterprise_member(models.Model):
     enterprise = models.ForeignKey(Enterprise, on_delete=models.CASCADE, null=True, related_name="enterprise_members")
@@ -36,7 +37,7 @@ class Enterprise_member(models.Model):
         unique_together = ['enterprise', 'user']
     
 class Workspace(models.Model):
-    name = models.CharField(max_length=255, null=False, default='nonexisting')
+    name = models.CharField(max_length=WORKSPACE_NAME_MAX, null=False, default='nonexisting')
     owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='workspace_owner') #team leader
     enterprise = models.ForeignKey(Enterprise, on_delete=models.CASCADE, null=True, related_name='enterprise_workspaces')
 
@@ -71,7 +72,7 @@ class WorkspaceFile(models.Model):
         return self.original_name
 
 class Project(models.Model):
-    name = models.CharField(max_length=100, default='nonexisting')
+    name = models.CharField(max_length=PROJECT_NAME_MAX, default='nonexisting')
     description = models.TextField(blank=True)
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='workspace_projects')
     owner = models.ForeignKey(Users, on_delete=models.SET_NULL, null=True, related_name='projects_owned')
@@ -86,7 +87,7 @@ class Project_member(models.Model):
         unique_together = ['project', 'user']
 
 class Task(models.Model):
-    name = models.CharField(max_length=200, default='nonexisting')
+    name = models.CharField(max_length=TASK_NAME_MAX, default='nonexisting')
     description = models.TextField(blank=True)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='tasks')
     assigned_to = models.ManyToManyField(Users, related_name='tasks', blank=True)

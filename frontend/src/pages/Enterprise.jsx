@@ -13,6 +13,7 @@ function EnterprisePage({ user, onLogout }) {
     const [codeError, setCodeError] = useState('')
     const [codeLoading, setCodeLoading] = useState(false)
     const [copied, setCopied] = useState(false)
+    const [pendingRoles, setPendingRoles] = useState({})
 
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = enterpriseMembers.find(m => m.user?.id === currentUser?.id)
@@ -75,7 +76,13 @@ function EnterprisePage({ user, onLogout }) {
         setTimeout(() => setCopied(false), 2000)
     }
 
-    const handleRoleChange = async (memberId, newRole) => {
+    const handleRoleChange = (memberId, newRole) => {
+        setPendingRoles(prev => ({ ...prev, [memberId]: newRole }))
+    }
+
+    const handleRoleSave = async (memberId) => {
+        const newRole = pendingRoles[memberId]
+        if (!newRole) return
         try {
             const response = await fetch(`/api/enterprise_members/${memberId}/`, {
                 method: 'PATCH',
@@ -86,6 +93,7 @@ function EnterprisePage({ user, onLogout }) {
                 setEnterpriseMembers(prev =>
                     prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
                 )
+                setPendingRoles(prev => { const n = { ...prev }; delete n[memberId]; return n })
             }
         } catch { /* silent */ }
     }
@@ -179,7 +187,7 @@ function EnterprisePage({ user, onLogout }) {
                                                 {isAdmin && !isSelf ? (
                                                     <div className="flex items-center gap-2">
                                                         <select
-                                                            value={member.role}
+                                                            value={pendingRoles[member.id] ?? member.role}
                                                             onChange={(e) => handleRoleChange(member.id, e.target.value)}
                                                             className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
                                                         >
@@ -187,6 +195,14 @@ function EnterprisePage({ user, onLogout }) {
                                                             <option value="editor">Editor</option>
                                                             <option value="member">Member</option>
                                                         </select>
+                                                        {pendingRoles[member.id] !== undefined && (
+                                                            <button
+                                                                onClick={() => handleRoleSave(member.id)}
+                                                                className="text-blue-400 hover:text-blue-300 text-xs px-2 py-1 rounded hover:bg-blue-500/10 transition-colors"
+                                                            >
+                                                                Save
+                                                            </button>
+                                                        )}
                                                         <button
                                                             onClick={() => handleRemoveMember(member.id)}
                                                             className="text-red-400 hover:text-red-300 text-xs px-2 py-1 rounded hover:bg-red-500/10 transition-colors"

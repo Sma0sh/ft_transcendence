@@ -116,7 +116,7 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
             <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Projects</h1>
+                    <h1 className="text-2xl font-semibold text-white">Projects</h1>
                     {canAddProject && (
                         <Button variant="outline" action={() => setButtonPopup(true)}>Add project</Button>
                     )}

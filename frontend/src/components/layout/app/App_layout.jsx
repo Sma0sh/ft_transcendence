@@ -12,7 +12,7 @@ function AppLayout({ user, onLogout, children }) {
         fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 md:relative md:translate-x-0
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
-        <Sidebar onLogout={onLogout} onClose={() => setSidebarOpen(false)} />
+        <Sidebar user={user} onLogout={onLogout} onClose={() => setSidebarOpen(false)} />
       </div>
 
       {sidebarOpen && (

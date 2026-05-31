@@ -2,15 +2,25 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { APP_NAME } from '../../../config'
 
-const navItems = [
-  { label: 'Enterprise', path: '/enterprise' },
+const HomeIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z" />
+  </svg>
+)
+
+const baseNavItems = [
   { label: 'Workspaces', path: '/workspaces' },
   { label: 'Projects',   path: '/projects' },
   { label: 'Tasks',      path: '/tasks' },
   { label: 'Profile',    path: '/profile' },
 ]
 
-function Sidebar({ onLogout, onClose}) {
+function Sidebar({ user, onLogout, onClose}) {
+  const enterpriseName = user?.contextLists?.enterprises?.[0]?.name || 'Enterprise'
+  const navItems = [
+    { label: enterpriseName, path: '/enterprise', icon: HomeIcon },
+    ...baseNavItems,
+  ]
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -22,9 +32,9 @@ function Sidebar({ onLogout, onClose}) {
     <aside className="h-full w-64 bg-slate-900 border-r border-white/10 flex flex-col px-4 py-6">
 
       <div className="flex items-center justify-between px-2 mb-8">
-        <div className="flex items-center gap-2">
-          <img src="/taskcast-logo.svg" alt="logo" className="w-6 h-6 brightness-0 invert" />
-          <h1 className="text-white font-semibold text-xl">{APP_NAME}</h1>
+        <div className="relative flex items-center">
+          <img src="/taskcast-logo.svg" alt="logo" className="absolute -left-3 top-1/2 -translate-y-1/2 w-[50px] h-[50px] opacity-60 brightness-0 invert pointer-events-none" />
+          <h1 className="text-white font-semibold text-xl ml-10">{APP_NAME}</h1>
         </div>
         <button
           onClick={onClose}
@@ -39,8 +49,9 @@ function Sidebar({ onLogout, onClose}) {
           <button
             key={item.path}
             onClick={() => { if (item.path) { navigate(item.path) } else { window.dispatchEvent(new CustomEvent('open-chat')) } onClose?.() }}
-            className="text-left text-gray-400 hover:text-white hover:bg-white/5 px-3 py-2.5 rounded-lg text-sm transition-colors"
+            className="flex items-center gap-2 text-left text-gray-400 hover:text-white hover:bg-white/5 px-3 py-2.5 rounded-lg text-sm transition-colors"
           >
+            {item.icon && <item.icon />}
             {item.label}
           </button>
         ))}

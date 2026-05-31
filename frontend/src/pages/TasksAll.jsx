@@ -126,7 +126,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
             <div className="flex flex-col gap-8 max-w-auto">
                 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
+                    <h1 className="text-2xl font-semibold text-white">Tasks</h1>
                     { canAddtask.length > 0 && <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>}
                 </div>
 
