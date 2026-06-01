@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
-function UserPage(users, onLogout) {
+function UserPage({ users, onLogout }) {
 
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
@@ -98,13 +98,13 @@ function UserPage(users, onLogout) {
         }} catch (err) {
             setError('Network error - is backend running?')
         } finally {
-            setLoading(false)
+            
             //window.location.reload();
         }
     }
 
     const rmFriend= async (e) => {
-        setLoading(true)
+    
         setError('')
 
         try {
@@ -129,13 +129,13 @@ function UserPage(users, onLogout) {
         }} catch (err) {
             setError('Network error - is backend running?')
         } finally {
-            setLoading(false)
+            
             //window.location.reload();
         }
     }
 
   return (
-    <AppLayout user={users} onLogout={onLogout}>
+    <AppLayout user={user} onLogout={onLogout}>
         <div className="flex flex-col gap-8 max-w-auto">
             
             <div className="flex items-center justify-between">
