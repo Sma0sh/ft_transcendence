@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders, getProjectTasksByProjectID } from '../services/api.service'
 import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import Button from '../components/layout/btn/Button'
@@ -58,6 +58,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                     (p) => p?.id
                 )
                 setAvailableProjectsToAdd(projects)
+                
 
                 setFormDataAddTask((prev) => ({
                     ...prev,
@@ -65,8 +66,15 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                     project_id: projects[0]?.id || '',
                 }))
 
+                const tasksPerProject = await Promise.all(
+                    projects.map(p => getProjectTasksByProjectID(p.id))
+                )
+    
+                const allTasks = tasksPerProject.flat()
+                const uniqueTasks = [...new Map(allTasks.map(task => [task.id, task])).entries()].map(([, task]) => task)
+                setTasksList(uniqueTasks)
+
                 setProfileUser(thisUser)
-                setTasksList(thisUser?.contextLists?.tasks || [])
             } catch (err) {
                 setError(err.message || 'Failed to load user')
             } finally {
@@ -105,8 +113,14 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
 
             if (response.ok) {
                 setButtonPopup(false)
-                const allVisibleTasks = await getTasks()
-                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
+                const updatedTasks = await getProjectTasksByProjectID(formDataAddTask.project_id)
+                setTasksList(prev => {
+                    const otherTasks = prev.filter(t => t.project?.id !== formDataAddTask.project_id)
+                    const merged = [...otherTasks, ...updatedTasks]
+                    return [...new Map(merged.map(task => [task.id, task])).entries()].map(([, task]) => task)
+                })
+                //const allVisibleTasks = await getTasks()
+                //setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
             } else {
                 setErrorPop(normalizeErrorMessage(data))
             }

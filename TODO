@@ -27,3 +27,7 @@
 [ ] user isn't part of project but sees all tasks
 [ ] project deveria ter visão a que workspace pertence
 [x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
+--Fixes--
+[x] Fixed max fetch per page
+[x] Fixed task not showing all tasks
+[ ] User Page breaking if your not an admin user
