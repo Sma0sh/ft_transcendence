@@ -15,7 +15,7 @@
 [ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
 [x] Falta link para página de Login em Register e para Register em Login
 [x] Privacidade e Termos sem estilo
-[ ] E-mail de contacto não existe
+[x] E-mail de contacto não existe (Privacy)
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
 [ ] ainda é necessário rever termos e políticas
