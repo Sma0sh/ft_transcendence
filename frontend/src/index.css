@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap');
 
 /* ── Reset ── */
 * {
@@ -9,4 +10,8 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'JetBrains Mono', monospace;
 }

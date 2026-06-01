@@ -52,9 +52,11 @@ class UsersViewSet(viewsets.ModelViewSet):
     serializer_class = UsersSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageUser]
     filter_backends = [DjangoFilterBackend]
+    # NOTE: password/last_password/is_super removed — filterable sensitive fields
+    # would allow blind extraction of hashes via filter oracle attacks.
     filterset_fields = [
-        'id', "is_super", 'first_name', 'last_name', 'email',
-        'password', 'last_password', 'workspaces', 'projects',
+        'id', 'first_name', 'last_name', 'email',
+        'workspaces', 'projects',
         'projects_owned', 'tasks', 'created_tasks', 'enterprise'
         ]
 
@@ -180,3 +182,15 @@ class UsersViewSet(viewsets.ModelViewSet):
         except Exception as e:
             logger.exception("get_friends: unexpected error for user %s", getattr(me, 'id', None))
             return Response({"error": "Failed to fetch friends.", "detail": str(e)}, status=500)
+
+
+    @action(detail=False, methods=['put'], permission_classes=[IsAuthenticated])
+    def rmFriend(self, request):
+        try:
+            app_user = get_app_user(request)
+            friend = Users.objects.get(id=request.data.get('friend_id'))
+        except Users.DoesNotExist:
+            return Response({"detail": "User not found"}, status=404)
+        app_user.friends.remove(friend)
+        app_user.save()
+        return Response({"success": True}, status=200)

@@ -2,19 +2,21 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect, useCallback } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 import Priority from '../components/layout/priority/Priority'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function TaskPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [task, setTask] = useState(null)
     const [taskMembers, setTaskMembers] = useState([])
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {taskid} = useParams()
     const [showPopupEditTask, setShowPopupEditTask] = useState(false)
+    const [editTaskErrors, setEditTaskErrors] = useState({})
     const [formDataEditTask, setFormDataEditTask] = useState({
         id: taskid,
         name: "",
@@ -24,10 +26,12 @@ function TaskPage({ user, onLogout }) {
         dueDate: "",
     })
     const [showPopupMangUsers, setShowPopupMangUsers] = useState(false)
+    const [manageUsersError, setManageUsersError] = useState('')
     const [allUsers, setAllUsers] = useState([])
     const [addSlots, setAddSlots] = useState([])
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
+    const [submittingComment, setSubmittingComment] = useState(false)
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
@@ -39,6 +43,11 @@ function TaskPage({ user, onLogout }) {
         }
         return fallback
     }
+
+    const loadComments = useCallback(async () => {
+        const commentsData = await getCommentsByTaskId(taskid)
+        setComments(commentsData)
+    }, [taskid])
 
     const loadTaskData = useCallback(async () => {
         try {
@@ -57,8 +66,7 @@ function TaskPage({ user, onLogout }) {
             const commentsData = await getCommentsByTaskId(taskid)
             setComments(commentsData)
             return normalizedTask
-        } catch (err)
-        {
+        } catch (err) {
             if (err.message?.includes('404')) {
                 navigate('/tasks/', { replace: true })
                 return null
@@ -69,7 +77,7 @@ function TaskPage({ user, onLogout }) {
 
     const handleAddComment = async (e) => {
         e.preventDefault()
-        setLoading(true)
+        setSubmittingComment(true)
         setError('')
         try {
             await getSelfUser()
@@ -81,14 +89,14 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setNewComment('')
+                await loadComments()
             } else {
                 setError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
-            setLoading(false)
-            window.location.reload()
+            setSubmittingComment(false)
         }
     }
 
@@ -99,8 +107,11 @@ function TaskPage({ user, onLogout }) {
 
     const handleSubmitEditTask = async (e) => {
         e.preventDefault()
-        setLoading(true)
-        setError('')
+        setEditTaskErrors({})
+
+        const nameErr = validateName(formDataEditTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
+        if (nameErr) { setEditTaskErrors({ name: [nameErr] }); return }
+
         try {
             const response = await fetch('/api/taskEdit/', {
                 method: 'POST',
@@ -110,22 +121,25 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setShowPopupEditTask(false)
-                await getSelfUserCached(true)
+                setTask(prev => ({
+                    ...prev,
+                    name: formDataEditTask.name,
+                    description: formDataEditTask.description,
+                    status: formDataEditTask.status,
+                    priority: Number(formDataEditTask.priority),
+                    due_date: formDataEditTask.dueDate,
+                }))
             } else {
-                setError(toErrorMessage(data, 'Failed to edit task'))
+                setEditTaskErrors({ general: [toErrorMessage(data, 'Failed to edit task')] })
             }
         } catch {
-            setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
-            window.location.reload()
+            setEditTaskErrors({ general: ['Network error - is backend running?'] })
         }
     }
 
     const handleSubmitMangUsers = async (e) => {
         e.preventDefault()
-        setLoading(true)
-        setError('')
+        setManageUsersError('')
         try {
             const response = await fetch('/api/userManage/', {
                 method: 'POST',
@@ -135,20 +149,17 @@ function TaskPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setShowPopupMangUsers(false)
-                await getSelfUserCached(true)
+                setAddSlots([])
+                setTask(prev => ({ ...prev, assigned_to: [...taskMembers] }))
             } else {
-                setError(toErrorMessage(data, 'Failed to manage users'))
+                setManageUsersError(toErrorMessage(data, 'Failed to manage users'))
             }
         } catch {
-            setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
-            window.location.reload()
+            setManageUsersError('Network error - is backend running?')
         }
     }
 
     const deleteTask = async () => {
-        setLoading(true)
         setError('')
         try {
             const token = getToken()
@@ -164,13 +175,13 @@ function TaskPage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     errorMessage = toErrorMessage(data, errorMessage)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(errorMessage)
             }
         } catch {
             setError('Network error - is backend running?')
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -195,8 +206,6 @@ function TaskPage({ user, onLogout }) {
                 setComments(commentsData)
             } catch (err) {
                 setError(err.message || 'Failed to load task')
-            } finally {
-                setLoading(false)
             }
         }
         loadTask()
@@ -204,11 +213,9 @@ function TaskPage({ user, onLogout }) {
 
     useEffect(() => {
         if (!task?.project?.id) return undefined
-        const token = getToken()
-        if (!token) return undefined
+        if (!getToken()) return undefined
         const socket = connectProjectSocket({
             projectId: task.project.id,
-            token,
             onMessage: async (message) => {
                 const changedTaskId = message?.task?.id || message?.comment?.task_id
                 if (String(changedTaskId) !== String(taskid)) return
@@ -216,21 +223,24 @@ function TaskPage({ user, onLogout }) {
                     navigate('/tasks/', { replace: true })
                     return
                 }
-                try { 
-                    await loadTaskData()
-                } catch (err) 
-                {
+                try {
+                    if (message.type?.startsWith('comment.')) {
+                        await loadComments()
+                    } else {
+                        await loadTaskData()
+                    }
+                } catch (err) {
                     if (err.message?.includes('404')) {
                         navigate('/tasks/', { replace: true })
                         return
                     }
-                    console.error('Failed to refresh task after websocket event', err) 
+                    console.error('Failed to refresh after websocket event', err)
                 }
             },
             onError: (event) => { console.error('Websocket error', event) },
         })
         return () => { if (socket) socket.close() }
-    }, [task?.project?.id, taskid, loadTaskData])
+    }, [task?.project?.id, taskid, loadTaskData, loadComments])
 
     const inputClass = "bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
     const selectClass = "bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
@@ -239,14 +249,13 @@ function TaskPage({ user, onLogout }) {
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
                     </div>
                 )}
 
-                {!loading && !error && task && (
+                {!error && task && (
                     <>
                         <div className="flex items-center justify-between">
                             <h1 className="text-2xl font-semibold text-white">{task.name}</h1>
@@ -319,7 +328,9 @@ function TaskPage({ user, onLogout }) {
                                     className={`${inputClass} resize-none`}
                                 />
                                 <div className="flex gap-2">
-                                    <Button type="submit" variant="submit">Add Comment</Button>
+                                    <Button type="submit" variant="submit" disabled={submittingComment}>
+                                    {submittingComment ? 'Adding...' : 'Add Comment'}
+                                </Button>
                                 </div>
                             </form>
                         </div>
@@ -329,14 +340,20 @@ function TaskPage({ user, onLogout }) {
 
             <Popup trigger={showPopupEditTask} setTrigger={setShowPopupEditTask} title="Edit Task">
                 <form onSubmit={handleSubmitEditTask} className="flex flex-col gap-3">
+                    {editTaskErrors.general && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {Array.isArray(editTaskErrors.general) ? editTaskErrors.general.join('. ') : editTaskErrors.general}
+                        </div>
+                    )}
                     <input
                         type="text"
                         name="name"
                         placeholder="Name"
                         value={formDataEditTask.name}
                         onChange={handleChangeEditTask}
-                        className={inputClass}
+                        className={`${inputClass} ${inputErrorClass(editTaskErrors, 'name')}`}
                     />
+                    <FieldError errors={editTaskErrors} field="name" />
                     <textarea
                         name="description"
                         placeholder="Description"
@@ -371,6 +388,11 @@ function TaskPage({ user, onLogout }) {
 
             <Popup trigger={showPopupMangUsers} setTrigger={setShowPopupMangUsers} title="Manage Users">
                 <form onSubmit={handleSubmitMangUsers} className="flex flex-col gap-3">
+                    {manageUsersError && (
+                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+                            {manageUsersError}
+                        </div>
+                    )}
                     <div className="flex flex-col gap-1">
                         {taskMembers.map((u) => (
                             <div key={u.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">

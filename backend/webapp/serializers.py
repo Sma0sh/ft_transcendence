@@ -1,14 +1,16 @@
 from rest_framework import serializers
 from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile, Chat, Message
+from webapp.limits import PROFILE_PICTURE_MAX_MB
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
 	profile_picture = serializers.SerializerMethodField()
 	class Meta:
 		model = Users
+		# NOTE: password, last_password, and login_attempts intentionally excluded
+		# to prevent leaking sensitive data in API responses.
 		fields = ["id", "enterprise", "is_super", 
 				"first_name", "last_name", "email", 
-				"password", "last_password", "login_attempts", 
 				"workspace_owner", "workspaces", 'projects', 
 				"projects_owned", "tasks", "created_tasks", "profile_picture", "friends", "last_seen"]
 
@@ -25,9 +27,9 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 					"profile_picture": "Only PNG and JPEG images are allowed."
 				})
 
-			if file.size > 5 * 1024 * 1024:
+			if file.size > PROFILE_PICTURE_MAX_MB * 1024 * 1024:
 				raise serializers.ValidationError({
-					"profile_picture": "Image size must be under 5MB."
+					"profile_picture": f"Image size must be under {PROFILE_PICTURE_MAX_MB}MB."
 			})
 		return attrs
 
@@ -188,6 +190,28 @@ class WorkspaceFileSerializer(serializers.ModelSerializer):
             'original_name',
             'uploaded_at'
         ]
+
+    def validate_file(self, value):
+        max_size = 20 * 1024 * 1024
+        if value.size > max_size:
+            raise serializers.ValidationError(
+                "File size must be under 20MB."
+            )
+
+        allowed_types = [
+            "application/pdf",
+            "image/png",
+            "image/jpeg",
+            "text/plain",
+            "application/zip",
+        ]
+
+        if value.content_type not in allowed_types:
+            raise serializers.ValidationError(
+                "Unsupported file type."
+            )
+
+        return value
 
 class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 	workspace = WorkspaceSerializer(many=False, read_only=True)

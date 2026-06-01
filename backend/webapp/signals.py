@@ -4,7 +4,7 @@ from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
-from webapp.models import Task, Task_Comments
+from webapp.models import Task, Task_Comments, Workspace_member, Project_member
 
 
 def _publish_project_event(project_id, payload):
@@ -82,4 +82,51 @@ def comment_deleted(sender, instance, **kwargs):
             },
             "timestamp": timezone.now().isoformat(),
         },
+    )
+
+
+def _publish_user_event(user_id, payload):
+    channel_layer = get_channel_layer()
+    if not channel_layer:
+        return
+    async_to_sync(channel_layer.group_send)(
+        f"user_{user_id}",
+        {
+            "type": "user_event",
+            "payload": payload,
+        },
+    )
+
+
+@receiver(post_save, sender=Workspace_member)
+def workspace_member_saved(sender, instance, created, **kwargs):
+    if created:
+        _publish_user_event(
+            instance.user_id,
+            {"type": "membership.changed", "resource": "workspace"},
+        )
+
+
+@receiver(post_delete, sender=Workspace_member)
+def workspace_member_deleted(sender, instance, **kwargs):
+    _publish_user_event(
+        instance.user_id,
+        {"type": "membership.changed", "resource": "workspace"},
+    )
+
+
+@receiver(post_save, sender=Project_member)
+def project_member_saved(sender, instance, created, **kwargs):
+    if created:
+        _publish_user_event(
+            instance.user_id,
+            {"type": "membership.changed", "resource": "project"},
+        )
+
+
+@receiver(post_delete, sender=Project_member)
+def project_member_deleted(sender, instance, **kwargs):
+    _publish_user_event(
+        instance.user_id,
+        {"type": "membership.changed", "resource": "project"},
     )

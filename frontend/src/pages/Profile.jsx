@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks} from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import AppLayout from '../components/layout/app/App_layout';
 import LinkButton from "../components/layout/btn/Button_Link"
 import Priority from '../components/layout/priority/Priority';
@@ -22,20 +22,18 @@ function Profile({ user, onLogout }){
     useEffect(() => {
         const load = async () => {
             try {
-                const headers = { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-                const res = await fetch('/api/users/me/', { headers })
+                let thisUser = await getSelfUserCached()
+                thisUser = Array.isArray(thisUser) ? (thisUser[0] || null) : thisUser
 
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}))
-                    throw new Error(err.detail || 'Failed to load user')
+                if (thisUser && !thisUser.contextLists) {
+                    const lists = await getUserContextLists(thisUser.id)
+                    thisUser = { ...thisUser, contextLists: lists }
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
                 }
 
-                const data = await res.json()
-                setProfileUser(data)
-
-                const lists = await getUserContextLists(data.id)
-                setContextLists(lists)
-
+                setProfileUser(thisUser)
+                setContextLists(thisUser?.contextLists || {})
             } catch (e) {
                 console.error(e)
                 setError(e.message || 'Failed to load user')
@@ -48,7 +46,6 @@ function Profile({ user, onLogout }){
     }, [])
 
     // prevent undifined behavior from the lists
-    const enterprises = contextLists.enterprises || []
     const workspaces = contextLists.workspaces || []
     const projects = contextLists.projects || []
     const tasks = contextLists.tasks || []
@@ -60,11 +57,10 @@ function Profile({ user, onLogout }){
             <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Profile</h1>
+                    <h1 className="text-2xl font-semibold text-white">Profile</h1>
                     <LinkButton href="/edit-profile" variant="outline">Edit Profile</LinkButton>
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && <p className="text-red-400 text-sm">Error: {error}</p>}
 
                 {!loading && !error && (
@@ -90,11 +86,10 @@ function Profile({ user, onLogout }){
                         </div>
 
                         {[
-                            { label: 'Enterprises', items: enterprises, base: '/enterprise' },
                             { label: 'Workspaces',  items: workspaces,  base: '/workspaces' },
                             { label: 'Projects',    items: projects,    base: '/projects' },
                             { label: 'Tasks',       items: tasks,       base: '/tasks' },
-                            { label: 'Friends',     items: friends,     base: '/users' },
+                            { label: 'Saved Contacts', items: friends, base: '/users' },
                         ].map((section) => (
                             <div key={section.label}>
                                 <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">

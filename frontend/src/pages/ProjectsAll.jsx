@@ -1,19 +1,20 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getProjects, getAuthHeaders } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
-function AllProjectsPage({ user, onLogout }) {
-    const navigate = useNavigate()
+function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
     const [profileUser, setProfileUser] = useState(null)
     const [projectsList, setProjectsList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [formDataAddProject, setFormDataAddProject] = useState({
         name: "",
         description: "",
@@ -33,6 +34,10 @@ function AllProjectsPage({ user, onLogout }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddProject.name, 'Project name', LIMITS.PROJECT_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
     
         try {
             const response = await fetch('/api/projectCreate/', {
@@ -45,16 +50,20 @@ function AllProjectsPage({ user, onLogout }) {
             })
     
             const data = await response.json()
-            console.log(data);
 
             if (response.ok) {
-                setButtonPopup(false);
-                await getSelfUserCached(true);
-                window.location.reload();
+                setButtonPopup(false)
+                const refreshed = await getSelfUserCached(true)
+                const contextLists = await getUserContextLists(refreshed.id || profileUser?.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
+                setProfileUser(updatedUser)
+                setProjectsList(updatedUser?.contextLists?.projects || [])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
@@ -87,8 +96,7 @@ function AllProjectsPage({ user, onLogout }) {
                 }
 
                 setProfileUser(thisUser)
-                const allVisibleProjects = await getProjects()
-                setProjectsList(Array.isArray(allVisibleProjects) ? allVisibleProjects : [])
+                setProjectsList(thisUser?.contextLists?.projects || [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -96,7 +104,7 @@ function AllProjectsPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, [])
+    }, [membershipVersion])
 
     const adminWorkspaces = (profileUser?.contextLists?.workspaces || []).filter(
         (workspace) => workspace?.id && workspace?.role && workspace.role !== 'member'
@@ -108,13 +116,12 @@ function AllProjectsPage({ user, onLogout }) {
             <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Projects</h1>
+                    <h1 className="text-2xl font-semibold text-white">Projects</h1>
                     {canAddProject && (
                         <Button variant="outline" action={() => setButtonPopup(true)}>Add project</Button>
                     )}
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
@@ -172,8 +179,9 @@ function AllProjectsPage({ user, onLogout }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <textarea
                         name="description"
                         placeholder="Project description"

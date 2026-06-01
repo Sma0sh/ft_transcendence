@@ -1,5 +1,5 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends} from '../services/api.service'
+import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends, getSelfUser} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -27,7 +27,6 @@ function UserPage(users, onLogout) {
     const [userProjects, setUserProjects] = useState([])
     const [userTasks, setUserTasks] = useState([])
     const [areFriends, setAreFriends] = useState(false)
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const {userid} = useParams()
 
@@ -36,6 +35,9 @@ function UserPage(users, onLogout) {
             try {
                 const userData = await getUserById(userid)
                 setUser(userData)
+                const me = await getSelfUser()
+                if (me.id == userid)
+                    navigate('/profile', { replace: true })
                 const workspaceLinks = Array.isArray(userData?.workspaces) ? userData.workspaces : []
                 const projectLinks = Array.isArray(userData?.projects) ? userData.projects : []
                 const taskLinks = Array.isArray(userData?.tasks) ? userData.tasks : []
@@ -51,8 +53,6 @@ function UserPage(users, onLogout) {
 
             } catch (err) {
                 setError(err.message || 'Failed to load User')
-            } finally {
-                setLoading(false)
             }
         }
         loadUser()
@@ -74,7 +74,6 @@ function UserPage(users, onLogout) {
 
 
     const addFriend= async (e) => {
-        setLoading(true)
         setError('')
 
         try {
@@ -95,11 +94,42 @@ function UserPage(users, onLogout) {
 
             if (response.ok) {
                 await getSelfUserCached(true)
+                setAreFriends(true)
         }} catch (err) {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            setAreFriends(true)
+            //window.location.reload();
+        }
+    }
+
+    const rmFriend= async (e) => {
+        setLoading(true)
+        setError('')
+
+        try {
+            const response = await fetch('/api/users/rmFriend/', {
+                method: 'PUT',
+                headers: {
+                    ...getAuthHeaders(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    friend_id: Number(userid),
+                }),
+            })
+
+            let errorMessage = 'Failed to remove friend'
+            const data = await response.json().catch(() => null)
+            errorMessage = data ? toErrorMessage(data, errorMessage) : errorMessage
+
+            if (response.ok) {
+                await getSelfUserCached(true)
+                setAreFriends(false)
+        }} catch (err) {
+            setError('Network error - is backend running?')
+        } finally {
+            setLoading(false)
             //window.location.reload();
         }
     }
@@ -113,12 +143,14 @@ function UserPage(users, onLogout) {
                 {!areFriends && (
                     <Button variant="outline" action={addFriend}>Add Friend</Button>
                 )}
+                {areFriends && (
+                    <Button variant="outline" action={rmFriend}>Remove Friend</Button>
+                )}
             </div>
 
-            {loading && <p className="text-gray-500 text-sm">Loading...</p>}
             {error && <p className="text-red-400 text-sm">Error: {error}</p>}
 
-            {!loading && !error && (
+            {!error && (
                 !user ? (
                      <p className="text-gray-500 text-sm">No information about the User.</p>
                 ) : (

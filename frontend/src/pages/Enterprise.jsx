@@ -1,21 +1,19 @@
-import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getEnterpriseById, getEnterpriseMembersByEnterpriseId, getEnterpriseWorkspacesByEnterpriseID, getSelfUser } from '../services/api.service'
+import { useParams, Link } from 'react-router-dom'
+import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 
 function EnterprisePage({ user, onLogout }) {
-    const navigate = useNavigate()
     const { enterpriseid } = useParams()
     const [enterprise, setEnterprise] = useState(null)
     const [enterpriseMembers, setEnterpriseMembers] = useState([])
-    const [enterpriseWorkspaces, setEnterpriseWorkspaces] = useState([])
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [code, setCode] = useState('')
     const [codeError, setCodeError] = useState('')
     const [codeLoading, setCodeLoading] = useState(false)
     const [copied, setCopied] = useState(false)
+    const [pendingRoles, setPendingRoles] = useState({})
 
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = enterpriseMembers.find(m => m.user?.id === currentUser?.id)
@@ -24,28 +22,29 @@ function EnterprisePage({ user, onLogout }) {
     useEffect(() => {
         const loadEnterprise = async () => {
             try {
-                const [enterpriseData, membersData, workspacesData] = await Promise.all([
-                    getEnterpriseById(enterpriseid),
-                    getEnterpriseMembersByEnterpriseId(enterpriseid),
-                    getEnterpriseWorkspacesByEnterpriseID(enterpriseid)
-                ])
-                setEnterprise(Array.isArray(enterpriseData) ? (enterpriseData[0] || null) : enterpriseData)
+                let thisUser = await getSelfUserCached()
+                thisUser = Array.isArray(thisUser) ? (thisUser[0] || null) : thisUser
+
+                if (thisUser && !thisUser.contextLists) {
+                    const lists = await getUserContextLists(thisUser.id)
+                    thisUser = { ...thisUser, contextLists: lists }
+                    saveCachedUser(thisUser)
+                    localStorage.setItem('user', JSON.stringify(thisUser))
+                }
+
+                const eid = parseInt(enterpriseid)
+                const enterpriseInfo = (thisUser?.contextLists?.enterprises || []).find(e => e.id === eid)
+
+                setEnterprise(enterpriseInfo || null)
+
+                const membersData = await getEnterpriseMembersByEnterpriseId(enterpriseid)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
-                setEnterpriseWorkspaces(Array.isArray(workspacesData) ? workspacesData : [])
             } catch (err) {
                 setError(err.message || 'Failed to load enterprise')
-            } finally {
-                setLoading(false)
             }
         }
         loadEnterprise()
     }, [])
-
-    useEffect(() => {
-        if (!loading && enterpriseMembers.length > 0 && !isAdmin) {
-            navigate('/home', { replace: true })
-        }
-    }, [loading, enterpriseMembers, isAdmin])
 
     const handleInviteToken = async () => {
         setCodeError('')
@@ -77,18 +76,52 @@ function EnterprisePage({ user, onLogout }) {
         setTimeout(() => setCopied(false), 2000)
     }
 
+    const handleRoleChange = (memberId, newRole) => {
+        setPendingRoles(prev => ({ ...prev, [memberId]: newRole }))
+    }
+
+    const handleRoleSave = async (memberId) => {
+        const newRole = pendingRoles[memberId]
+        if (!newRole) return
+        try {
+            const response = await fetch(`/api/enterprise_members/${memberId}/`, {
+                method: 'PATCH',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ role: newRole })
+            })
+            if (response.ok) {
+                setEnterpriseMembers(prev =>
+                    prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
+                )
+                setPendingRoles(prev => { const n = { ...prev }; delete n[memberId]; return n })
+            }
+        } catch { /* silent */ }
+    }
+
+    const handleRemoveMember = async (memberId) => {
+        if (!confirm('Remove this member from the enterprise?')) return
+        try {
+            const response = await fetch(`/api/enterprise_members/${memberId}/`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            })
+            if (response.ok || response.status === 204) {
+                setEnterpriseMembers(prev => prev.filter(m => m.id !== memberId))
+            }
+        } catch { /* silent */ }
+    }
+
     return (
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
                     </div>
                 )}
 
-                {!loading && !error && enterprise && (
+                {!error && enterprise && (
                     <>
                         <div className="flex items-center justify-between">
                             <h1 className="text-2xl font-semibold text-white">{enterprise.name}</h1>
@@ -122,40 +155,71 @@ function EnterprisePage({ user, onLogout }) {
                         )}
 
                         <div>
-                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Members</h3>
-                            <div className="flex flex-col gap-1">
-                                {enterpriseMembers.length === 0 ? (
-                                    <p className="text-gray-600 text-sm">No members</p>
-                                ) : (
-                                    enterpriseMembers.map(member => (
-                                        <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                            <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
-                                                {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'}
-                                            </Link>
-                                            <span className="text-gray-500 text-xs capitalize">{member.role}</span>
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Workspaces</h3>
-                            <div className="flex flex-col gap-1">
-                                {enterpriseWorkspaces.length === 0 ? (
-                                    <p className="text-gray-600 text-sm">No workspaces</p>
-                                ) : (
-                                    enterpriseWorkspaces.map(workspace => (
-                                        <Link
-                                            key={workspace.id}
-                                            to={`/workspaces/${workspace.id}`}
-                                            className="flex items-center text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
-                                        >
-                                            {workspace.name}
-                                        </Link>
-                                    ))
-                                )}
-                            </div>
+                            <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-4">Members</h3>
+                            {enterpriseMembers.length === 0 ? (
+                                <p className="text-gray-600 text-sm">No members</p>
+                            ) : (
+                                <div className="flex flex-col gap-3">
+                                    {enterpriseMembers.map(member => {
+                                        const name = [member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || member.user?.email || '-'
+                                        const initials = [member.user?.first_name?.[0], member.user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?'
+                                        const isSelf = member.user?.id === currentUser?.id
+                                        const picture = member.user?.profile_picture
+                                        return (
+                                            <div key={member.id} className="flex items-center gap-4 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+                                                <Link
+                                                    to={isSelf ? '/profile' : `/users/${member.user?.id}`}
+                                                    className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white text-sm font-medium select-none shrink-0 overflow-hidden"
+                                                >
+                                                    {picture
+                                                        ? <img src={picture} alt={name} className="w-full h-full object-cover" />
+                                                        : initials}
+                                                </Link>
+                                                <div className="flex-1 min-w-0">
+                                                    <Link
+                                                        to={isSelf ? '/profile' : `/users/${member.user?.id}`}
+                                                        className="text-gray-200 text-sm font-medium hover:text-white truncate block"
+                                                    >
+                                                        {name}
+                                                    </Link>
+                                                    <span className="text-gray-500 text-xs">{member.user?.email}</span>
+                                                </div>
+                                                {isAdmin && !isSelf ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <select
+                                                            value={pendingRoles[member.id] ?? member.role}
+                                                            onChange={(e) => handleRoleChange(member.id, e.target.value)}
+                                                            className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+                                                        >
+                                                            <option value="admin">Admin</option>
+                                                            <option value="editor">Editor</option>
+                                                            <option value="member">Member</option>
+                                                        </select>
+                                                        {pendingRoles[member.id] !== undefined && (
+                                                            <button
+                                                                onClick={() => handleRoleSave(member.id)}
+                                                                className="text-blue-400 hover:text-blue-300 text-xs px-2 py-1 rounded hover:bg-blue-500/10 transition-colors"
+                                                            >
+                                                                Save
+                                                            </button>
+                                                        )}
+                                                        <button
+                                                            onClick={() => handleRemoveMember(member.id)}
+                                                            className="text-red-400 hover:text-red-300 text-xs px-2 py-1 rounded hover:bg-red-500/10 transition-colors"
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <span className={`text-xs capitalize px-2 py-1 rounded ${member.role === 'admin' ? 'text-blue-400 bg-blue-500/10' : 'text-gray-500 bg-white/5'}`}>
+                                                        {member.role}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </>
                 )}
