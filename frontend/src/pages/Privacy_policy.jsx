@@ -1,9 +1,10 @@
 import AppLayout from '../components/layout/app/App_layout'
+import './styles/Terms_Policy.css'
 
 const PrivacyPolicy = ({ user, onLogout }) => {
   return (
   <AppLayout user={user} onLogout={onLogout}>
-    <div className="max-w-4xl mx-auto text-gray-300 leading-relaxed">
+    <div className="max-w-4xl mx-auto text-gray-300 leading-relaxed text-justify">
         <h1 className="text-3xl font-bold text-white mb-2">
           Privacy Policy
         </h1>
@@ -17,9 +18,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
           (GDPR) and applicable European and national legislation.
         </p>
 
-        <ol className="list-decimal list-outside mt-8 ml-6 space-y-8 marker:text-white marker:font-semibold marker:text-lg">
+        <div className="policy-sections mt-8 space-y-8">
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Data Controller</h2>
             <p>
               The data controller for personal data is the entity that operates and manages the TaskCast platform.
@@ -27,9 +28,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               For any questions related to privacy, data protection or the exercise of your rights as a data subject,
               you may contact us through the means indicated in the Contacts section.
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Data Collected</h2>
             <p>Personal information you disclose to us:</p>
             <ul className="list-disc ml-12 mt-2 mb-4 space-y-1">
@@ -39,9 +40,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               <li>Password</li>
               <li>Google Account display name, email address, and profile picture (when signing in with Google)</li>
             </ul>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">How Data Is Collected</h2>
             <p>
               We collect personal information that you voluntarily provide to us when carrying out the following processes.
@@ -64,9 +65,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               <li>Last Name</li>
               <li>Profile picture URL (provided by Google)</li>
             </ul>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Processing and Legal Basis</h2>
             <p>Personal data is processed based on the following purposes and legal grounds:</p>
             <ul className="list-disc ml-12 mt-2 mb-4 space-y-1">
@@ -84,9 +85,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
                 </li>
               </ul>
             </ul>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Third-Party Services</h2>
             <p>
               We may share or allow access to personal data by third-party service providers where necessary to operate the platform.
@@ -103,9 +104,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               </li>
             </ul>
             <p>No personal data is sold or disclosed to third parties for advertising or marketing purposes.</p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Data Storage and Security</h2>
             <p>
               All personal data is stored on servers located within the European Economic Area (EEA).
@@ -125,9 +126,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               we will notify the CNPD within 72 hours and affected users without undue delay,
               as required by GDPR Art. 33–34.
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Cookies</h2>
             <p>
               This platform uses cookies solely to ensure the technical functioning of the service,
@@ -144,9 +145,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               We do not use analytics, tracking, or advertising cookies. No cookie consent banner is displayed
               because all cookies in use are strictly necessary for the operation of the service.
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Data Retention and Deletion</h2>
             <p>
               Personal data is retained for a maximum period of ten (10) years after the user's last relevant activity,
@@ -154,9 +155,9 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               <br />
               Users have the right to delete all retained personal data by accessing…
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Data Subject Rights</h2>
             <p>
               Under the GDPR and applicable national legislation, you have the following rights regarding your personal data:
@@ -178,26 +179,26 @@ const PrivacyPolicy = ({ user, onLogout }) => {
               the <strong>CNPD</strong> (Comissão Nacional de Proteção de Dados), at{' '}
               <a href="https://www.cnpd.pt" className="text-blue-400 underline" target="_blank" rel="noreferrer">www.cnpd.pt</a>.
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Changes to Privacy Policy</h2>
             <p>
               This Policy may be updated periodically to reflect legal, technical or operational changes.
               Any relevant changes will be communicated using the contact details provided in the Contacts section.
             </p>
-          </li>
+          </div>
 
-          <li className="pl-2">
+          <div className="policy-section">
             <h2 className="text-lg font-semibold text-white mb-2">Contacts</h2>
             <p>
               For any questions related to privacy, data protection or exercise of your rights:
               <br />
               Email: <a href="mailto:kulahmed37@gmail.com" className="text-blue-400 underline">kulahmed37@gmail.com</a>
             </p>
-          </li>
+          </div>
 
-        </ol>
+        </div>
 
       </div>
   </AppLayout>
