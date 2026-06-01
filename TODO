@@ -18,7 +18,7 @@
 [x] E-mail de contacto não existe (Privacy)
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
-[ ] ainda é necessário rever termos e políticas
+[x] ainda é necessário rever termos e políticas
 [x] Enterprise view for non-admin -- role change + remove member UI added for admins; non-admins see read-only badges
 [ ] comentários grandes nas tasks saem dos elementos em vez de redimensionar
 [ ] chat blocks on leading whitespaces, weird behavior
