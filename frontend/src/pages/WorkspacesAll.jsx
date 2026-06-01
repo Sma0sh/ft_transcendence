@@ -1,19 +1,20 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getSelfUserCached, getUserContextLists, saveCachedUser, getWorkspaces, getAuthHeaders } from '../services/api.service'
+import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
-function AllWorkspacesPage({ user, onLogout }) {
-    const navigate = useNavigate()
+function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
     const [profileUser, setProfileUser] = useState(null)
     const [workspacesList, setWorkspacesList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [formDataAddWorkspace, setFormDataAddWorkspace] = useState({
         name: "",
         enterprise_id: "",
@@ -35,6 +36,7 @@ function AllWorkspacesPage({ user, onLogout }) {
                     localStorage.setItem('user', JSON.stringify(thisUser))
                 }
                 setProfileUser(thisUser)
+                setWorkspacesList(thisUser?.contextLists?.workspaces || [])
             } catch (err) {
                 setError(err.message || 'Failed to load self user')
             } finally {
@@ -42,19 +44,7 @@ function AllWorkspacesPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, [])
-
-    useEffect(() => {
-        const loadWorkspaces = async () => {
-            try {
-                const workspaces = await getWorkspaces()
-                setWorkspacesList(Array.isArray(workspaces) ? workspaces : [])
-            } catch (err) {
-                console.error('Failed to load workspaces:', err)
-            }
-        }
-        loadWorkspaces()
-    }, [])
+    }, [membershipVersion])
 
     useEffect(() => {
         if (profileUser?.contextLists?.enterprises?.[0]?.id) {
@@ -77,6 +67,10 @@ function AllWorkspacesPage({ user, onLogout }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddWorkspace.name, 'Workspace name', LIMITS.WORKSPACE_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
     
         try {
             const response = await fetch('/api/workspaceCreate/', {
@@ -92,24 +86,23 @@ function AllWorkspacesPage({ user, onLogout }) {
 
             if (response.ok) {
                 setButtonPopup(false);
-                await getSelfUserCached(true);
+                const refreshed = await getSelfUserCached(true);
+                const contextLists = await getUserContextLists(refreshed.id || profileUser?.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
+                setProfileUser(updatedUser)
+                setWorkspacesList(updatedUser?.contextLists?.workspaces || [])
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
             console.log(formDataAddWorkspace)
             //window.location.reload()
         }
-    }
-
-
-
-    const handleLogout = () => {
-        onLogout()
-        window.location.href = '/'
     }
 
     const canAddWorkspace = (profileUser?.contextLists?.enterprises || []).filter((
@@ -120,13 +113,12 @@ function AllWorkspacesPage({ user, onLogout }) {
             <div className="flex flex-col gap-8 max-w-auto">
 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Workspaces</h1>
+                    <h1 className="text-2xl font-semibold text-white">Workspaces</h1>
                     {canAddWorkspace.length > 0 && (
                         <Button variant="outline" action={() => setButtonPopup(true)}>Add workspace</Button>
                     )}
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
@@ -170,8 +162,9 @@ function AllWorkspacesPage({ user, onLogout }) {
                         value={formDataAddWorkspace.name}
                         onChange={handleChangeAddWorkspace}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <div className="flex gap-2 mt-2">
                         <Button type="submit" variant="submit">Add</Button>
                     </div>

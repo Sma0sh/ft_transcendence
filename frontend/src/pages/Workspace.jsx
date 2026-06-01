@@ -1,9 +1,11 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
+import { getWorkspaceById, getWorkspaceMembersByWorkspaceId, getWorkspaceProjectsByWorkspaceID, getEnterpriseMembersByEnterpriseId, getAuthHeaders, getSelfUserCached, getUserContextLists, saveCachedUser } from '../services/api.service'
 import { useState, useEffect } from 'react'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function WorkspacePage({ user, onLogout }) {
     const navigate = useNavigate()
@@ -17,8 +19,10 @@ function WorkspacePage({ user, onLogout }) {
     const [buttonPopup, setButtonPopup] = useState(false)
     const [editMode, setEditMode] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [buttonPopupMember, setButtonPopupMember] = useState(false)
     const [formDataAddMember, setFormDataAddMember] = useState({ user_id: '', role: 'member' })
+    const [pendingRoles, setPendingRoles] = useState({})
     const [errorPopMember, setErrorPopMember] = useState('')
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = workspaceMembers.find(obj => obj.user?.id === currentUser?.id)
@@ -72,6 +76,11 @@ function WorkspacePage({ user, onLogout }) {
     const handleSubmitAddProject = async (e) => {
         e.preventDefault()
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddProject.name, 'Project name', LIMITS.PROJECT_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); return }
+
         try {
             const response = await fetch('/api/projectCreate/', {
                 method: 'POST',
@@ -84,13 +93,18 @@ function WorkspacePage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopup(false)
+                setWorkspaceProjects(prev => [...prev, data.project])
+                // Refresh contextLists cache so All Projects page stays in sync
+                const refreshed = await getSelfUserCached(true)
+                const contextLists = await getUserContextLists(refreshed.id)
+                const updatedUser = { ...refreshed, contextLists }
+                saveCachedUser(updatedUser)
+                localStorage.setItem('user', JSON.stringify(updatedUser))
             } else {
                 setErrorPop(typeof data === 'string' ? data : JSON.stringify(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
-        } finally {
-            window.location.reload()
         }
     }
 
@@ -115,15 +129,36 @@ function WorkspacePage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setButtonPopupMember(false)
-                await getSelfUserCached(true)
+                const members = await getWorkspaceMembersByWorkspaceId(workspaceid)
+                setWorkspaceMembers(Array.isArray(members) ? members : [])
             } else {
                 setErrorPopMember(toErrorMessage(data, 'Failed to add member'))
             }
-        } catch (err) {
-            setErrorPopMember(err.message || 'Failed to add member')
-        } finally {
-            window.location.reload()
+        } catch {
+            setErrorPopMember('Failed to add member')
         }
+    }
+
+    const handleRoleChange = (memberId, newRole) => {
+        setPendingRoles(prev => ({ ...prev, [memberId]: newRole }))
+    }
+
+    const handleRoleSave = async (memberId) => {
+        const newRole = pendingRoles[memberId]
+        if (!newRole) return
+        try {
+            const response = await fetch(`/api/workspace_members/${memberId}/`, {
+                method: 'PATCH',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ role: newRole })
+            })
+            if (response.ok) {
+                setWorkspaceMembers(prev =>
+                    prev.map(m => m.id === memberId ? { ...m, role: newRole } : m)
+                )
+                setPendingRoles(prev => { const n = { ...prev }; delete n[memberId]; return n })
+            }
+        } catch { /* silent */ }
     }
 
     const handleRemoveMember = async (workspaceMemberId) => {
@@ -145,14 +180,15 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = toErrorMessage(data, message)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -175,14 +211,15 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -205,14 +242,15 @@ function WorkspacePage({ user, onLogout }) {
                 try {
                     const data = await response.json()
                     message = typeof data === 'string' ? data : JSON.stringify(data)
-                } catch {}
+                } catch {
+                    // Keep fallback message when the error payload is not valid JSON.
+                }
                 setError(message)
             }
         } catch {
             setError('Network error - is backend running?')
         } finally {
             setLoading(false)
-            window.location.reload()
         }
     }
 
@@ -245,7 +283,6 @@ function WorkspacePage({ user, onLogout }) {
         <AppLayout user={user} onLogout={onLogout}>
             <div className="flex flex-col gap-8 max-w-auto">
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                         {error}
@@ -294,16 +331,40 @@ function WorkspacePage({ user, onLogout }) {
                                 ) : (
                                     workspaceMembers
                                         .filter(m => m.user?.id !== workspace.owner?.id)
-                                        .map(member => (
-                                            <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                                <Link to={`/users/${member.user?.id}`} className="hover:text-white transition-colors">
-                                                    {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}
-                                                </Link>
-                                                {canManage && editMode && (
-                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
-                                                )}
-                                            </div>
-                                        ))
+                                        .map(member => {
+                                            const isSelf = member.user?.id === currentUser?.id
+                                            return (
+                                                <div key={member.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                                    <Link to={isSelf ? '/profile' : `/users/${member.user?.id}`} className="hover:text-white transition-colors">
+                                                        {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(' ') || '-'}
+                                                    </Link>
+                                                    <div className="flex items-center gap-2">
+                                                        {canManage && !isSelf ? (
+                                                            <>
+                                                                <select
+                                                                    value={pendingRoles[member.id] ?? member.role}
+                                                                    onChange={(e) => handleRoleChange(member.id, e.target.value)}
+                                                                    className="bg-slate-800 border border-slate-600 text-gray-300 text-xs rounded px-2 py-1 focus:outline-none focus:border-blue-500"
+                                                                >
+                                                                    <option value="admin">Admin</option>
+                                                                    <option value="member">Member</option>
+                                                                </select>
+                                                                {pendingRoles[member.id] !== undefined && (
+                                                                    <Button variant="inline" action={() => handleRoleSave(member.id)}>Save</Button>
+                                                                )}
+                                                                {editMode && (
+                                                                    <Button variant="inline" action={() => handleRemoveMember(member.id)}>Remove</Button>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <span className={`text-xs capitalize px-2 py-1 rounded ${member.role === 'admin' ? 'text-blue-400 bg-blue-500/10' : 'text-gray-500 bg-white/5'}`}>
+                                                                {member.role}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )
+                                        })
                                 )}
                             </div>
                         </div>
@@ -350,8 +411,9 @@ function WorkspacePage({ user, onLogout }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                     />
+                    <FieldError errors={errorsPop} field="name" />
                     <textarea
                         name="description"
                         placeholder="Description"

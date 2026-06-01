@@ -101,10 +101,13 @@ def verify_login_code(request):
         cache.delete(f"login_2fa_{email}")
         tokens = generate_tokens_for_user(app_user)
 
+        is_seted = Enterprise_member.objects.filter(user=app_user).exists()
+
         return Response({
             "success": True,
             "token": tokens["access"],
             "refresh": tokens["refresh"],
+            "is_seted": is_seted,
             "user": {
                 "id": app_user.id,
                 "email": app_user.email,

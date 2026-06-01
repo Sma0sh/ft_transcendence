@@ -20,7 +20,8 @@ import AllProjectsPage from './pages/ProjectsAll'
 import AllTasksPage from './pages/TasksAll'
 import TaskFilesPage from './pages/TaskFiles'
 import WorkspaceFilesPage from './pages/WorkspaceFiles'
-import { clearToken, clearCachedUser, getToken, refreshAccessToken } from './services/api.service'
+import { clearToken, clearCachedUser, getToken, refreshAccessToken, getSelfUserCached } from './services/api.service'
+import { connectUserSocket } from './services/websocket.service'
 import Footer from './components/layout/footer/Footer'
 import ChatWidget from './components/layout/chat/Chat_widget'
 import LinkButton from "./components/layout/btn/Button_Link"
@@ -33,7 +34,8 @@ function EnterpriseRedirect() {
   useEffect(() => {
     const resolve = async () => {
       const stored = JSON.parse(localStorage.getItem('user') || 'null')
-      const fromCache = (stored?.contextLists?.enterprises || []).find(e => e.role === 'admin')
+      const enterprises = stored?.contextLists?.enterprises || []
+      const fromCache = enterprises.find(e => e.role === 'admin') || enterprises[0]
       if (fromCache?.id) {
         navigate(`/enterprise/${fromCache.id}`, { replace: true })
         return
@@ -44,9 +46,9 @@ function EnterpriseRedirect() {
           headers: { Authorization: `Bearer ${token}` }
         })
         const members = await res.json()
-        const adminMember = Array.isArray(members) && members.find(m => m.role === 'admin')
-        if (adminMember?.enterprise?.id) {
-          navigate(`/enterprise/${adminMember.enterprise.id}`, { replace: true })
+        const member = Array.isArray(members) && (members.find(m => m.role === 'admin') || members[0])
+        if (member?.enterprise?.id) {
+          navigate(`/enterprise/${member.enterprise.id}`, { replace: true })
         } else {
           navigate('/home', { replace: true })
         }
@@ -94,6 +96,7 @@ function App() {
   const [isSetup, setIsSetup] = useState(false)
 	const [user, setUser] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
+  const [membershipVersion, setMembershipVersion] = useState(0)
 
   const handleExpired = () => {
     clearToken()
@@ -136,6 +139,21 @@ function App() {
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    if (!isAuthenticated) return
+    const socket = connectUserSocket({
+      onMessage: async (message) => {
+        if (message.type === 'membership.changed') {
+          await getSelfUserCached(true)
+          setMembershipVersion(v => v + 1)
+        }
+      },
+    })
+    return () => socket?.close()
+  }, [isAuthenticated])
+
+  // Validates auth on mount: refreshAccessToken() is called immediately,
+  // and if the refresh token is expired/invalid, handleExpired() clears state.
   useAuthToken(isAuthenticated, handleExpired)
 
   const handleLogout = () => {
@@ -163,7 +181,7 @@ function App() {
             element={
               isAuthenticated
                 ? <Navigate to="/post_register" replace />
-                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} />
+                : <Register setIsAuthenticated={setIsAuthenticated} setUser={setUser} setIsSetup={setIsSetup} />
             } />
           <Route
             path="/forgot_password"
@@ -186,12 +204,12 @@ function App() {
           <Route
             path="/terms_of_service"
             element={
-              <Terms_of_service />
+              <Terms_of_service user={user} onLogout={handleLogout} />
             } />
           <Route
             path="/privacy_policy"
             element={
-              <Privacy_policy />
+              <Privacy_policy user={user} onLogout={handleLogout} />
             }/>
           <Route
             path="/"
@@ -211,8 +229,8 @@ function App() {
                           </p>
 
                           <div className="flex gap-3 mt-2">
-                            <LinkButton href="/login">Login</LinkButton>
-                            <LinkButton href="/register" variant="outline">Register</LinkButton>
+                            <LinkButton href="/login" className="min-w-28 text-center">Login</LinkButton>
+                            <LinkButton href="/register" variant="outline" className="min-w-28 text-center">Register</LinkButton>
                           </div>
 
                       </div>
@@ -264,7 +282,7 @@ function App() {
             path="/workspaces"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllWorkspacesPage user={user} onLogout={handleLogout} />
+                <AllWorkspacesPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />
@@ -288,7 +306,7 @@ function App() {
             path="/projects"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllProjectsPage user={user} onLogout={handleLogout} />
+                <AllProjectsPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />
@@ -304,7 +322,7 @@ function App() {
             path="/tasks"
             element={
               <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <AllTasksPage user={user} onLogout={handleLogout} />
+                <AllTasksPage user={user} onLogout={handleLogout} membershipVersion={membershipVersion} />
               </RequireAuth>
             }
           />

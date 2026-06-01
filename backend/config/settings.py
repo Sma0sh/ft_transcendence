@@ -23,7 +23,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-SECRET_KEY = os.environ["SECRET_KEY"]
+# SECRET_KEY: In production Docker reads the secret from a mounted file.
+# The env var contains the file path (e.g. /run/secrets/...), not the actual key.
+_secret_key_value = os.environ.get("SECRET_KEY", "insecure-fallback-for-dev-only")
+if _secret_key_value.startswith("/run/secrets/"):
+    SECRET_KEY = Path(_secret_key_value).read_text().strip()
+else:
+    SECRET_KEY = _secret_key_value
 
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
@@ -112,10 +118,14 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
         "webapp.api_key.throttle.APIKeyRateThrottle"
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "api_key": "2/day"
+        "api_key": "100/hour",
+        "anon": "100/hour",
+        "user": "1000/hour",
     },
 }
 

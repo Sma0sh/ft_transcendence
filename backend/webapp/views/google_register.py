@@ -6,10 +6,7 @@ from django.contrib.auth.models import User
 
 import os
 import requests as http_requests
-from google.auth.transport import requests as google_requests
 from django.core.files.base import ContentFile
-
-from google.oauth2 import id_token
 
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -27,12 +24,15 @@ class GoogleLoginView(APIView):
             return Response({"error": "No token provided"}, status=400)
 
         try:
-            idinfo = id_token.verify_oauth2_token(
-                token,
-                google_requests.Request(),
-                os.getenv("GOOGLE_OAUTH_CLIENT_ID")
+            userinfo_response = http_requests.get(
+                "https://www.googleapis.com/oauth2/v3/userinfo",
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=5
             )
+            if userinfo_response.status_code != 200:
+                return Response({"error": "Invalid Google token"}, status=status.HTTP_400_BAD_REQUEST)
 
+            idinfo = userinfo_response.json()
             email = idinfo.get("email")
             first_name = idinfo.get("given_name", "")
             last_name = idinfo.get("family_name", "")
@@ -41,8 +41,8 @@ class GoogleLoginView(APIView):
             if not email:
                 return Response({"error": "Email not available"}, status=400)
 
-        except ValueError as e:
-            print("Google verification error:", str(e)) 
+        except Exception as e:
+            print("Google verification error:", str(e))
             return Response(
                 {"error": "Invalid Google token"},
                 status=status.HTTP_400_BAD_REQUEST

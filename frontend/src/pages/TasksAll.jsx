@@ -1,11 +1,12 @@
-import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders } from '../services/api.service'
+import { validateName, LIMITS } from '../utils/validation'
 import { Popup } from '../components/layout/popup/Popup'
 import Button from '../components/layout/btn/Button'
 import AppLayout from '../components/layout/app/App_layout';
 import Priority from '../components/layout/priority/Priority';
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function normalizeErrorMessage(err) {
     if (!err) return 'Unknown error'
@@ -23,14 +24,14 @@ function normalizeErrorMessage(err) {
     return String(err)
 }
 
-function AllTasksPage({ user, onLogout }) {
-    const navigate = useNavigate()
+function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
     const [profileUser, setProfileUser] = useState(null)
     const [tasksList, setTasksList] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [buttonPopup, setButtonPopup] = useState(false)
     const [errorPop, setErrorPop] = useState('')
+    const [errorsPop, setErrorsPop] = useState({})
     const [availableProjectsToAdd, setAvailableProjectsToAdd] = useState([])
     const [formDataAddTask, setFormDataAddTask] = useState({
         email: "",
@@ -65,8 +66,7 @@ function AllTasksPage({ user, onLogout }) {
                 }))
 
                 setProfileUser(thisUser)
-                const allVisibleTasks = await getTasks()
-                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
+                setTasksList(thisUser?.contextLists?.tasks || [])
             } catch (err) {
                 setError(err.message || 'Failed to load user')
             } finally {
@@ -74,7 +74,7 @@ function AllTasksPage({ user, onLogout }) {
             }
         }
         loadUser()
-    }, []) 
+    }, [membershipVersion])
 
     function handleChangeAddTask(e) {
         const { name, value } = e.target
@@ -85,6 +85,10 @@ function AllTasksPage({ user, onLogout }) {
         e.preventDefault()
         setLoading(true)
         setErrorPop('')
+        setErrorsPop({})
+
+        const nameErr = validateName(formDataAddTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
+        if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
 
         try {
             const payload = {
@@ -101,17 +105,20 @@ function AllTasksPage({ user, onLogout }) {
 
             if (response.ok) {
                 setButtonPopup(false)
-                await getSelfUserCached(true)
-                window.location.reload()
+                const allVisibleTasks = await getTasks()
+                setTasksList(Array.isArray(allVisibleTasks) ? allVisibleTasks : [])
             } else {
                 setErrorPop(normalizeErrorMessage(data))
             }
-        } catch (err) {
+        } catch {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
         }
     }
+
+    const canAddtask = (profileUser?.contextLists?.projects || []).filter((
+        obj) => obj?.id && obj.role )
 
     return (
     <>
@@ -119,20 +126,19 @@ function AllTasksPage({ user, onLogout }) {
             <div className="flex flex-col gap-8 max-w-auto">
                 
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-white">Your Tasks</h1>
-                    <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>
+                    <h1 className="text-2xl font-semibold text-white">Tasks</h1>
+                    { canAddtask.length > 0 && <Button action={() => setButtonPopup(true)} variant="outline" type="button">Add task</Button>}
                 </div>
 
-                {loading && <p className="text-gray-500 text-sm">Loading...</p>}
-                {error && 
+                {error &&
                 <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
                     <p style={{ color: 'red' }}>Error: {error}</p>
                 </div>
                 }
                 {!loading && !error && (
-                    !profileUser ? (
-                        <p className="text-gray-500 text-sm">No information about user.</p>
-                    ) : (
+                    tasksList.length === 0 ? (
+                        <p className="text-gray-600 text-sm">No tasks yet.</p>
+                        ) : (
                         <div className="flex flex-col gap-2 mt-6">
                             {tasksList.map((obj) => (
                                     <Link
@@ -142,7 +148,6 @@ function AllTasksPage({ user, onLogout }) {
                                     >
                                         <span>{obj.name}</span>
                                         <Priority priority={obj.priority} />
-
                                     </Link>
                             ))}
                         </div>
@@ -165,8 +170,9 @@ function AllTasksPage({ user, onLogout }) {
                             value={formDataAddTask.name}
                             onChange={handleChangeAddTask}
                             required
-                            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
                         />
+                        <FieldError errors={errorsPop} field="name" />
 
                         <select
                             name="project_id"

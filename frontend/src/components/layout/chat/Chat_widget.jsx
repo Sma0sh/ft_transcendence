@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { buildWebSocketURL } from "../../../services/websocket.service"
+import { connectChatSocket } from "../../../services/websocket.service"
 import { IconCloudFog } from '@tabler/icons-react'
 import { getUserById } from "../../../services/api.service"
 import Button from "../btn/Button"
@@ -105,26 +105,28 @@ function ChatWidget() {
 
         if (socketRef.current) socketRef.current.close()
 
-        const token = localStorage.getItem('authToken')
-        const url = buildWebSocketURL(`/ws/chats/${selectedChat.id}/`, token)
-        const ws = new WebSocket(url)
-
-        ws.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data)
+        const managed = connectChatSocket({
+            chatId: selectedChat.id,
+            onMessage: (data) => {
                 if (data.type === 'chat.message') {
                     setMessages(prev => [...prev, data])
                 }
-            } catch {}
-        }
+            },
+        })
 
-        socketRef.current = ws
-        return () => ws.close()
+        socketRef.current = managed
+        return () => managed.close()
     }, [selectedChat?.id])
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [messages])
+
+    useEffect(() => {
+        const handler = () => setOpen(true)
+        window.addEventListener('open-chat', handler)
+        return () => window.removeEventListener('open-chat', handler)
+    }, [])
 
     const handleOpenPicker = async () => {
         setPicking(true)
@@ -157,18 +159,7 @@ function ChatWidget() {
         }
     }
 
-    if (!open) {
-        return (
-            <div className="fixed right-6 bottom-24 px-4 py-2 text-sm rounded-xl">
-                <button 
-                    onClick={() => setOpen(true)}
-                    className="bg-indigo-700 hover:bg-indigo-900 text-white px-6 py-3 rounded-xl shadow-lg text-base font-medium transition-colors"
-                >
-                    Chat
-                </button>
-            </div>
-        )
-    }
+    if (!open) return null
 
     return (
         <>

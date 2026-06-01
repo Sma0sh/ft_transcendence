@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from django.contrib.auth.hashers import make_password, check_password
+from webapp.utils.validators import validate_password_complexity
 from django.core.mail import send_mail
 from django.core.cache import cache
 import random
@@ -81,16 +82,26 @@ def verify(request):
 	email = request.data.get('email')
 	code = request.data.get('code')
 
-	app_user = Users.objects.get(email=email)
+	if not email or not code:
+		return Response({"detail": "Email and code are required"}, status=400)
+
+	try:
+		code_int = int(code)
+	except (ValueError, TypeError):
+		return Response({"code": ["Invalid code format"]}, status=400)
+
+	try:
+		app_user = Users.objects.get(email=email)
+	except Users.DoesNotExist:
+		return Response({"detail": "User not found"}, status=404)
+
 	saved_code = cache.get(app_user.email)
 
-	errors = {}
+	if saved_code is None:
+		return Response({"code": ["Code expired. Please request a new one."]}, status=400)
 
-	if int(code) != saved_code:
-		errors["code"] = ["Code is not correct\n"]
-
-	if errors:
-		return Response(errors, status=400)
+	if code_int != saved_code:
+		return Response({"code": ["Code is not correct"]}, status=400)
 
 	return Response(
 	{
@@ -117,13 +128,16 @@ def verify(request):
 def resend(request):
 	email = request.data.get('email')
 
-	app_user = Users.objects.get(email=email)
+	if not email:
+		return Response({"detail": "Email is required"}, status=400)
+
+	try:
+		app_user = Users.objects.get(email=email)
+	except Users.DoesNotExist:
+		return Response({"email": ["User not found"]}, status=404)
 
 	if cache.get(app_user.email) is not None:
-		errors["code"] = ["Please wait the designated 15 mins before asking for a new code\n"]
-
-	if errors:
-		return Response(errors, status=400)
+		return Response({"code": ["Please wait the designated 15 mins before asking for a new code"]}, status=400)
 
 	code = random.randint(100000, 999999)
 	cache.set(app_user.email, code, timeout=900)
@@ -162,37 +176,26 @@ def reset(request):
 	password = request.data.get('password')
 	password_confirm = request.data.get('password_confirm')
 
-	app_user = Users.objects.get(email=email)
+	if not email or not password or not password_confirm:
+		return Response({"detail": "All fields are required"}, status=400)
+
+	try:
+		app_user = Users.objects.get(email=email)
+	except Users.DoesNotExist:
+		return Response({"detail": "User not found"}, status=404)
 
 	errors = {}
-	errors_pass = []
-
-	if len(password) < 8:
-		errors_pass.append("Password must be at least 8 characters\n")
-
-	special_chars = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
-
-	if not any(c.isupper() for c in password):
-		errors_pass.append("Password must include at least 1 uppercase letter\n")
-
-	if not any(c.islower() for c in password):
-		errors_pass.append("Password must include at least 1 lowercase letter\n")
-
-	if not any(c.isdigit() for c in password):
-		errors_pass.append("Password must include at least 1 number\n")
-
-	if not any(c in special_chars for c in password):
-		errors_pass.append("Password must include at least 1 special character\n")
+	errors_pass = validate_password_complexity(password)
 
 	if password != password_confirm:
-		errors_pass.append("Passwords do not match\n")
+		errors_pass.append("Passwords do not match")
 
 	if app_user.last_password is not None:
 		if check_password(password, app_user.last_password):
-			errors_pass.append("Password is the same as last password\n")
+			errors_pass.append("Password is the same as last password")
 	
 	if check_password(password, app_user.password):
-		errors_pass.append("That's your current password!\n")
+		errors_pass.append("That's your current password!")
 
 	if errors_pass:
 		errors["password"] = errors_pass

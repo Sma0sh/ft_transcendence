@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
+import { validateFileSize, validateFileType, ALLOWED_FILE_EXTENSIONS } from '../utils/validation'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
 function WorkspaceFilesPage({ user, onLogout }) {
     const { workspaceid } = useParams()
@@ -12,10 +14,12 @@ function WorkspaceFilesPage({ user, onLogout }) {
     const [selectedFile, setSelectedFile] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [errors, setErrors] = useState({})
 
     const loadFiles = async () => {
         setLoading(true)
         setError('')
+        setErrors({})
         try {
             const response = await fetch(`/api/workspace-files/?workspace=${workspaceid}`, {
                 method: 'GET',
@@ -36,10 +40,15 @@ function WorkspaceFilesPage({ user, onLogout }) {
 
     const handleUpload = async (e) => {
         e.preventDefault()
+        setErrors({})
         if (!selectedFile) {
-            setError('Please select a file')
+            setErrors({ file: ['Please select a file'] })
             return
         }
+        const sizeErr = validateFileSize(selectedFile)
+        if (sizeErr) { setErrors({ file: [sizeErr] }); return }
+        const typeErr = validateFileType(selectedFile)
+        if (typeErr) { setErrors({ file: [typeErr] }); return }
         try {
             setError('')
             setUploading(true)
@@ -54,9 +63,10 @@ function WorkspaceFilesPage({ user, onLogout }) {
             const data = await response.json()
             if (response.ok) {
                 setSelectedFile(null)
+                document.getElementById('workspace-file-input').value = ''
                 await loadFiles()
             } else {
-                setError(JSON.stringify(data))
+                setError(typeof data?.detail === 'string' ? data.detail : 'Upload failed')
             }
         } catch {
             setError('Upload failed')
@@ -98,13 +108,20 @@ function WorkspaceFilesPage({ user, onLogout }) {
                     </div>
                 )}
 
-                <form onSubmit={handleUpload} className="flex items-center gap-3">
-                    <input
-                        type="file"
-                        accept=".doc,.docx,.pdf,.rar,.zip,.xlsx,.png,.jpeg"
-                        onChange={(e) => setSelectedFile(e.target.files[0])}
-                        className="text-sm text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-white/30 file:text-sm file:text-white file:bg-transparent file:cursor-pointer hover:file:bg-white/10 transition-colors"
-                    />
+                <form onSubmit={handleUpload} className="flex items-start gap-3">
+                    <div className="flex flex-col gap-1.5">
+                        <input
+                            id="workspace-file-input"
+                            type="file"
+                            accept={ALLOWED_FILE_EXTENSIONS}
+                            onChange={(e) => {
+                                setSelectedFile(e.target.files[0])
+                                setErrors({})
+                            }}
+                            className={`text-sm text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-white/30 file:text-sm file:text-white file:bg-transparent file:cursor-pointer hover:file:bg-white/10 transition-colors ${inputErrorClass(errors, 'file')}`}
+                        />
+                        <FieldError errors={errors} field="file" />
+                    </div>
                     <Button type="submit" variant="outline" disabled={uploading}>
                         {uploading ? 'Uploading...' : 'Upload'}
                     </Button>
@@ -116,29 +133,29 @@ function WorkspaceFilesPage({ user, onLogout }) {
                     </div>
                 )}
 
-                {loading ? (
-                    <p className="text-gray-500 text-sm">Loading...</p>
-                ) : (
+                {!loading && (
                     <div className="flex flex-col gap-1">
                         {files.length === 0 ? (
                             <p className="text-gray-600 text-sm">No files uploaded yet.</p>
                         ) : (
                             files.map(file => (
-                                <div key={file.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                    <div className="flex flex-col gap-0.5">
-                                        <a
-                                            href={file.file}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="hover:text-white transition-colors"
-                                        >
-                                            {file.original_name}
-                                        </a>
-                                        <span className="text-gray-500 text-xs">
-                                            uploaded by {file.uploaded_by?.first_name} {file.uploaded_by?.last_name}
-                                        </span>
+                                <div key={file.id} className="flex flex-col text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex flex-col gap-0.5">
+                                            <a
+                                                href={file.file}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="hover:text-white transition-colors"
+                                            >
+                                                {file.original_name}
+                                            </a>
+                                            <span className="text-gray-500 text-xs">
+                                                uploaded by {file.uploaded_by?.first_name} {file.uploaded_by?.last_name}
+                                            </span>
+                                        </div>
+                                        <Button variant="inline" action={() => handleDelete(file.id)}>Delete</Button>
                                     </div>
-                                    <Button variant="inline" action={() => handleDelete(file.id)}>Delete</Button>
                                 </div>
                             ))
                         )}
