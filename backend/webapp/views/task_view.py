@@ -18,6 +18,8 @@ from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from rest_framework.permissions import BasePermission, IsAuthenticated, SAFE_METHODS
 from webapp.utils.auth import get_app_user
+from webapp.utils.validators import validate_due_date
+from webapp.limits import TASK_NAME_MAX, TASK_COMMENT_MAX
 from rest_framework.parsers import MultiPartParser, FormParser
 
 # GET /api/tasks/?project={project_id} → list by project
@@ -310,6 +312,13 @@ def taskCreate(request):
 	if not task_name or not description or not priority or not due_date or not project_id:
 		return Response({"error": "Invalid Fields."}, status=400)
 
+	if len(task_name.strip()) > TASK_NAME_MAX:
+		return Response({"error": f"Task name must be {TASK_NAME_MAX} characters or less."}, status=400)
+
+	due_err = validate_due_date(due_date)
+	if due_err:
+		return Response({"error": due_err}, status=400)
+
 	app_user = get_app_user(request)
 	if not app_user:
 		return Response({"error": "User not found."}, status=404)
@@ -359,6 +368,9 @@ def taskEdit(request):
 	if not task_id or not task_name or not description or not priority or not due_date or not status:
 		return Response({"error": "Invalid Fields."}, status=400)
 
+	if len(task_name.strip()) > TASK_NAME_MAX:
+		return Response({"error": f"Task name must be {TASK_NAME_MAX} characters or less."}, status=400)
+
 	app_user = get_app_user(request)
 	if not app_user:
 		return Response({"error": "User not found."}, status=404)
@@ -378,6 +390,10 @@ def taskEdit(request):
 	)
 	if not can_edit:
 		return Response({"error": "Permission denied."}, status=403)
+
+	due_err = validate_due_date(due_date, current=task.due_date)
+	if due_err:
+		return Response({"error": due_err}, status=400)
 
 	task.name = task_name
 	task.description = description
@@ -447,6 +463,9 @@ def newComment(request):
 
 	if not task_id or not comment:
 		return Response({"error": "Invalid Fields."}, status=400)
+
+	if len(comment.strip()) > TASK_COMMENT_MAX:
+		return Response({"error": f"Comment must be {TASK_COMMENT_MAX} characters or less."}, status=400)
 
 	app_user = get_app_user(request)
 	if not app_user:

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
-import { validateName, LIMITS } from '../utils/validation'
+import { validateName, validateDueDate, todayISO, LIMITS } from '../utils/validation'
+import DateInput from '../components/layout/form/DateInput'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -38,6 +39,9 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
 
         const nameErr = validateName(formDataAddProject.name, 'Project name', LIMITS.PROJECT_NAME_MAX)
         if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
+
+        const dueDateErr = validateDueDate(formDataAddProject.due_date)
+        if (dueDateErr) { setErrorPop(dueDateErr); setLoading(false); return }
     
         try {
             const response = await fetch('/api/projectCreate/', {
@@ -163,7 +167,7 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
                         value={formDataAddProject.workspace_id}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className="form-field"
                     >
                         <option value="" className="bg-[#0f1623]">Select workspace</option>
                         {adminWorkspaces.map((workspace) => (
@@ -179,7 +183,7 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
                         value={formDataAddProject.name}
                         onChange={handleChangeAddProject}
                         required
-                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
+                        className={`form-field ${inputErrorClass(errorsPop, 'name')}`}
                     />
                     <FieldError errors={errorsPop} field="name" />
                     <textarea
@@ -189,15 +193,15 @@ function AllProjectsPage({ user, onLogout, membershipVersion = 0 }) {
                         onChange={handleChangeAddProject}
                         required
                         rows={3}
-                        className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
+                        className="form-field resize-none"
                     />
-                    <input
-                        type="date"
+                    <DateInput
                         name="due_date"
+                        min={todayISO()}
                         value={formDataAddProject.due_date}
                         onChange={handleChangeAddProject}
                         required
-                        className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                        className="form-field"
                     />
                     <div className="flex gap-2 mt-2">
                         <Button type="submit" variant="submit">Add</Button>

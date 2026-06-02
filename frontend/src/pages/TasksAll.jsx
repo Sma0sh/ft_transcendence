@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSelfUserCached, getUserContextLists, saveCachedUser, getTasks, getAuthHeaders, getProjectTasksByProjectID } from '../services/api.service'
-import { validateName, LIMITS } from '../utils/validation'
+import { validateName, validateDueDate, todayISO, LIMITS } from '../utils/validation'
+import DateInput from '../components/layout/form/DateInput'
 import { Popup } from '../components/layout/popup/Popup'
 import Button from '../components/layout/btn/Button'
 import AppLayout from '../components/layout/app/App_layout';
@@ -98,6 +99,9 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
         const nameErr = validateName(formDataAddTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
         if (nameErr) { setErrorsPop({ name: [nameErr] }); setLoading(false); return }
 
+        const dueDateErr = validateDueDate(formDataAddTask.dueDate)
+        if (dueDateErr) { setErrorPop(dueDateErr); setLoading(false); return }
+
         try {
             const payload = {
                 ...formDataAddTask,
@@ -184,7 +188,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             value={formDataAddTask.name}
                             onChange={handleChangeAddTask}
                             required
-                            className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
+                            className={`form-field ${inputErrorClass(errorsPop, 'name')}`}
                         />
                         <FieldError errors={errorsPop} field="name" />
 
@@ -193,7 +197,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             value={formDataAddTask.project_id}
                             onChange={handleChangeAddTask}
                             required
-                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className="form-field"
                         >
                             <option value="" className="bg-[#0f1623]">Select project</option>
                             {availableProjectsToAdd.map((obj) => (
@@ -210,7 +214,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             onChange={handleChangeAddTask}
                             required
                             rows={3}
-                            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors resize-none"
+                            className="form-field resize-none"
                         />
 
                         <select
@@ -218,7 +222,7 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             value={formDataAddTask.priority}
                             onChange={handleChangeAddTask}
                             required
-                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className="form-field"
                         >
                             <option value="0" className="bg-[#0f1623]">Select priority</option>
                             <option value="1" className="bg-[#0f1623]">High</option>
@@ -226,13 +230,13 @@ function AllTasksPage({ user, onLogout, membershipVersion = 0 }) {
                             <option value="3" className="bg-[#0f1623]">Low</option>
                         </select>
 
-                        <input
-                            type="date"
+                        <DateInput
                             name="dueDate"
+                            min={todayISO()}
                             value={formDataAddTask.dueDate}
                             onChange={handleChangeAddTask}
                             required
-                            className="bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors"
+                            className="form-field"
                         />
 
                         <div className="flex gap-2 mt-2">

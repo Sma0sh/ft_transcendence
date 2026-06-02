@@ -132,7 +132,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 					placeholder='email'
 					value={formData.email}
 					onChange={handleChange}
-					className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
+					className={`form-field ${inputErrorClass(errors, 'email')}`}
 					/>
 				<FieldError errors={errors} field="email" />
 
@@ -144,7 +144,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 						placeholder='first name'
 						value={formData.first_name}
 						onChange={handleChange}
-						className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'first_name')}`}
+						className={`form-field ${inputErrorClass(errors, 'first_name')}`}
 						/>
 					<FieldError errors={errors} field="first_name" />
 					</div>
@@ -155,7 +155,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 						placeholder='last name'
 						value={formData.last_name}
 						onChange={handleChange}
-						className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'last_name')}`}
+						className={`form-field ${inputErrorClass(errors, 'last_name')}`}
 						/>
 					<FieldError errors={errors} field="last_name" />
 					</div>
@@ -167,7 +167,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 						placeholder='password'
 						value={formData.password}
 						onChange={handleChange}
-						className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
+						className={`form-field ${inputErrorClass(errors, 'password')}`}
 						/>
 					<input
 						type="password"
@@ -175,7 +175,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 						placeholder='confirm password'
 						value={formData.password_confirm}
 						onChange={handleChange}
-						className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
+						className={`form-field ${inputErrorClass(errors, 'password')}`}
 						/>
 				</div>
 				<FieldError errors={errors} field="password" />
