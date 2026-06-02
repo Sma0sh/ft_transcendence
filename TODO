@@ -1,16 +1,16 @@
 [x] Substituir todos Ol'7 por TaskCast
 [x] Página Enterprise para enterprise admin só carrega depois de carregar noutra página
-[ ] Botão para criar projecto não aparece se não houver workspaces, mas botão de task aparece mesmo quando não há projectos (apesar de ambos os casos não darem para criar objectos, tratamento é inconsistente)
+[x] Botão para criar projecto não aparece se não houver workspaces, mas botão de task aparece mesmo quando não há projectos (apesar de ambos os casos não darem para criar objectos, tratamento é inconsistente)
 [x] Home continua a direccionar para login -- se estiver na página de login, não tenho nada que me dê possibilidade de me registar (só se for pôr url à mão)
-[ ] Para que precisamos de data para projectos? É uma start date? é uma deadline? UI não diz nada
-[ ] Chat como pop-up, acho que a nível de UI não faz muito sentido (temos espaço morto/não funcional atrás e nas bordas e só causa ruído); mas funciona, portanto não é crítico
+[x] Para que precisamos de data para projectos? É uma start date? é uma deadline? UI não diz nada
+[x] Chat como pop-up, acho que a nível de UI não faz muito sentido (temos espaço morto/não funcional atrás e nas bordas e só causa ruído); mas funciona, portanto não é crítico
 [ ] Por norma nestes sistemas as tarefas têm 2 datas, de início, e de fim, mas pode ser opção
-[ ] Failed to upload profile com image preview na mesma
+[x] Failed to upload profile com image preview na mesma
 [x] Upload imagem de perfil (usei *.cpp), mudou imagem, não mostrou erros, depois não salvou
 [x] não faz sentido ser different das imagens muito grandes que dão erro por serem grandes, este seria formato inválido
 [x] Tem de ter opção de apagar imagem de perfil e voltar a default
 [x] reset password sem rate limit (?) -- rate limiting adicionado globalmente (100/hr anon, 1000/hr user)
-[ ] Logo devia redireccionar para Homepage
+[x] Logo devia redireccionar para Homepage
 [ ] Invite code na página do enterprise2 admin deveria ter algum feedback sobre se já foi usado ou não?
 [ ] Paginação era importante
 [ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
@@ -18,15 +18,15 @@
 [x] Privacidade e Termos sem estilo
 [x] E-mail de contacto não existe (Privacy)
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
-[ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
+[x] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
 [x] ainda é necessário rever termos e políticas
 [x] Enterprise view for non-admin -- role change + remove member UI added for admins; non-admins see read-only badges
-[ ] comentários grandes nas tasks saem dos elementos em vez de redimensionar
+[x] comentários grandes nas tasks saem dos elementos em vez de redimensionar
 [ ] chat blocks on leading whitespaces, weird behavior
 [x] comentários tarefas com limite de 10, zero indicação no UI
-[ ] task add user (empty) keeps adding add user boxes
 [x] user isn't part of project but sees all tasks
 [ ] project deveria ter visão a que workspace pertence ? isto e necessário?
+[x] task add user (empty) keeps adding add user boxes
 [x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
 [x] change chat widget chat add to only saved contacts 
 --Fixes--
@@ -35,3 +35,4 @@
 [x] User Page log out breaking
 [x] status online not working
 [ ] User Page breaking if your not an enterprise admin of user
+[ ] Task delete button giving 404 errors if it has comments on it
