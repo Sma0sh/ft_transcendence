@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.limits import PROJECT_NAME_MAX
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -16,6 +17,7 @@ from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
 from webapp.utils.schema_temp import schema_temp_querys
 from webapp.utils.auth import get_app_user
+from webapp.utils.validators import validate_due_date
 from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
 
 # GET /api/projects/?workspace={workspace_id} → list by workspace
@@ -249,6 +251,13 @@ def projectCreate(request):
 
     if not name or not description or not due_date or not workspace_id:
         return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(name.strip()) > PROJECT_NAME_MAX:
+        return Response({"error": f"Project name must be {PROJECT_NAME_MAX} characters or less."}, status=status.HTTP_400_BAD_REQUEST)
+
+    due_err = validate_due_date(due_date)
+    if due_err:
+        return Response({"error": due_err}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         owner = Users.objects.get(auth_user=request.user)

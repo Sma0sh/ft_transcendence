@@ -1,3 +1,16 @@
+/* ── Auto-numbered sections ── */
+.policy-sections {
+  counter-reset: section;
+}
+.policy-section {
+  counter-increment: section;
+}
+.policy-section h2::before {
+  content: counter(section) ". ";
+  font-weight: 600;
+  color: white;
+}
+
 /* ── Page ── */
 .page {
   background-color: #ffffff;

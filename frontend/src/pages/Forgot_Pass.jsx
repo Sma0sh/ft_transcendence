@@ -189,7 +189,7 @@ function ForgotPassword() {
                 onChange={handleChange}
                 required
                 disabled={loading}
-                className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
+                className={`form-field ${inputErrorClass(errors, 'email')}`}
               />
               <FieldError errors={errors} field="email" />
             </div>
@@ -214,7 +214,7 @@ function ForgotPassword() {
                         onChange={handleChange}
                         required
                         disabled={loading}
-                        className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 px-4 py-2.5 rounded-lg text-xl tracking-widest text-center font-mono focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'code')}`}
+                        className={`form-field text-xl tracking-widest text-center font-mono ${inputErrorClass(errors, 'code')}`}
                       />
                       <FieldError errors={errors} field="code" />
 
@@ -244,7 +244,7 @@ function ForgotPassword() {
                   onChange={handleChange}
                   required
                   disabled={loading}
-                  className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
+                  className={`form-field ${inputErrorClass(errors, 'password')}`}
                 />
 
                 <input
@@ -255,7 +255,7 @@ function ForgotPassword() {
                   onChange={handleChange}
                   required
                   disabled={loading}
-                  className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
+                  className={`form-field ${inputErrorClass(errors, 'password')}`}
                 />
                 <FieldError errors={errors} field="password" />
               </div>
