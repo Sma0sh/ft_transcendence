@@ -33,5 +33,5 @@
 [x] Fixed max fetch per page
 [x] Fixed task not showing all tasks
 [x] User Page log out breaking
-[ ] status online not working
+[x] status online not working
 [ ] User Page breaking if your not an enterprise admin of user
