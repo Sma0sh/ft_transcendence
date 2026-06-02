@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
 from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.limits import WORKSPACE_NAME_MAX
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -310,6 +311,9 @@ def workspaceCreate(request):
 
     if not name or not enterprise_id:
         return Response({"error": "Invalid Fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(name.strip()) > WORKSPACE_NAME_MAX:
+        return Response({"error": f"Workspace name must be {WORKSPACE_NAME_MAX} characters or less."}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         owner = Users.objects.get(auth_user=request.user)
