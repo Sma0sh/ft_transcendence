@@ -178,7 +178,7 @@ const handleVerify2FA = async (e) => {
             value={formData.email}
             onChange={handleChange}
             required
-            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'email')}`}
+            className={`form-field ${inputErrorClass(errors, 'email')}`}
           />
           <FieldError errors={errors} field="email" />
           </div>
@@ -191,7 +191,7 @@ const handleVerify2FA = async (e) => {
             value={formData.password}
             onChange={handleChange}
             required
-            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'password')}`}
+            className={`form-field ${inputErrorClass(errors, 'password')}`}
           />
           <FieldError errors={errors} field="password" />
           </div>
@@ -236,7 +236,7 @@ const handleVerify2FA = async (e) => {
             value={verificationCode}
             onChange={(e) => setVerificationCode(e.target.value)}
             maxLength={6}
-            className="bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm text-center tracking-widest font-mono focus:outline-none focus:border-white/30 transition-colors"
+            className="form-field text-center tracking-widest font-mono"
           />
           <Button type="submit" className="w-full">
             {loading ? 'Verifying...' : 'Verify Code'}

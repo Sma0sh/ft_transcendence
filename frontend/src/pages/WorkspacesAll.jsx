@@ -162,7 +162,7 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
                         value={formDataAddWorkspace.name}
                         onChange={handleChangeAddWorkspace}
                         required
-                        className={`bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errorsPop, 'name')}`}
+                        className={`form-field ${inputErrorClass(errorsPop, 'name')}`}
                     />
                     <FieldError errors={errorsPop} field="name" />
                     <div className="flex gap-2 mt-2">

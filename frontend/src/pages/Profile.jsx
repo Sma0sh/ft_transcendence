@@ -22,26 +22,24 @@ function Profile({ user, onLogout }){
     useEffect(() => {
         const load = async () => {
             try {
-                let thisUser = await getSelfUserCached()
-                thisUser = Array.isArray(thisUser) ? (thisUser[0] || null) : thisUser
-
-                if (thisUser && !thisUser.contextLists) {
-                    const lists = await getUserContextLists(thisUser.id)
-                    thisUser = { ...thisUser, contextLists: lists }
-                    saveCachedUser(thisUser)
-                    localStorage.setItem('user', JSON.stringify(thisUser))
-                }
-
-                setProfileUser(thisUser)
-                setContextLists(thisUser?.contextLists || {})
+                const res = await fetch("/api/users/me/", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("authToken")}`
+                    }
+                })
+                const thisUser = await res.json()
+                const lists = await getUserContextLists(thisUser.id)
+                const fullUser = { ...thisUser, contextLists: lists }
+                setProfileUser(fullUser)
+                setContextLists(lists)
+                saveCachedUser(fullUser)
+                localStorage.setItem("user", JSON.stringify(fullUser))
             } catch (e) {
-                console.error(e)
-                setError(e.message || 'Failed to load user')
+                setError(e.message)
             } finally {
                 setLoading(false)
             }
         }
-
         load()
     }, [])
 

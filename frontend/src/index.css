@@ -15,3 +15,44 @@ body {
 h1, h2, h3 {
   font-family: 'JetBrains Mono', monospace;
 }
+
+/* ── Shared form field ── */
+@layer components {
+  .form-field {
+    background-color: rgb(255 255 255 / 0.05);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    color: white;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    width: 100%;
+    transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .form-field:focus {
+    outline: none;
+    border-color: rgb(255 255 255 / 0.3);
+  }
+  .form-field::placeholder {
+    color: rgb(107 114 128);
+  }
+}
+
+/* ── Select: custom arrow ── */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+}
+
+/* ── Date input ── */
+input[type="date"].date-empty:not(:focus) {
+  color: transparent;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  color: rgb(107 114 128);
+  cursor: pointer;
+}

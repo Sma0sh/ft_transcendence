@@ -4,14 +4,15 @@
  */
 
 export const LIMITS = {
-  FIRST_NAME_MAX: 50,
-  LAST_NAME_MAX: 50,
+  FIRST_NAME_MAX: 24,
+  LAST_NAME_MAX: 24,
   ENTERPRISE_NAME_MAX: 24,
-  WORKSPACE_NAME_MAX: 255,
-  PROJECT_NAME_MAX: 100,
-  TASK_NAME_MAX: 200,
+  WORKSPACE_NAME_MAX: 50,
+  PROJECT_NAME_MAX: 50,
+  TASK_NAME_MAX: 50,
+  TASK_COMMENT_MAX: 500,
   PASSWORD_MIN: 8,
-  FILE_MAX_MB: 20,
+  PROFILE_PICTURE_MAX_MB: 6,
 }
 
 export const ALLOWED_FILE_TYPES = [
@@ -64,10 +65,25 @@ export function validateName(value, label, maxLength) {
   return null
 }
 
+// Local (not UTC) today as YYYY-MM-DD, suitable for <input type="date"> min and comparisons.
+export function todayISO() {
+  const d = new Date()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
+}
+
+// Blocks due dates on or before yesterday (i.e. earliest allowed is today).
+export function validateDueDate(value, label = 'Due date') {
+  if (!value) return null
+  if (value < todayISO()) return `${label} cannot be in the past`
+  return null
+}
+
 export function validateFileSize(file) {
   if (!file) return 'Please select a file'
-  const maxBytes = LIMITS.FILE_MAX_MB * 1024 * 1024
-  if (file.size > maxBytes) return `File must be under ${LIMITS.FILE_MAX_MB}MB`
+  const maxBytes = LIMITS.PROFILE_PICTURE_MAX_MB * 1024 * 1024
+  if (file.size > maxBytes) return `File must be under ${LIMITS.PROFILE_PICTURE_MAX_MB}MB`
   return null
 }
 
