@@ -1,6 +1,6 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
-
+from django.core.cache import cache
 from webapp.models import Chat, Enterprise_member, Project, Project_member, Users, Workspace_member
 
 
@@ -16,18 +16,50 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4403)
             return
 
+        self.app_user_id = app_user.id
         self.group_name = f"user_{app_user.id}"
         await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.channel_layer.group_add("presence", self.channel_name)
         await self.accept()
+
+        cache.set(f"online_{self.app_user_id}", True, timeout=90)
+
+        await self.channel_layer.group_send("presence", {
+            "type": "presence_status",
+            "payload": {"type": "user_status", "userId": self.app_user_id, "online": True},
+        })
+
+        online_ids = await self._get_online_users()
+        await self.send_json({"type": "connection.ready"})
+        await self.send_json({"type": "online_users", "userIds": online_ids})
+
+        await self.channel_layer.group_send("presence", {
+            "type": "presence_status",
+            "payload": {"type": "user_status", "userId": self.app_user_id, "online": True},
+        })
+
         await self.send_json({"type": "connection.ready"})
 
     async def disconnect(self, close_code):
         if hasattr(self, "group_name"):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
+            await self.channel_layer.group_discard("presence", self.channel_name)
+
+            cache.delete(f"online_{self.app_user_id}")
+
+            await self.channel_layer.group_send("presence", {
+                "type": "presence_status",
+                "payload": {"type": "user_status", "userId": self.app_user_id, "online": False},
+            })
 
     async def receive_json(self, content, **kwargs):
         if content.get("type") == "ping":
+            # Refresh Redis TTL on every ping (client pings every 30s, TTL is 90s)
+            cache.set(f"online_{self.app_user_id}", True, timeout=90)
             await self.send_json({"type": "pong"})
+
+    async def presence_status(self, event):
+        await self.send_json(event["payload"])
 
     async def user_event(self, event):
         await self.send_json(event["payload"])
@@ -38,6 +70,11 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
             return Users.objects.get(auth_user_id=auth_user_id)
         except Users.DoesNotExist:
             return None
+
+    @database_sync_to_async
+    def _get_online_users(self):
+        user_ids = Users.objects.values_list("id", flat=True)
+        return [uid for uid in user_ids if cache.get(f"online_{uid}")]
 
 
 class ProjectTaskConsumer(AsyncJsonWebsocketConsumer):

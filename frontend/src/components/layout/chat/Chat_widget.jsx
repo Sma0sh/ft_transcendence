@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { connectChatSocket } from "../../../services/websocket.service"
+import { connectChatSocket, connectUserSocket } from "../../../services/websocket.service"
 import { IconCloudFog } from '@tabler/icons-react'
 import { getUserById } from "../../../services/api.service"
 import Button from "../btn/Button"
@@ -41,23 +41,6 @@ async function apiFetchFriends() {
     return currentUser?.contextLists?.friends ?? []
 }
 
-function status(last_seen)
-{
-    if (!last_seen)
-        return (
-            <IconCloudFog size={16} className="text-gray-500" />
-    )
-
-    const lastSeen = new Date(last_seen).getTime()
-    const dif = (Date.now() - lastSeen) < 60 * 1000 // 1 mind diff bettwen last time on website and rigth now
-
-    return (
-        <IconCloudFog size={16} className={`${
-                dif ? "text-green-500" : "text-gray-500"
-            }`} />
-    )
-}
-
 function chatDisplayName(chat) {
     if (!chat?.other_user) return `Chat ${chat?.id ?? ''}`
     const { first_name, last_name } = chat.other_user
@@ -81,10 +64,36 @@ function ChatWidget() {
     const currentUserId = useRef(null)
     const socketRef = useRef(null)
     const bottomRef = useRef(null)
+    const [onlineUsers, setOnlineUsers] = useState(new Set())
 
     useEffect(() => {
         const stored = JSON.parse(localStorage.getItem('user') || 'null')
         if (stored?.id) currentUserId.current = stored.id
+    }, [])
+
+    useEffect(() => {
+        let socket = null
+        const t = setTimeout(() => {
+            socket = connectUserSocket({
+            onMessage: (data) => {
+                if (data.type === 'online_users') {
+                setOnlineUsers(new Set(data.userIds))
+                }
+                if (data.type === 'user_status') {
+                setOnlineUsers(prev => {
+                    const next = new Set(prev)
+                    data.online ? next.add(data.userId) : next.delete(data.userId)
+                    return next
+                })
+                }
+            },
+            })
+        }, 0)
+
+        return () => {
+            clearTimeout(t)
+            socket?.close()
+        }
     }, [])
 
     useEffect(() => {
@@ -124,6 +133,14 @@ function ChatWidget() {
         return () => window.removeEventListener('open-chat', handler)
     }, [])
 
+    function status(userId) {
+        console.log("userid", userId)
+        const isOnline = onlineUsers.has(userId)
+        return (
+            <IconCloudFog size={16} className={`${isOnline ? "text-green-500" : "text-gray-500"}`} />
+        )
+    }
+
     const handleOpenPicker = async () => {
         setPicking(true)
         setUsersLoading(true)
@@ -135,7 +152,7 @@ function ChatWidget() {
     const handleSelectUser = async (user) => {
         setPicking(false)
 
-        // If a chat with this friend already exists, just open it
+        // If a chat with this friend already exists, open it
         const existing = chats.find(
             c => c.other_user?.id === user.id
         )
@@ -207,7 +224,7 @@ function ChatWidget() {
                                                 onClick={() => { handleSelectUser(user); setSidebarVisible(false) }}
                                             >
                                                 <span>{userDisplayName(user)}</span>
-                                                {status(user.last_seen)}
+                                                {status(user.id)}
                                             </button>
                                         ))}
                                     </>
@@ -229,7 +246,7 @@ function ChatWidget() {
                                                 }`}
                                             >
                                                 <span>{chatDisplayName(chat)}</span>
-                                                {status(chat.other_user.last_seen)}
+                                                {status(chat.other_user.id)}
                                             </button>
                                         ))}
                                     </>
@@ -256,7 +273,7 @@ function ChatWidget() {
                                         <span className="truncate">
                                             {chatDisplayName(selectedChat)}
                                         </span>
-                                        {status(selectedChat.other_user.last_seen)}
+                                            {status(selectedChat.other_user?.id)}
 
                                     </>
                                     ) : (
@@ -275,7 +292,8 @@ function ChatWidget() {
                         <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-2">
                             {!selectedChat && (
                                 <p className="text-slate-500 text-sm m-auto text-center">
-                                    Press <strong>›</strong> to select a conversation.
+                                    <span className="sm:hidden">Press <strong>›</strong> to select a conversation.</span>
+                                    <span className="hidden sm:inline">Select a conversation.</span>
                                 </p>
                             )}
                             {messages.map((msg, i) => {
