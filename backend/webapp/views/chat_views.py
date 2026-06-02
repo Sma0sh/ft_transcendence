@@ -32,17 +32,15 @@ def chats(request):
 
     other = get_object_or_404(Users, id=other_user_id)
 
-    existing = (
+    chat = (
         Chat.objects
         .filter(members=me)
         .filter(members=other)
-        .annotate(cnt=Count('members'))
-        .filter(cnt=2)
         .first()
     )
 
-    if existing:
-        return Response(ChatSerializer(existing, context={'request': request}).data)
+    if chat:
+        return Response(ChatSerializer(chat, context={'request': request}).data)
 
     chat = Chat.objects.create()
     chat.members.add(me, other)

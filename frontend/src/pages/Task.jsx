@@ -319,7 +319,7 @@ function TaskPage({ user, onLogout }) {
                                     <p className="text-gray-600 text-sm">No comments.</p>
                                 ) : (
                                     commentList.map((c) => (
-                                        <div key={c.id} className="text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                        <div key={c.id} className="text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg break-words">
                                             <span className="font-mono font-bold text-gray-400">{c.user?.first_name} {c.user?.last_name} </span>
                                             {c.comment}
                                         </div>
@@ -444,14 +444,38 @@ function TaskPage({ user, onLogout }) {
                         ))}
                         <Button
                             type="button"
-                            variant="outline"
-                            action={() => setAddSlots((prev) => [...prev, Date.now()])}
+                                variant="outline"
+                                disabled={addSlots.length > 0}
+                                action={() => {
+                                    if (addSlots.length === 0) {
+                                        setAddSlots([Date.now()])
+                                    }
+                                }}
                         >
                             + Add user
                         </Button>
                     </div>
                     <div className="flex gap-2 mt-2">
-                        <Button type="submit" variant="submit">Confirm</Button>
+                        <Button type="submit" variant="submit">
+                            Confirm
+                        </Button>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            action={() => {
+                                setTaskMembers(
+                                    Array.isArray(task?.assigned_to)
+                                        ? [...task.assigned_to]
+                                        : []
+                                )
+                                setShowPopupMangUsers(false)
+                                setAddSlots([])
+                                setManageUsersError('')
+                            }}
+                        >
+                            Cancel
+                        </Button>
                     </div>
                 </form>
             </Popup>
