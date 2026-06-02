@@ -148,7 +148,7 @@ function PostRegister({ setIsSetup }){
                             value={enteData.name}
                             onChange={handleChangeEnterprise}
                             required
-                            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'name')}`}
+                            className={`form-field ${inputErrorClass(errors, 'name')}`}
                         />
                         <FieldError errors={errors} field="name" />
                         
@@ -184,7 +184,7 @@ function PostRegister({ setIsSetup }){
                             value={collData.code}
                             onChange={handleChangeCollaborator}
                             required
-                            className={`w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors ${inputErrorClass(errors, 'code')}`}
+                            className={`form-field ${inputErrorClass(errors, 'code')}`}
                             />
                         <FieldError errors={errors} field="code" />
 

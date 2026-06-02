@@ -2,7 +2,8 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
 import { useState, useEffect, useCallback } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
-import { validateName, LIMITS } from '../utils/validation'
+import { validateName, validateDueDate, todayISO, LIMITS } from '../utils/validation'
+import DateInput from '../components/layout/form/DateInput'
 import { Popup } from '../components/layout/popup/Popup'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
@@ -32,6 +33,7 @@ function TaskPage({ user, onLogout }) {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState("")
     const [submittingComment, setSubmittingComment] = useState(false)
+    const [commentError, setCommentError] = useState('')
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
@@ -77,8 +79,10 @@ function TaskPage({ user, onLogout }) {
 
     const handleAddComment = async (e) => {
         e.preventDefault()
+        const commentErr = validateName(newComment, 'Comment', LIMITS.TASK_COMMENT_MAX)
+        if (commentErr) { setCommentError(commentErr); return }
         setSubmittingComment(true)
-        setError('')
+        setCommentError('')
         try {
             await getSelfUser()
             const response = await fetch('/api/newComment/', {
@@ -91,10 +95,10 @@ function TaskPage({ user, onLogout }) {
                 setNewComment('')
                 await loadComments()
             } else {
-                setError(toErrorMessage(data, 'Failed to add comment'))
+                setCommentError(toErrorMessage(data, 'Failed to add comment'))
             }
         } catch {
-            setError('Network error - is backend running?')
+            setCommentError('Network error - is backend running?')
         } finally {
             setSubmittingComment(false)
         }
@@ -111,6 +115,11 @@ function TaskPage({ user, onLogout }) {
 
         const nameErr = validateName(formDataEditTask.name, 'Task name', LIMITS.TASK_NAME_MAX)
         if (nameErr) { setEditTaskErrors({ name: [nameErr] }); return }
+
+        const dueDateErr = formDataEditTask.dueDate !== task?.due_date
+            ? validateDueDate(formDataEditTask.dueDate)
+            : null
+        if (dueDateErr) { setEditTaskErrors({ general: [dueDateErr] }); return }
 
         try {
             const response = await fetch('/api/taskEdit/', {
@@ -242,8 +251,7 @@ function TaskPage({ user, onLogout }) {
         return () => { if (socket) socket.close() }
     }, [task?.project?.id, taskid, loadTaskData, loadComments])
 
-    const inputClass = "bg-white/5 border border-white/10 text-white placeholder-gray-500 px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
-    const selectClass = "bg-white/5 border border-white/10 text-white px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-white/30 transition-colors w-full"
+    const commentList = Array.isArray(comments) ? comments : (comments?.results || [])
 
     return (
         <AppLayout user={user} onLogout={onLogout}>
@@ -277,13 +285,13 @@ function TaskPage({ user, onLogout }) {
                                 </span>
                             </div>
                             <div className="flex gap-6 text-sm text-gray-400 items-center">
-                                <span>Created: {task.created_at || '-'}</span>
+                                <span>Created: {task.created_at ? String(task.created_at).slice(0, 10) : '-'}</span>
                                 <span>Due: {task.due_date || 'to be defined'}</span>
                                 <span>Status: {task.status || '-'}</span>
                                 <Priority priority={task.priority} />
                             </div>
                             {task.description && (
-                                <p className="text-sm text-gray-400">{task.description}</p>
+                                <p className="text-sm text-gray-400 whitespace-pre-wrap break-words">{task.description}</p>
                             )}
                         </div>
 
@@ -307,13 +315,12 @@ function TaskPage({ user, onLogout }) {
                         <div>
                             <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">Comments</h3>
                             <div className="flex flex-col gap-2 mb-4">
-                                {comments.length === 0 ? (
+                                {commentList.length === 0 ? (
                                     <p className="text-gray-600 text-sm">No comments.</p>
                                 ) : (
-                                    (comments.results || []).map((c) => (
+                                    commentList.map((c) => (
                                         <div key={c.id} className="text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                            <span className="font-medium text-white">{c.user?.first_name} {c.user?.last_name}</span>
-                                            <span className="text-gray-500">: </span>
+                                            <span className="font-mono font-bold text-gray-400">{c.user?.first_name} {c.user?.last_name} </span>
                                             {c.comment}
                                         </div>
                                     ))
@@ -325,8 +332,11 @@ function TaskPage({ user, onLogout }) {
                                     value={newComment}
                                     onChange={(e) => setNewComment(e.target.value)}
                                     rows={3}
-                                    className={`${inputClass} resize-none`}
+                                    className={`form-field resize-none`}
                                 />
+                                {commentError && (
+                                    <p className="text-red-400 text-sm">{commentError}</p>
+                                )}
                                 <div className="flex gap-2">
                                     <Button type="submit" variant="submit" disabled={submittingComment}>
                                     {submittingComment ? 'Adding...' : 'Add Comment'}
@@ -351,7 +361,7 @@ function TaskPage({ user, onLogout }) {
                         placeholder="Name"
                         value={formDataEditTask.name}
                         onChange={handleChangeEditTask}
-                        className={`${inputClass} ${inputErrorClass(editTaskErrors, 'name')}`}
+                        className={`form-field ${inputErrorClass(editTaskErrors, 'name')}`}
                     />
                     <FieldError errors={editTaskErrors} field="name" />
                     <textarea
@@ -360,25 +370,25 @@ function TaskPage({ user, onLogout }) {
                         value={formDataEditTask.description}
                         onChange={handleChangeEditTask}
                         rows={3}
-                        className={`${inputClass} resize-none`}
+                        className={`form-field resize-none`}
                     />
-                    <select name="status" value={formDataEditTask.status} onChange={handleChangeEditTask} className={selectClass}>
+                    <select name="status" value={formDataEditTask.status} onChange={handleChangeEditTask} className="form-field">
                         <option value="todo" className="bg-[#0f1623]">To Do</option>
                         <option value="in_progress" className="bg-[#0f1623]">In Progress</option>
                         <option value="done" className="bg-[#0f1623]">Done</option>
                     </select>
-                    <select name="priority" value={formDataEditTask.priority} onChange={handleChangeEditTask} required className={selectClass}>
+                    <select name="priority" value={formDataEditTask.priority} onChange={handleChangeEditTask} required className="form-field">
                         <option value="0" className="bg-[#0f1623]">Select priority</option>
                         <option value="1" className="bg-[#0f1623]">High</option>
                         <option value="2" className="bg-[#0f1623]">Medium</option>
                         <option value="3" className="bg-[#0f1623]">Low</option>
                     </select>
-                    <input
-                        type="date"
+                    <DateInput
                         name="dueDate"
+                        min={todayISO()}
                         value={formDataEditTask.dueDate}
                         onChange={handleChangeEditTask}
-                        className={selectClass}
+                        className="form-field"
                     />
                     <div className="flex gap-2 mt-2">
                         <Button type="submit" variant="submit">Save</Button>
@@ -410,7 +420,7 @@ function TaskPage({ user, onLogout }) {
                             <div key={slotId}>
                                 <select
                                     autoFocus
-                                    className={selectClass}
+                                    className="form-field"
                                     onChange={(e) => {
                                         const selected = allUsers.find((u) => u.id === parseInt(e.target.value))
                                         if (!selected) return

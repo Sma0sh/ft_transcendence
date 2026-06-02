@@ -3,9 +3,27 @@ Shared validation helpers for backend views.
 Centralises password rules so register and reset stay in sync.
 """
 
+from datetime import date
+
 from webapp.limits import PASSWORD_MIN
 
 SPECIAL_CHARS = "!@#$%^&*()-_+=<>?/.,;:'\"[]{}|\\`~"
+
+
+def validate_due_date(due_date, current=None):
+    """
+    Returns an error string if due_date is missing/malformed or in the past,
+    otherwise None. Earliest allowed date is today. When `current` (the
+    already-stored date) is passed and the value is unchanged, an existing
+    past date is allowed so edits to other fields aren't blocked.
+    """
+    try:
+        parsed = date.fromisoformat(due_date)
+    except (ValueError, TypeError):
+        return "Invalid due date."
+    if parsed < date.today() and parsed != current:
+        return "Due date cannot be in the past."
+    return None
 
 
 def validate_password_complexity(password):

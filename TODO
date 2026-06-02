@@ -15,10 +15,10 @@
 [ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
 [x] Falta link para página de Login em Register e para Register em Login
 [x] Privacidade e Termos sem estilo
-[ ] E-mail de contacto não existe
+[x] E-mail de contacto não existe (Privacy)
 [ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
-[ ] ainda é necessário rever termos e políticas
+[x] ainda é necessário rever termos e políticas
 [x] Enterprise view for non-admin -- role change + remove member UI added for admins; non-admins see read-only badges
 [ ] comentários grandes nas tasks saem dos elementos em vez de redimensionar
 [ ] chat blocks on leading whitespaces, weird behavior
@@ -27,3 +27,7 @@
 [ ] user isn't part of project but sees all tasks
 [ ] project deveria ter visão a que workspace pertence
 [x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
+--Fixes--
+[x] Fixed max fetch per page
+[x] Fixed task not showing all tasks
+[ ] User Page breaking if your not an admin user
