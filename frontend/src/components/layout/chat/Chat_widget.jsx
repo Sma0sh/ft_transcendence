@@ -134,7 +134,6 @@ function ChatWidget() {
     }, [])
 
     function status(userId) {
-        console.log("userid", userId)
         const isOnline = onlineUsers.has(userId)
         return (
             <IconCloudFog size={16} className={`${isOnline ? "text-green-500" : "text-gray-500"}`} />
