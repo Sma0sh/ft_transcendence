@@ -11,7 +11,7 @@ export const LIMITS = {
   PROJECT_NAME_MAX: 100,
   TASK_NAME_MAX: 200,
   PASSWORD_MIN: 8,
-  FILE_MAX_MB: 20,
+  PROFILE_PICTURE_MAX_MB: 6,
 }
 
 export const ALLOWED_FILE_TYPES = [
@@ -66,8 +66,8 @@ export function validateName(value, label, maxLength) {
 
 export function validateFileSize(file) {
   if (!file) return 'Please select a file'
-  const maxBytes = LIMITS.FILE_MAX_MB * 1024 * 1024
-  if (file.size > maxBytes) return `File must be under ${LIMITS.FILE_MAX_MB}MB`
+  const maxBytes = LIMITS.PROFILE_PICTURE_MAX_MB * 1024 * 1024
+  if (file.size > maxBytes) return `File must be under ${LIMITS.PROFILE_PICTURE_MAX_MB}MB`
   return null
 }
 

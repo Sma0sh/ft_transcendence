@@ -14,6 +14,7 @@ function EditProfile({ user, setUser, onLogout }) {
     last_name: '',
   })
 
+  const [removeImage, setRemoveImage] = useState(false)
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -36,10 +37,52 @@ function EditProfile({ user, setUser, onLogout }) {
     })
   }
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0]
-    if (!file) return
+  const handleRemoveImage = () => {
+    setImage(null)
+    setPreview(null)
+    setRemoveImage(true)
+    setErrors(prev => ({
+      ...prev,
+      profile_picture: undefined
+    }))
+  }
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setRemoveImage(false)
+    const newErrors = {}
+    const sizeErr = validateFileSize(file)
+    const typeErr = validateFileType(file)
+
+    if (sizeErr || typeErr) {
+      newErrors.profile_picture = []
+      if (sizeErr) newErrors.profile_picture.push(sizeErr)
+      if (typeErr) newErrors.profile_picture.push(typeErr)
+    }
+
+    console.log({
+      fileSize: file.size,
+      fileType: file.type,
+      sizeErr,
+      typeErr
+    })
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(prev => ({
+        ...prev,
+        ...newErrors
+      }))
+      e.target.value = ''
+      setImage(null)
+      setPreview(user?.profile_picture ?? null)
+      return
+    }
+    setErrors(prev => ({
+      ...prev,
+      profile_picture: undefined
+    }))
+    setRemoveImage(false)
     setImage(file)
     setPreview(URL.createObjectURL(file))
   }
@@ -77,6 +120,10 @@ function EditProfile({ user, setUser, onLogout }) {
         body.append('profile_picture', image)
       }
 
+      if (removeImage) {
+        body.append('remove_profile_picture', 'true')
+      }
+
       const response = await fetch(`/api/users/${user.id}/`, {
         method: "PATCH",
         headers: {
@@ -85,11 +132,21 @@ function EditProfile({ user, setUser, onLogout }) {
         body
       })
 
+      if (response.status === 413) {
+        setErrors({
+          profile_picture: [
+            `Image size must be under 5MB`
+          ]
+        })
+        return
+      }
       const data = await response.json()
 
       if (response.ok) {
         localStorage.setItem('user', JSON.stringify(data))
         setUser(data)
+        console.log("UPDATED USER:", data)
+        setPreview(data.profile_picture + "?t=" + Date.now())
         navigate('/profile')
       } else {
         setErrors(data)
@@ -170,6 +227,15 @@ function EditProfile({ user, setUser, onLogout }) {
             </div>
           </div>
 
+          {preview && (
+            <button
+              type="button"
+              onClick={handleRemoveImage}
+              className="text-sm text-red-400 hover:text-red-300 transition"
+            >
+              Remove photo
+            </button>
+          )}
           <Button type="submit" disabled={loading} variant="submit">{loading ? 'Saving...' : 'Save Changes'}</Button>
 
         </form>

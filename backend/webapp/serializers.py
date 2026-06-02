@@ -47,13 +47,25 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 
 	def update(self, instance, validated_data):
 		request = self.context.get("request")
+
+		remove_picture = request.data.get("remove_profile_picture") == "true"
 		file = request.FILES.get("profile_picture") if request else None
 
-		if file:
-			instance.profile_picture_file = file
-			instance.profile_picture = None 
+		if remove_picture:
+			instance.profile_picture_file = None
+			instance.profile_picture = None
 
-		return super().update(instance, validated_data)
+		elif file:
+			instance.profile_picture_file = file
+			instance.profile_picture = None
+
+		validated_data.pop("profile_picture", None)
+
+		for attr, value in validated_data.items():
+			setattr(instance, attr, value)
+
+		instance.save()
+		return instance
 
 	def to_representation(self, instance):
 		data = super().to_representation(instance)

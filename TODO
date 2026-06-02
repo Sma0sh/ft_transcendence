@@ -6,8 +6,9 @@
 [ ] Chat como pop-up, acho que a nível de UI não faz muito sentido (temos espaço morto/não funcional atrás e nas bordas e só causa ruído); mas funciona, portanto não é crítico
 [ ] Por norma nestes sistemas as tarefas têm 2 datas, de início, e de fim, mas pode ser opção
 [ ] Failed to upload profile com image preview na mesma
-[ ] Upload imagem de perfil (usei *.cpp), mudou imagem, não mostrou erros, depois não salvou -[ ] não faz sentido ser different das imagens muito grandes que dão erro por serem grandes, este seria formato inválido
-[ ] Tem de ter opção de apagar imagem de perfil e voltar a default
+[x] Upload imagem de perfil (usei *.cpp), mudou imagem, não mostrou erros, depois não salvou
+[x] não faz sentido ser different das imagens muito grandes que dão erro por serem grandes, este seria formato inválido
+[x] Tem de ter opção de apagar imagem de perfil e voltar a default
 [x] reset password sem rate limit (?) -- rate limiting adicionado globalmente (100/hr anon, 1000/hr user)
 [ ] Logo devia redireccionar para Homepage
 [ ] Invite code na página do enterprise2 admin deveria ter algum feedback sobre se já foi usado ou não?
