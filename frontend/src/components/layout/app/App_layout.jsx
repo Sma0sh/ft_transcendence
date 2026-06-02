@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import Sidebar from '../sidebar/Sidebar'
 import { APP_NAME } from '../../../config'
+import { useNavigate } from 'react-router-dom'
 
 function AppLayout({ user, onLogout, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const navigate = useNavigate()
 
   return (
     <div className="min-h-screen bg-slate-800 flex flex-col md:flex-row">
@@ -42,7 +44,7 @@ function AppLayout({ user, onLogout, children }) {
             <div className="w-5" />
           )}
           <div className="flex items-center gap-2">
-            <img src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
+            <img onClick={() => navigate('/home')} src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
             <h1 className="text-white font-semibold">{APP_NAME}</h1>
           </div>
           <div className="w-5" />
