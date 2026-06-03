@@ -37,8 +37,12 @@ async function apiStartChat(otherUserId) {
 }
 
 async function apiFetchFriends() {
-    const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
-    return currentUser?.contextLists?.friends ?? []
+    const res = await fetch('/api/users/getFriends/', { headers: authHeader() })
+    if (!res.ok) return []
+    const data = await res.json()
+    const currentId = JSON.parse(localStorage.getItem('user') || 'null')?.id
+    const users = Array.isArray(data) ? data : (data.success ?? data.results ?? [])
+    return users.filter(u => u && u.id !== currentId)
 }
 
 function chatDisplayName(chat) {
@@ -48,7 +52,7 @@ function chatDisplayName(chat) {
 }
 
 function userDisplayName(user) {
-    return `${user.name ?? ''}`.trim() || user.email || `User ${user.id}`
+    return `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.email || `User ${user.id}`
 }
 
 function ChatWidget() {
