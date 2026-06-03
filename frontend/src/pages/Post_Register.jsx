@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
-import { getSelfUser, getAuthHeaders } from '../services/api.service'
+import { getSelfUser, getSelfUserCached, getAuthHeaders } from '../services/api.service'
 import { validateName, LIMITS } from '../utils/validation'
 import Button from "../components/layout/btn/Button"
 import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
@@ -55,7 +55,7 @@ function PostRegister({ setIsSetup }){
             console.log(data)
 
             if (response.ok) {
-                
+
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
                 const updatedUser = {
                     ...user,
@@ -63,6 +63,7 @@ function PostRegister({ setIsSetup }){
                 }
                 localStorage.setItem('user', JSON.stringify(updatedUser))
 
+                await getSelfUserCached(true)
                 setIsSetup(true)
                 navigate('/home')
             } else {
@@ -100,6 +101,7 @@ function PostRegister({ setIsSetup }){
                     isSetup: true
                 }
                 localStorage.setItem('user', JSON.stringify(updatedUser))
+                await getSelfUserCached(true)
                 setIsSetup(true)
                 navigate('/home')
             } else {
