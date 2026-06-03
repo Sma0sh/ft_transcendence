@@ -440,7 +440,7 @@ def userManage(request):
 	try:
 		task = Task.objects.get(id=task_id)
 	except Task.DoesNotExist:
-	return Response({"error": "Task not found."}, status=404)
+		return Response({"error": "Task not found."}, status=404)
 
 	can_manage = (
 		app_user.is_super

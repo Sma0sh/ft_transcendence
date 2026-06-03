@@ -55,6 +55,7 @@ function TaskPage({ user, onLogout }) {
         try {
             const taskData = await getTaskById(taskid)
             const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
+            normalizedTask.created_at = normalizedTask.created_at.split('T')[0]
             setTask(normalizedTask)
             setTaskMember(normalizedTask?.assigned_to)
             setFormDataEditTask({
