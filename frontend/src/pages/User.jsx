@@ -70,10 +70,11 @@ function UserPage({ users, onLogout }) {
                     prRes.ok ? prRes.json() : [],
                 ])
 
-                const otherUserWorkspaceIds = userData.workspaces.map(getIdFromUrl);
-                const otherUserProjectIds = userData.projects.map(getIdFromUrl);
-                const meWorkspaceIds = me.workspaces.map(getIdFromUrl);
-                const meProjectIds = me.projects.map(getIdFromUrl);
+                const otherUserWorkspaceIds = (userData?.workspaces ?? []).map(getIdFromUrl)
+                const otherUserProjectIds = (userData?.projects ?? []).map(getIdFromUrl)
+
+                const meWorkspaceIds = (me?.workspaces ?? []).map(getIdFromUrl)
+                const meProjectIds = (me?.projects ?? []).map(getIdFromUrl)
 
                 const sharedWorkspaces = wsData.filter((ws) =>
                     ws.workspace_members?.some((memberUrl) =>
@@ -99,7 +100,7 @@ function UserPage({ users, onLogout }) {
                 setUserProjects(sharedProjects)
 
                 const tasksPerProject = await Promise.all(
-                    sharedProjects.map((p) => getProjectTasksByProjectID(p.id))
+                    (sharedProjects ?? []).map(p => getProjectTasksByProjectID(p.id))
                 )
 
                 const allTasks = tasksPerProject.flat()
@@ -261,7 +262,10 @@ function UserPage({ users, onLogout }) {
                                     <div className="flex flex-col gap-1">
                                         {items.length === 0 ? (
                                             <p className="text-gray-500 text-sm italic">
-                                                You and {user?.first_name ?? 'this user'} have no {label.toLowerCase()} in common
+                                                {label === "Tasks"
+                                                    ? `No tasks to be displayed`
+                                                    : `You and ${user?.first_name ?? "this user"} have no ${label} in common`
+                                                }
                                             </p>
                                         ) : (
                                             items.map((obj) => (
