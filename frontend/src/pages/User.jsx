@@ -34,6 +34,7 @@ function UserPage({ users, onLogout }) {
         const loadUser = async () => {
             try {
                 const userData = await getUserById(userid)
+                console.log(userData)
                 setUser(userData)
                 const me = await getSelfUser()
                 if (me.id == userid)
