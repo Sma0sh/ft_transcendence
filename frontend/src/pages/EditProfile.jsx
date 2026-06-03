@@ -153,22 +153,20 @@ function EditProfile({ user, setUser, onLogout }) {
   return (
     <AppLayout user={user} onLogout={onLogout}>
       <div className="flex flex-col gap-8 max-w-auto">
-
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold text-slate-100">Edit Profile</h1>
-          <div className="flex gap-3">
-            <Button type="submit" form="edit-profile-form" variant="submit" disabled={loading} className="w-24">{loading ? 'Saving...' : 'Save'}</Button>
-            <LinkButton href="/profile" variant="outline" className="w-24 text-center">Cancel</LinkButton>
-          </div>
-        </div>
-
-        {errors.general && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
-            {Array.isArray(errors.general) ? errors.general.join('. ') : errors.general}
-          </div>
-        )}
-
         <form id="edit-profile-form" onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col gap-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-semibold text-slate-100">Edit Profile</h1>
+            <div className="flex gap-3">
+              <Button type="submit" form="edit-profile-form" variant="submit" disabled={loading} className="w-24">{loading ? 'Saving...' : 'Save'}</Button>
+              <LinkButton href="/profile" variant="outline" className="w-24 text-center">Cancel</LinkButton>
+            </div>
+          </div>
+
+          {errors.general && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg">
+              {Array.isArray(errors.general) ? errors.general.join('. ') : errors.general}
+            </div>
+          )}
 
           <div className="flex flex-col items-center gap-2">
             <div className="relative group">
