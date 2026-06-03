@@ -33,8 +33,8 @@ function Sidebar({ user, onLogout, onClose}) {
 
       <div className="flex items-center justify-between px-2 mb-8">
         <div className="relative flex items-center">
-          <img onClick={() => navigate('/home')} src="/taskcast-logo.svg" alt="logo" className="absolute -left-3 top-1/2 -translate-y-1/2 w-[50px] h-[50px] opacity-60 brightness-0 invert cursor-pointer\" />
-          <h1 onClick={() => navigate('/home')} className="text-white font-semibold text-xl ml-10">{APP_NAME}</h1>
+          <img onClick={() => navigate('/')} src="/taskcast-logo.svg" alt="logo" className="absolute -left-3 top-1/2 -translate-y-1/2 w-[50px] h-[50px] opacity-60 brightness-0 invert cursor-pointer" />
+          <h1 onClick={() => navigate('/')} className="text-white font-semibold text-xl ml-10">{APP_NAME}</h1>
         </div>
         <button
           onClick={onClose}
