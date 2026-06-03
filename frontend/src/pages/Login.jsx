@@ -136,7 +136,8 @@ const handleVerify2FA = async (e) => {
   const handleGoogleLogin = async (tokenResponse) => {
     try {
       const data = await googleLoginService(tokenResponse.access_token)
-      setUser(data.user)
+      const sessionUser = JSON.parse(localStorage.getItem('user') || 'null') || data.user
+      setUser(sessionUser)
       setIsAuthenticated(true)
       setIsSetup(data.is_seted)
       navigate(data.is_seted ? '/home' : '/post_register')
