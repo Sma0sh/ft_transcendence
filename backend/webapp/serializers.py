@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from webapp.models import Workspace, Users, Project, Project_member, Task, Workspace_member, Enterprise, Enterprise_member, Task_Comments, WorkspaceFile, TaskFile, Chat, Message
-from webapp.limits import PROFILE_PICTURE_MAX_MB
+from webapp.limits import PROFILE_PICTURE_MAX_MB, FILE_MAX_MB
 from django.contrib.auth import get_user_model
 
 class UsersSerializer(serializers.HyperlinkedModelSerializer):
@@ -204,10 +204,9 @@ class WorkspaceFileSerializer(serializers.ModelSerializer):
         ]
 
     def validate_file(self, value):
-        max_size = 20 * 1024 * 1024
-        if value.size > max_size:
+        if value.size > FILE_MAX_MB * 1024 * 1024:
             raise serializers.ValidationError(
-                "File size must be under 20MB."
+                f"File size must be under {FILE_MAX_MB}MB."
             )
 
         allowed_types = [
@@ -356,10 +355,9 @@ class TaskFileSerializer(serializers.ModelSerializer):
         ]
 
     def validate_file(self, value):
-        max_size = 20 * 1024 * 1024
-        if value.size > max_size:
+        if value.size > FILE_MAX_MB * 1024 * 1024:
             raise serializers.ValidationError(
-                "File size must be under 20MB."
+                f"File size must be under {FILE_MAX_MB}MB."
             )
 
         allowed_types = [

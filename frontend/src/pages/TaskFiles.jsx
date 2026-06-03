@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
-import { validateFileSize, validateFileType, ALLOWED_FILE_EXTENSIONS } from '../utils/validation'
+import { validateFileSize, validateFileType, ALLOWED_FILE_EXTENSIONS, LIMITS } from '../utils/validation'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
 import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
@@ -60,6 +60,10 @@ function TaskFilesPage({ user, onLogout }) {
                 headers: getAuthHeaders(true),
                 body: formData,
             })
+            if (response.status === 413) {
+                setErrors({ file: [`File must be under ${LIMITS.FILE_MAX_MB}MB`] })
+                return
+            }
             const data = await response.json()
             if (response.ok) {
                 setSelectedFile(null)
