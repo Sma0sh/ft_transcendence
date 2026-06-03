@@ -1,38 +1,46 @@
-[x] Substituir todos Ol'7 por TaskCast
-[x] Página Enterprise para enterprise admin só carrega depois de carregar noutra página
+[ ] mudar nome "saved contacts" para "connections" / "connect" e "disconnect"
+[ ] "No tasks to display."
+[ ] Página Enterprise tem flickering ao carregar
+[ ] possibility to have unassigned tasks
+[ ] delete editor member (adopt admin as owner of workspaces/projects created by editor)
+
+[ ] Invite code na página de admin deveria ter algum feedback sobre se já foi usado
+[ ] Paginação era importante
+[ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
+[ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
+[ ] chat blocks on leading whitespaces, weird behavior
+[ ] project deveria ter visão a que workspace pertence ? isto e necessário?
+
+[ ] Task delete button giving 404 errors if it has comments on it
+[ ] Apagar task quando tens comentarios
+[ ] Limpar objecto removido de todas as dependencias
+[ ] Estando na task, remover user da org
+
+FIXED
+[x] User Page breaking if your not an enterprise admin of user
 [x] Botão para criar projecto não aparece se não houver workspaces, mas botão de task aparece mesmo quando não há projectos (apesar de ambos os casos não darem para criar objectos, tratamento é inconsistente)
 [x] Home continua a direccionar para login -- se estiver na página de login, não tenho nada que me dê possibilidade de me registar (só se for pôr url à mão)
 [x] Para que precisamos de data para projectos? É uma start date? é uma deadline? UI não diz nada
-[x] Chat como pop-up, acho que a nível de UI não faz muito sentido (temos espaço morto/não funcional atrás e nas bordas e só causa ruído); mas funciona, portanto não é crítico
-[ ] Por norma nestes sistemas as tarefas têm 2 datas, de início, e de fim, mas pode ser opção
+[x] Chat como pop-up, acho que a nível de UI não faz muito sentido (temos espaço morto/não funcional atrás e nas bordas e só causa ruído) -- mas funciona, portanto não é crítico
 [x] Failed to upload profile com image preview na mesma
 [x] Upload imagem de perfil (usei *.cpp), mudou imagem, não mostrou erros, depois não salvou
 [x] não faz sentido ser different das imagens muito grandes que dão erro por serem grandes, este seria formato inválido
 [x] Tem de ter opção de apagar imagem de perfil e voltar a default
 [x] reset password sem rate limit (?) -- rate limiting adicionado globalmente (100/hr anon, 1000/hr user)
 [x] Logo devia redireccionar para Homepage
-[ ] Invite code na página do enterprise2 admin deveria ter algum feedback sobre se já foi usado ou não?
-[ ] Paginação era importante
-[ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
 [x] Falta link para página de Login em Register e para Register em Login
 [x] Privacidade e Termos sem estilo
 [x] E-mail de contacto não existe (Privacy)
-[ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [x] cliquei em criar novas conversas e tenho 3 conversas c/ o mesmo user
 [x] ainda é necessário rever termos e políticas
-[x] Enterprise view for non-admin -- role change + remove member UI added for admins; non-admins see read-only badges
+[x] Enterprise view for non-admin -- role change + remove member UI added for admins -- non-admins see read-only badges
 [x] comentários grandes nas tasks saem dos elementos em vez de redimensionar
-[ ] chat blocks on leading whitespaces, weird behavior
 [x] comentários tarefas com limite de 10, zero indicação no UI
-[x] user isn't part of project but sees all tasks
-[ ] project deveria ter visão a que workspace pertence ? isto e necessário?
+[x] user is not part of project but sees all tasks
 [x] task add user (empty) keeps adding add user boxes
 [x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
 [x] change chat widget chat add to only saved contacts 
---Fixes--
 [x] Fixed max fetch per page
 [x] Fixed task not showing all tasks
 [x] User Page log out breaking
 [x] status online not working
-[x] User Page breaking if your not an enterprise admin of user
-[ ] Task delete button giving 404 errors if it has comments on it
