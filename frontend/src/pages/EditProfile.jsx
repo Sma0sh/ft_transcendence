@@ -52,7 +52,7 @@ function EditProfile({ user, setUser, onLogout }) {
     if (!file) return
     setRemoveImage(false)
     const newErrors = {}
-    const sizeErr = validateFileSize(file)
+    const sizeErr = validateFileSize(file, LIMITS.PROFILE_PICTURE_MAX_MB)
     const typeErr = validateFileType(file)
 
     if (sizeErr || typeErr) {
@@ -60,13 +60,6 @@ function EditProfile({ user, setUser, onLogout }) {
       if (sizeErr) newErrors.profile_picture.push(sizeErr)
       if (typeErr) newErrors.profile_picture.push(typeErr)
     }
-
-    console.log({
-      fileSize: file.size,
-      fileType: file.type,
-      sizeErr,
-      typeErr
-    })
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(prev => ({
@@ -98,7 +91,7 @@ function EditProfile({ user, setUser, onLogout }) {
     const lnErr = validateName(formData.last_name, 'Last name', LIMITS.LAST_NAME_MAX)
     if (lnErr) validationErrors.last_name = [lnErr]
     if (image) {
-      const sizeErr = validateFileSize(image)
+      const sizeErr = validateFileSize(image, LIMITS.PROFILE_PICTURE_MAX_MB)
       if (sizeErr) validationErrors.profile_picture = [sizeErr]
       const typeErr = validateFileType(image)
       if (typeErr) validationErrors.profile_picture = [typeErr]
@@ -135,7 +128,7 @@ function EditProfile({ user, setUser, onLogout }) {
       if (response.status === 413) {
         setErrors({
           profile_picture: [
-            `Image size must be under 5MB`
+            `Image size must be under ${LIMITS.PROFILE_PICTURE_MAX_MB}MB`
           ]
         })
         return
@@ -145,8 +138,7 @@ function EditProfile({ user, setUser, onLogout }) {
       if (response.ok) {
         localStorage.setItem('user', JSON.stringify(data))
         setUser(data)
-        console.log("UPDATED USER:", data)
-        setPreview(data.profile_picture + "?t=" + Date.now())
+        setPreview(data.profile_picture ? data.profile_picture + "?t=" + Date.now() : null)
         navigate('/profile')
       } else {
         setErrors(data)
@@ -164,7 +156,10 @@ function EditProfile({ user, setUser, onLogout }) {
 
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-slate-100">Edit Profile</h1>
-          <LinkButton href="/profile" variant="outline">Cancel</LinkButton>
+          <div className="flex gap-3">
+            <Button type="submit" form="edit-profile-form" variant="submit" disabled={loading} className="w-24">{loading ? 'Saving...' : 'Save'}</Button>
+            <LinkButton href="/profile" variant="outline" className="w-24 text-center">Cancel</LinkButton>
+          </div>
         </div>
 
         {errors.general && (
@@ -173,25 +168,34 @@ function EditProfile({ user, setUser, onLogout }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col gap-6">
+        <form id="edit-profile-form" onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col gap-6">
 
-          <div className="flex flex-col items-center gap-3">
-
+          <div className="flex flex-col items-center gap-2">
+            <div className="relative group">
               <img
                 src={preview || "https://static.vecteezy.com/system/resources/thumbnails/003/337/584/small/default-avatar-photo-placeholder-profile-icon-vector.jpg"}
                 alt="Profile"
                 className={`w-24 h-24 rounded-full object-cover border-2 ${errors.profile_picture ? 'border-red-500/60' : 'border-slate-700'}`}
               />
-
-            <label className="cursor-pointer text-sm text-slate-400 hover:text-slate-200 transition-colors">
-              Change photo
-              <input
-                type="file"
-                accept="image/png, image/jpeg"
-                onChange={handleImageChange}
-                className={`hidden ${inputErrorClass(errors, 'profile_picture')}`}
-              />
-            </label>
+              <label className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
+                <span className="text-white text-sm">Change</span>
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {preview && (
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                className="text-sm text-slate-500 hover:text-red-400 transition-colors"
+              >
+                Remove photo
+              </button>
+            )}
             <FieldError errors={errors} field="profile_picture" />
           </div>
 
@@ -227,16 +231,6 @@ function EditProfile({ user, setUser, onLogout }) {
             </div>
           </div>
 
-          {preview && (
-            <button
-              type="button"
-              onClick={handleRemoveImage}
-              className="text-sm text-red-400 hover:text-red-300 transition"
-            >
-              Remove photo
-            </button>
-          )}
-          <Button type="submit" disabled={loading} variant="submit">{loading ? 'Saving...' : 'Save Changes'}</Button>
 
         </form>
       </div>

@@ -44,7 +44,7 @@ function AppLayout({ user, onLogout, children }) {
             <div className="w-5" />
           )}
           <div className="flex items-center gap-2">
-            <img onClick={() => navigate('/home')} src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
+            <img onClick={() => navigate('/')} src="/taskcast-logo.svg" alt="logo" className="w-5 h-5 brightness-0 invert" />
             <h1 className="text-white font-semibold">{APP_NAME}</h1>
           </div>
           <div className="w-5" />

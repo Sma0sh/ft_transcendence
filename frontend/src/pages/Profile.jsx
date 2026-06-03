@@ -27,6 +27,7 @@ function Profile({ user, onLogout }){
                         Authorization: `Bearer ${localStorage.getItem("authToken")}`
                     }
                 })
+                if (!res.ok) throw new Error('Failed to load profile')
                 const thisUser = await res.json()
                 const lists = await getUserContextLists(thisUser.id)
                 const fullUser = { ...thisUser, contextLists: lists }
@@ -35,7 +36,7 @@ function Profile({ user, onLogout }){
                 saveCachedUser(fullUser)
                 localStorage.setItem("user", JSON.stringify(fullUser))
             } catch (e) {
-                setError(e.message)
+                setError(e.message || 'Failed to load user')
             } finally {
                 setLoading(false)
             }

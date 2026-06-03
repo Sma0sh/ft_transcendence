@@ -12,7 +12,8 @@ export const LIMITS = {
   TASK_NAME_MAX: 50,
   TASK_COMMENT_MAX: 500,
   PASSWORD_MIN: 8,
-  PROFILE_PICTURE_MAX_MB: 6,
+  FILE_MAX_MB: 20,
+  PROFILE_PICTURE_MAX_MB: 5,
 }
 
 export const ALLOWED_FILE_TYPES = [
@@ -80,10 +81,10 @@ export function validateDueDate(value, label = 'Due date') {
   return null
 }
 
-export function validateFileSize(file) {
+export function validateFileSize(file, maxMB = LIMITS.FILE_MAX_MB) {
   if (!file) return 'Please select a file'
-  const maxBytes = LIMITS.PROFILE_PICTURE_MAX_MB * 1024 * 1024
-  if (file.size > maxBytes) return `File must be under ${LIMITS.PROFILE_PICTURE_MAX_MB}MB`
+  const maxBytes = maxMB * 1024 * 1024
+  if (file.size > maxBytes) return `File must be under ${maxMB}MB`
   return null
 }
 
