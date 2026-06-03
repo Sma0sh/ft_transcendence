@@ -1,11 +1,11 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { getUserById, getValueFromLink, getAuthHeaders, getSelfUserCached, getFriends, getSelfUser} from '../services/api.service'
+import { getUserById, getAuthHeaders, getSelfUserCached, getFriends, getSelfUser, getProjectTasksByProjectID} from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
 import Button from '../components/layout/btn/Button'
+import Priority from '../components/layout/priority/Priority'
 
 function UserPage({ users, onLogout }) {
-
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
@@ -21,6 +21,7 @@ function UserPage({ users, onLogout }) {
         }
         return fallback
     }
+
     const navigate = useNavigate()
     const [user, setUser] = useState(null)
     const [userWorkspaces, setUserWorkspaces] = useState([])
@@ -30,27 +31,83 @@ function UserPage({ users, onLogout }) {
     const [error, setError] = useState('')
     const {userid} = useParams()
 
+    const getIdFromUrl = (value) => {
+        if (typeof value === "string") {
+            return value.split("/").filter(Boolean).pop();
+        }
+
+        if (typeof value === "number") {
+            return String(value);
+        }
+
+        if (value && typeof value === "object") {
+            return String(value.id ?? value.user ?? "");
+        }
+
+        return null;
+    }
+
     useEffect(() => {
         const loadUser = async () => {
             try {
                 const userData = await getUserById(userid)
-                console.log(userData)
+
                 setUser(userData)
                 const me = await getSelfUser()
+                    
                 if (me.id == userid)
                     navigate('/profile', { replace: true })
-                const workspaceLinks = Array.isArray(userData?.workspaces) ? userData.workspaces : []
-                const projectLinks = Array.isArray(userData?.projects) ? userData.projects : []
-                const taskLinks = Array.isArray(userData?.tasks) ? userData.tasks : []
-                const [resolvedWorkspaces, resolvedProjects, resolvedTasks] = await Promise.all([
-                    Promise.all(workspaceLinks.map((link) => getValueFromLink(link))),
-                    Promise.all(projectLinks.map((link) => getValueFromLink(link))),
-                    Promise.all(taskLinks.map((link) => getValueFromLink(link))),
+
+                const headers = getAuthHeaders();
+
+                const [wsRes, prRes] = await Promise.all([
+                    fetch(`/api/workspaces/?user=${me.id}`, { headers }),
+                    fetch(`/api/projects/?user=${me.id}`, { headers }),
                 ])
 
-                setUserWorkspaces(resolvedWorkspaces)
-                setUserProjects(resolvedProjects)
-                setUserTasks(resolvedTasks)
+                const [wsData, prData] = await Promise.all([
+                    wsRes.ok ? wsRes.json() : [],
+                    prRes.ok ? prRes.json() : [],
+                ])
+
+                const otherUserWorkspaceIds = userData.workspaces.map(getIdFromUrl);
+                const otherUserProjectIds = userData.projects.map(getIdFromUrl);
+                const meWorkspaceIds = me.workspaces.map(getIdFromUrl);
+                const meProjectIds = me.projects.map(getIdFromUrl);
+
+                const sharedWorkspaces = wsData.filter((ws) =>
+                    ws.workspace_members?.some((memberUrl) =>
+                        meWorkspaceIds.includes(getIdFromUrl(memberUrl))
+                    )
+                    &&
+                    ws.workspace_members?.some((memberUrl) =>
+                        otherUserWorkspaceIds.includes(getIdFromUrl(memberUrl))
+                    )
+                )
+
+                const sharedProjects = prData.filter((pr) =>
+                    pr.project_members?.some((memberUrl) =>
+                        meProjectIds.includes(getIdFromUrl(memberUrl))
+                    )
+                    &&
+                    pr.project_members?.some((memberUrl) =>
+                        otherUserProjectIds.includes(getIdFromUrl(memberUrl))
+                    )
+                )
+
+                setUserWorkspaces(sharedWorkspaces)
+                setUserProjects(sharedProjects)
+
+                const tasksPerProject = await Promise.all(
+                    sharedProjects.map((p) => getProjectTasksByProjectID(p.id))
+                )
+
+                const allTasks = tasksPerProject.flat()
+                const projectTasks = Array.from(
+                    new Map(allTasks.map((task) => [task.id, task])).values()
+                )
+
+                setUserTasks(projectTasks)
 
             } catch (err) {
                 setError(err.message || 'Failed to load User')
@@ -135,7 +192,31 @@ function UserPage({ users, onLogout }) {
         }
     }
 
-  return (
+    const sections = [
+        {
+            label: 'Workspaces',
+            items: userWorkspaces,
+            getId:   (obj) => obj?.id,
+            getName: (obj) => obj?.name ?? '-',
+            getPath: (obj) => `/workspaces/${obj?.id}`,
+        },
+        {
+            label: 'Projects',
+            items: userProjects,
+            getId:   (obj) => obj?.id,
+            getName: (obj) => obj?.name ?? '-',
+            getPath: (obj) => `/projects/${obj?.id}`,
+        },
+        {
+            label: 'Tasks',
+            items: userTasks,
+            getId:   (obj) => obj?.id,
+            getName: (obj) => obj?.name ?? '-',
+            getPath: (obj) => `/tasks/${obj?.id}`,
+        },
+    ]
+
+    return (
     <AppLayout user={user} onLogout={onLogout}>
         <div className="flex flex-col gap-8 max-w-auto">
             
@@ -172,62 +253,31 @@ function UserPage({ users, onLogout }) {
                                 <p className="text-gray-500 text-sm">{user?.email || '-'}</p>
                             </div>
                         </div>
-                        {[
-                            {
-                                label: 'Workspaces',
-                                items: userWorkspaces,
-                                render: (obj) => ({
-                                    id: obj?.workspace?.id,
-                                    name: obj?.workspace?.name || '-',
-                                    path: `/workspaces/${obj?.workspace?.id}`
-                                })
-                            },
-                            {
-                                label: 'Projects',
-                                items: userProjects,
-                                render: (obj) => ({
-                                    id: obj?.project?.id ?? obj?.id,
-                                    name: obj?.project?.name ?? obj?.name ?? '-',
-                                    path: `/projects/${obj?.project?.id ?? obj?.id}`,
-                                })
-                            },
-                            {
-                                label: 'Tasks',
-                                items: userTasks,
-                                render: (obj) => ({
-                                    id: obj?.task?.id ?? obj?.id,
-                                    name: obj?.task?.name ?? obj?.name ?? '-',
-                                    path: `/tasks/${obj?.task?.id ?? obj?.id}`,
-                                    priority: obj?.task?.priority ?? obj?.priority
-                                })
-                            },
-                        ].map((section) => (
-                            <div key={section.label}>
-
-                                <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">
-                                    {section.label}
-                                </h3>
-
-                                <div className="flex flex-col gap-1">
-                                    {section.items.length === 0 ? (
-                                        <p className="text-gray-600 text-sm">None</p>
-                                    ) : (
-                                        section.items.map((obj) => {
-                                        const item = section.render(obj)
-                                        return (
-                                            <Link
-                                                key={item.id}
-                                                to={item.path}
-                                                className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
-                                            >
-                                                <span>{item.name}</span>
-                                            </Link>
-                                        )
-                                        })
-                                    )}
+                        {sections.map(({ label, items, getId, getName, getPath }) => (
+                                <div key={label}>
+                                    <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">
+                                        {label}
+                                    </h3>
+                                    <div className="flex flex-col gap-1">
+                                        {items.length === 0 ? (
+                                            <p className="text-gray-500 text-sm italic">
+                                                You and {user?.first_name ?? 'this user'} have no {label.toLowerCase()} in common
+                                            </p>
+                                        ) : (
+                                            items.map((obj) => (
+                                                <Link
+                                                    key={getId(obj)}
+                                                    to={getPath(obj)}
+                                                    className="flex items-center justify-between text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg transition-colors"
+                                                >
+                                                    <span>{getName(obj)}</span>
+                                                    {label === "Tasks" && <Priority priority={obj.priority} />}
+                                                </Link>
+                                            ))
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
                     </div>
                 )
             )}
