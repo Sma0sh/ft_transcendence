@@ -130,13 +130,11 @@ export const getValueFromLink = async (link) => {
     })
 
     if (!response.ok)
-      throw new Error(`Request failed: ${response.status}`)
+      return null 
 
-    const data = await response.json()
-    return data
+    return await response.json()
   } catch (error){
-    console.error('Failed to fetch data:', error)
-    throw error
+    return null
   }
 }
 

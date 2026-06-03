@@ -12,7 +12,7 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 		fields = ["id", "enterprise", "is_super", 
 				"first_name", "last_name", "email", 
 				"workspace_owner", "workspaces", 'projects', 
-				"projects_owned", "tasks", "created_tasks", "profile_picture", "friends", "last_seen"]
+				"projects_owned", "tasks", "created_tasks", "profile_picture", "friends"]
 
 	def validate(self, attrs):
 		request = self.context.get("request")
@@ -91,7 +91,6 @@ class UsersSerializer(serializers.HyperlinkedModelSerializer):
 			'email': data.get('email'),
 			'workspaces': data.get('workspaces'),
 			'profile_picture': data.get('profile_picture'),
-			'last_seen': data.get('last_seen'),
 		}
 		if context.get('workspace_member') or context.get('project_member'):
 			requester_id = context.get('requester_user_id')
@@ -426,7 +425,7 @@ class ChatSerializer(serializers.ModelSerializer):
             me = Users.objects.get(auth_user=request.user)
             other = obj.members.exclude(id=me.id).first()
             if other:
-                return {'id': other.id, 'first_name': other.first_name, 'last_name': other.last_name, 'last_seen': other.last_seen}
+                return {'id': other.id, 'first_name': other.first_name, 'last_name': other.last_name}
         except Users.DoesNotExist:
             pass
         return None
