@@ -140,7 +140,7 @@ class WorkspaceFileViewSet(viewsets.ModelViewSet):
         uploaded_file = self.request.FILES.get('file')
 
         serializer.save(
-            workspace=workspace,   # 🔥 THIS IS MISSING IN YOUR CODE
+            workspace=workspace,
             uploaded_by=app_user,
             original_name=uploaded_file.name
         )
