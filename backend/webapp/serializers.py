@@ -291,7 +291,7 @@ class TaskSerializer(serializers.HyperlinkedModelSerializer):
 	assigned_to_ids = serializers.PrimaryKeyRelatedField(
 		queryset=Users.objects.all(),
 		source='assigned_to',
-		many=True,
+		many=False,
 		write_only=True,
 		required=False,
 	)

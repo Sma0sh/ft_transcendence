@@ -22,15 +22,28 @@ from webapp.utils.validators import validate_due_date
 from webapp.limits import TASK_NAME_MAX, TASK_COMMENT_MAX
 from rest_framework.parsers import MultiPartParser, FormParser
 
-# GET /api/tasks/?project={project_id} → list by project
-# POST /api/tasks/
-# GET /api/tasks/{id}/
-# PUT /api/tasks/{id}/ (status, assignees, etc.)
-# DELETE /api/tasks/{id}/
+def task_has_assignee(task, app_user):
+    rel = getattr(task, "assigned_to", None)
+    if rel is None:
+        return False
+    if hasattr(rel, "filter"):
+        return rel.filter(id=app_user.id).exists()
+    return getattr(task, "assigned_to_id", None) == app_user.id
+
+def set_task_assignee(task, app_user_or_none):
+    rel = getattr(task, "assigned_to", None)
+    if rel is None:
+        return
+    if hasattr(rel, "set"):
+        if app_user_or_none:
+            rel.set([app_user_or_none])
+        else:
+            rel.clear()
+        return
+    task.assigned_to = app_user_or_none
+    task.save(update_fields=["assigned_to"])
 
 class CanManageTasks(BasePermission):
-	def has_permission(self, request, view):
-		return bool(request.user and request.user.is_authenticated)
 	def has_object_permission(self, request, view, obj):
 		if request.method in SAFE_METHODS:
 			return True
@@ -72,8 +85,7 @@ class CanManageTaskComments(BasePermission):
 			app_user = get_app_user(request)
 		except Users.DoesNotExist:
 			return False
-
-		task_obj = obj.task  # <-- key difference
+		task_obj = obj.task
 
 		if app_user.is_super or \
 		   task_obj.assigned_to.filter(id=app_user.id).exists() or \
@@ -117,7 +129,6 @@ class IsTaskMember(BasePermission):
                     Q(created_by=app_user)
                     | Q(assigned_to=app_user)
                     | Q(project__project_members__user=app_user)
-                    | Q(project__workspace__workspace_members__user=app_user)
                 ).exists()
             )
         return True
@@ -129,15 +140,15 @@ class IsTaskMember(BasePermission):
             return False
         return (
             obj.task.created_by == app_user
-            or obj.task.assigned_to.filter(id=app_user.id).exists()
+            or task_has_assignee(obj.task, app_user)
             or Project_member.objects.filter(
                 user=app_user,
                 project=obj.task.project
             ).exists()
-            or Workspace_member.objects.filter(
-                user=app_user,
-                workspace=obj.task.project.workspace
-            ).exists()
+            # or Workspace_member.objects.filter(
+            #     user=app_user,
+            #     workspace=obj.task.project.workspace
+            # ).exists()
         )
 
 class TaskFileViewSet(viewsets.ModelViewSet):
@@ -156,8 +167,8 @@ class TaskFileViewSet(viewsets.ModelViewSet):
             Q(created_by=app_user)
             | Q(assigned_to=app_user)
             | Q(project__project_members__user=app_user)
-            | Q(project__workspace__workspace_members__user=app_user)
-            | Q(project__workspace__enterprise__enterprise_members__user=app_user)
+            # | Q(project__workspace__workspace_members__user=app_user)
+            # | Q(project__workspace__enterprise__enterprise_members__user=app_user)
         ).distinct().values_list('id', flat=True)
         qs = TaskFile.objects.filter(
             task_id__in=allowed_tasks
@@ -200,8 +211,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 			Q(created_by=app_user)
 			| Q(assigned_to=app_user)
 			| Q(project__project_members__user=app_user)
-			| Q(project__workspace__workspace_members__user=app_user)
-			| Q(project__workspace__enterprise__enterprise_members__user=app_user)
+			# | Q(project__workspace__workspace_members__user=app_user)
+			# | Q(project__workspace__enterprise__enterprise_members__user=app_user)
 		).distinct()
 			
 	def get_serializer_context(self):
@@ -275,8 +286,8 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 			Q(task__created_by=app_user)
 			| Q(task__assigned_to=app_user)
 			| Q(task__project__project_members__user=app_user)
-			| Q(task__project__workspace__workspace_members__user=app_user)
-			| Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
+			# | Q(task__project__workspace__workspace_members__user=app_user)
+			# | Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
 		).distinct()
 
 	def get_serializer_context(self):
@@ -332,13 +343,13 @@ def taskCreate(request):
 		app_user.is_super
 		or Project_member.objects.filter(user=app_user, project=project).exists()
 		or Workspace_member.objects.filter(user=app_user, workspace=project.workspace).exists()
-		or Enterprise_member.objects.filter(user=app_user, enterprise__enterprise_workspaces=project.workspace).exists()
+		# or Enterprise_member.objects.filter(user=app_user, enterprise__enterprise_workspaces=project.workspace).exists()
 	)
 	if not has_access:
 		return Response({"error": "Permission denied."}, status=403)
 
 	task = Task.objects.create(name=task_name, description=description, priority=priority, project=project, created_by=app_user, status='todo', due_date=due_date)
-	task.assigned_to.add(app_user)
+	set_task_assignee(task, app_user)
 
 	return Response(
 		{
@@ -383,7 +394,7 @@ def taskEdit(request):
 	can_edit = (
 		app_user.is_super
 		or task.created_by == app_user
-		or task.assigned_to.filter(id=app_user.id).exists()
+		or task_has_assignee(task, app_user)
 		or Enterprise_member.objects.filter(user=app_user, role="admin", enterprise__enterprise_workspaces__workspace_projects__tasks=task).exists()
 		or Workspace_member.objects.filter(user=app_user, role="admin", workspace__workspace_projects__tasks=task).exists()
 		or Project_member.objects.filter(user=app_user, role='admin', project=task.project).exists()
@@ -417,9 +428,9 @@ def taskEdit(request):
 @permission_classes([IsAuthenticated])
 def userManage(request):
 	task_id = request.data.get('id')
-	new_taskMembers = request.data.get('taskMembers', [])
+	new_taskMemberId = request.data.get('taskMemberId')
 
-	if not task_id or not new_taskMembers:
+	if not task_id:
 		return Response({"error": "Invalid Fields."}, status=400)
 
 	app_user = get_app_user(request)
@@ -429,7 +440,7 @@ def userManage(request):
 	try:
 		task = Task.objects.get(id=task_id)
 	except Task.DoesNotExist:
-		return Response({"error": "Task not found."}, status=404)
+	return Response({"error": "Task not found."}, status=404)
 
 	can_manage = (
 		app_user.is_super
@@ -441,8 +452,19 @@ def userManage(request):
 	if not can_manage:
 		return Response({"error": "Permission denied."}, status=403)
 
-	user_ids = [u["id"] for u in new_taskMembers]
-	task.assigned_to.set(user_ids)
+	if new_taskMemberId:
+	    try:
+	        new_user = Users.objects.get(id=new_taskMemberId)
+	    except Users.DoesNotExist:
+	        return Response({"error": "User not found."}, status=404)
+
+	    is_project_member = Project_member.objects.filter(user=new_user, project=task.project).exists()
+	    if not (new_user.is_super or is_project_member or task.created_by == new_user):
+	        return Response({"error": "User is not part of the project."}, status=400)
+
+	    set_task_assignee(task, new_user)
+	else:
+	    set_task_assignee(task, None)
 
 	return Response(
 		{
@@ -479,10 +501,8 @@ def newComment(request):
 	has_access = (
 		app_user.is_super
 		or task.created_by == app_user
-		or task.assigned_to.filter(id=app_user.id).exists()
+		or task_has_assignee(task, app_user)
 		or Project_member.objects.filter(user=app_user, project=task.project).exists()
-		or Workspace_member.objects.filter(user=app_user, workspace=task.project.workspace).exists()
-		or Enterprise_member.objects.filter(user=app_user, enterprise__enterprise_workspaces=task.project.workspace).exists()
 	)
 	if not has_access:
 		return Response({"error": "Permission denied."}, status=403)

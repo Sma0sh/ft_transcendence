@@ -13,7 +13,7 @@ import FieldError, { inputErrorClass } from '../components/layout/form/FieldErro
 function TaskPage({ user, onLogout }) {
     const navigate = useNavigate()
     const [task, setTask] = useState(null)
-    const [taskMembers, setTaskMembers] = useState([])
+    const [taskMember, setTaskMember] = useState(null)
     const [error, setError] = useState('')
     const {taskid} = useParams()
     const [showPopupEditTask, setShowPopupEditTask] = useState(false)
@@ -56,7 +56,7 @@ function TaskPage({ user, onLogout }) {
             const taskData = await getTaskById(taskid)
             const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
             setTask(normalizedTask)
-            setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+            setTaskMember(normalizedTask?.assigned_to)
             setFormDataEditTask({
                 id: normalizedTask?.id,
                 name: normalizedTask?.name || "",
@@ -153,13 +153,13 @@ function TaskPage({ user, onLogout }) {
             const response = await fetch('/api/userManage/', {
                 method: 'POST',
                 headers: getAuthHeaders(),
-                body: JSON.stringify({ id: taskid, taskMembers })
+                body: JSON.stringify({ id: taskid, taskMemberId: taskMember?.id ?? null })
             })
             const data = await response.json()
             if (response.ok) {
                 setShowPopupMangUsers(false)
                 setAddSlots([])
-                setTask(prev => ({ ...prev, assigned_to: [...taskMembers] }))
+                setTask(prev => ({ ...prev, assigned_to: taskMember ? [taskMember] : [] }))
             } else {
                 setManageUsersError(toErrorMessage(data, 'Failed to manage users'))
             }
@@ -200,7 +200,7 @@ function TaskPage({ user, onLogout }) {
                 const taskData = await getTaskById(taskid)
                 const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
                 setTask(normalizedTask)
-                setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
+                setTaskMember(Array.isArray(normalizedTask?.assigned_to) ? (normalizedTask.assigned_to[0] || null) : (normalizedTask?.assigned_to || null))
                 setFormDataEditTask({
                     id: normalizedTask?.id,
                     name: normalizedTask?.name || "",
@@ -404,18 +404,20 @@ function TaskPage({ user, onLogout }) {
                         </div>
                     )}
                     <div className="flex flex-col gap-1">
-                        {taskMembers.map((u) => (
-                            <div key={u.id} className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
-                                <span>{[u.first_name, u.last_name].filter(Boolean).join(' ') || u.email}</span>
+                        {!taskMember ? (
+                            <p className="text-gray-600 text-sm">No assignee</p>
+                        ) : (
+                            <div className="flex items-center justify-between text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-lg">
+                                <span>{[taskMember.first_name, taskMember.last_name].filter(Boolean).join(' ') || taskMember.email}</span>
                                 <Button
                                     type="button"
                                     variant="inline"
-                                    action={() => setTaskMembers((prev) => prev.filter((m) => m.id !== u.id))}
+                                    action={() => setTaskMember(null)}
                                 >
                                     Remove
                                 </Button>
                             </div>
-                        ))}
+                        )}
                         {addSlots.map((slotId) => (
                             <div key={slotId}>
                                 <select
@@ -424,16 +426,13 @@ function TaskPage({ user, onLogout }) {
                                     onChange={(e) => {
                                         const selected = allUsers.find((u) => u.id === parseInt(e.target.value))
                                         if (!selected) return
-                                        setTaskMembers((prev) => {
-                                            if (prev.some((u) => u.id === selected.id)) return prev
-                                            return [...prev, selected]
-                                        })
+                                        setTaskMember(selected)
                                         setAddSlots((prev) => prev.filter((id) => id !== slotId))
                                     }}
                                 >
                                     <option value="" className="bg-[#0f1623]">Select user</option>
                                     {allUsers
-                                        .filter((u) => !taskMembers.some((a) => a.id === u.id))
+                                        .filter((u) => !taskMember || taskMember.id !== u.id)
                                         .map((u) => (
                                             <option key={u.id} value={u.id} className="bg-[#0f1623]">
                                                 {u.first_name} {u.last_name}
@@ -464,10 +463,10 @@ function TaskPage({ user, onLogout }) {
                             type="button"
                             variant="outline"
                             action={() => {
-                                setTaskMembers(
+                                setTaskMember(
                                     Array.isArray(task?.assigned_to)
-                                        ? [...task.assigned_to]
-                                        : []
+                                        ? (task.assigned_to[0] || null)
+                                        : (task?.assigned_to || null)
                                 )
                                 setShowPopupMangUsers(false)
                                 setAddSlots([])
