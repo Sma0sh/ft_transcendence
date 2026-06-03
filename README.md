@@ -96,18 +96,37 @@ ___
 
 ## Project Management
 
-Branching strategy: GitHub Flow / trunk-based development hybrid
+Branching Strategy
 
-Adoption of conventional commits:
-- feat:
-- fix:
-- chore:
-- docs:
+We follow a hybrid GitHub Flow and trunk-based development approach:
 
-Project management: GitHub Projects + weekly call + daily updates
+Short-lived feature branches are created from main
+Developers merge changes frequently to avoid long-lived divergence
+The main branch remains stable and deployment-ready
+Pull requests are required before merging changes
+Conventional Commits
 
-Pull request template
-Code reviews
+We adopt Conventional Commits to maintain a clear and standardized commit history:
+
+feat: — new features or enhancements
+fix: — bug fixes
+chore: — maintenance, tooling, or non-functional changes
+docs: — documentation updates
+Project Management
+
+Project coordination and task tracking are managed through:
+
+GitHub Projects for issue tracking and sprint organization
+Weekly team sync calls
+Daily progress updates and communication
+Pull Requests & Code Reviews
+
+To maintain code quality and consistency:
+
+All changes must be submitted through pull requests
+Contributors should follow the pull request template
+Every pull request requires peer review before merging
+Feedback should be addressed before approval and integration
 
 ## System architecture and modules
 
