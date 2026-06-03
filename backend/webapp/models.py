@@ -20,7 +20,6 @@ class Users(models.Model):
     login_attempts = models.IntegerField(default=0)
     is_google_user = models.BooleanField(default=False)
     # role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
-    last_seen = models.DateTimeField(null=True, blank=True)
     friends = models.ManyToManyField(
         "self",
         blank=True,
