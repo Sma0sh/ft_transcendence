@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { connectChatSocket } from "../../../services/websocket.service"
+import { connectChatSocket, connectUserSocket } from "../../../services/websocket.service"
 import { IconCloudFog } from '@tabler/icons-react'
 import { getUserById } from "../../../services/api.service"
 import Button from "../btn/Button"
@@ -36,30 +36,13 @@ async function apiStartChat(otherUserId) {
     return res.ok ? res.json() : null
 }
 
-async function apiFetchEnterpriseUsers() {
-    const res = await fetch('/api/enterprise_members/', { headers: authHeader() })
+async function apiFetchFriends() {
+    const res = await fetch('/api/users/getFriends/', { headers: authHeader() })
     if (!res.ok) return []
     const data = await res.json()
-    const members = Array.isArray(data) ? data : (data.results ?? [])
     const currentId = JSON.parse(localStorage.getItem('user') || 'null')?.id
-    return members.map(m => m.user).filter(u => u && u.id !== currentId)
-}
-
-function status(last_seen)
-{
-    if (!last_seen)
-        return (
-            <IconCloudFog size={16} className="text-gray-500" />
-    )
-
-    const lastSeen = new Date(last_seen).getTime()
-    const dif = (Date.now() - lastSeen) < 60 * 1000 // 1 mind diff bettwen last time on website and rigth now
-
-    return (
-        <IconCloudFog size={16} className={`${
-                dif ? "text-green-500" : "text-gray-500"
-            }`} />
-    )
+    const users = Array.isArray(data) ? data : (data.success ?? data.results ?? [])
+    return users.filter(u => u && u.id !== currentId)
 }
 
 function chatDisplayName(chat) {
@@ -85,10 +68,36 @@ function ChatWidget() {
     const currentUserId = useRef(null)
     const socketRef = useRef(null)
     const bottomRef = useRef(null)
+    const [onlineUsers, setOnlineUsers] = useState(new Set())
 
     useEffect(() => {
         const stored = JSON.parse(localStorage.getItem('user') || 'null')
         if (stored?.id) currentUserId.current = stored.id
+    }, [])
+
+    useEffect(() => {
+        let socket = null
+        const t = setTimeout(() => {
+            socket = connectUserSocket({
+            onMessage: (data) => {
+                if (data.type === 'online_users') {
+                setOnlineUsers(new Set(data.userIds))
+                }
+                if (data.type === 'user_status') {
+                setOnlineUsers(prev => {
+                    const next = new Set(prev)
+                    data.online ? next.add(data.userId) : next.delete(data.userId)
+                    return next
+                })
+                }
+            },
+            })
+        }, 0)
+
+        return () => {
+            clearTimeout(t)
+            socket?.close()
+        }
     }, [])
 
     useEffect(() => {
@@ -128,21 +137,40 @@ function ChatWidget() {
         return () => window.removeEventListener('open-chat', handler)
     }, [])
 
+    function status(userId) {
+        const isOnline = onlineUsers.has(userId)
+        return (
+            <IconCloudFog size={16} className={`${isOnline ? "text-green-500" : "text-gray-500"}`} />
+        )
+    }
+
     const handleOpenPicker = async () => {
         setPicking(true)
         setUsersLoading(true)
-        const users = await apiFetchEnterpriseUsers()
-        setEnterpriseUsers(users)
+        const users = await apiFetchFriends()
+        setEnterpriseUsers(users)              
         setUsersLoading(false)
     }
 
     const handleSelectUser = async (user) => {
         setPicking(false)
+
+        // If a chat with this friend already exists, open it
+        const existing = chats.find(
+            c => c.other_user?.id === user.id
+        )
+        if (existing) {
+            setSelectedChat(existing)
+            setSidebarVisible(false)
+            return
+        }
+
+        // if no create it
         const chat = await apiStartChat(user.id)
-        console.log(chat)
         if (!chat) return
-        setChats(prev => prev.some(c => c.id === chat.id) ? prev : [chat, ...prev])
+        setChats(prev => [chat, ...prev])
         setSelectedChat(chat)
+        setSidebarVisible(false)
     }
 
     const handleSend = async () => {
@@ -173,27 +201,21 @@ function ChatWidget() {
                     >
                         <div className="w-48">
                             <div className="flex items-center justify-between px-3 py-3 border-b border-slate-700">
-                                <span className="text-slate-100 text-sm font-medium">Chats</span>
+                                <span className="text-slate-100 text-sm font-medium">
+                                    {picking ? 'Saved Contacts' : 'Chats'}
+                                </span>
 
                                 <button
-                                    onClick={handleOpenPicker}
+                                    onClick={() => picking ? setPicking(false) : handleOpenPicker()}
                                     className="w-7 h-7 flex items-center justify-center rounded border border-slate-600 text-slate-400 hover:text-white hover:border-slate-400 transition-colors text-lg"
                                 >
-                                    +
+                                    {picking ? '✕' : '+'}
                                 </button>
                             </div>
 
                             <div className="flex-1 overflow-y-auto">
                                 {picking ? (
                                     <>
-                                        <div className="flex items-center justify-between px-3 py-2 border-b border-slate-700">
-                                            <span className="text-xs font-semibold text-slate-300">New chat</span>
-
-                                            <button
-                                            onClick={() => setPicking(false)}
-                                            className="text-slate-500 hover:text-slate-300 text-xs transition-colors"
-                                            >✕</button>
-                                        </div>
                                         {usersLoading && <p className="px-3 py-3 text-xs text-slate-500">Loading…</p>}
                                         {!usersLoading && enterpriseUsers.length === 0 && (
                                             <p className="px-3 py-3 text-xs text-slate-500">No users found.</p>
@@ -205,7 +227,7 @@ function ChatWidget() {
                                                 onClick={() => { handleSelectUser(user); setSidebarVisible(false) }}
                                             >
                                                 <span>{userDisplayName(user)}</span>
-                                                {status(user.last_seen)}
+                                                {status(user.id)}
                                             </button>
                                         ))}
                                     </>
@@ -227,7 +249,7 @@ function ChatWidget() {
                                                 }`}
                                             >
                                                 <span>{chatDisplayName(chat)}</span>
-                                                {status(chat.other_user.last_seen)}
+                                                {status(chat.other_user.id)}
                                             </button>
                                         ))}
                                     </>
@@ -254,7 +276,7 @@ function ChatWidget() {
                                         <span className="truncate">
                                             {chatDisplayName(selectedChat)}
                                         </span>
-                                        {status(selectedChat.other_user.last_seen)}
+                                            {status(selectedChat.other_user?.id)}
 
                                     </>
                                     ) : (
@@ -273,7 +295,8 @@ function ChatWidget() {
                         <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-2">
                             {!selectedChat && (
                                 <p className="text-slate-500 text-sm m-auto text-center">
-                                    Press <strong>›</strong> to select a conversation.
+                                    <span className="sm:hidden">Press <strong>›</strong> to select a conversation.</span>
+                                    <span className="hidden sm:inline">Select a conversation.</span>
                                 </p>
                             )}
                             {messages.map((msg, i) => {
@@ -309,7 +332,7 @@ function ChatWidget() {
                             <button
                                 onClick={handleSend}
                                 disabled={!selectedChat}
-                                className="bg-indigo-600 hover:bg-indigo-800 text-white px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className=" bg-blue-600 text-white hover:bg-blue-500 px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Send
                             </button>

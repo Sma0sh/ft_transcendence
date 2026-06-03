@@ -23,13 +23,16 @@
 [x] Enterprise view for non-admin -- role change + remove member UI added for admins; non-admins see read-only badges
 [x] comentários grandes nas tasks saem dos elementos em vez de redimensionar
 [ ] chat blocks on leading whitespaces, weird behavior
-[ ] comentários tarefas com limite de 10, zero indicação no UI
+[x] comentários tarefas com limite de 10, zero indicação no UI
+[x] user isn't part of project but sees all tasks
+[ ] project deveria ter visão a que workspace pertence ? isto e necessário?
 [x] task add user (empty) keeps adding add user boxes
-[ ] user isn't part of project but sees all tasks
-[ ] project deveria ter visão a que workspace pertence
 [x] O user não ve o proprio perfil como terceiro, vai diretamente para o pp perfil
+[x] change chat widget chat add to only saved contacts 
 --Fixes--
 [x] Fixed max fetch per page
 [x] Fixed task not showing all tasks
-[ ] User Page breaking if your not an admin user
+[x] User Page log out breaking
+[x] status online not working
+[ ] User Page breaking if your not an enterprise admin of user
 [ ] Task delete button giving 404 errors if it has comments on it
