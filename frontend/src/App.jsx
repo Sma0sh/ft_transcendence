@@ -119,10 +119,7 @@ function App() {
         const parsedUser = JSON.parse(storedUser)
         setUser(parsedUser)
 				setIsAuthenticated(true)
-        if (parsedUser.contextLists.enterprises.length !== 0)
-          setIsSetup(true)
-        else
-          setIsSetup(false)
+        setIsSetup((parsedUser.contextLists?.enterprises?.length ?? 0) !== 0)
       } catch (error) {
         console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
