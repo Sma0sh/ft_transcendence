@@ -241,6 +241,22 @@ class Project_memberViewSet(viewsets.ModelViewSet):
                 pass
         return context
 
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        app_user = instance.user
+        project = instance.project
+
+        if project.owner_id == app_user.id:
+            if project.workspace and project.workspace.owner_id:
+                project.owner = project.workspace.owner
+            elif project.workspace and project.workspace.enterprise and project.workspace.enterprise.owner_id:
+                project.owner = project.workspace.enterprise.owner
+            else:
+                project.owner = None
+            project.save(update_fields=["owner"])
+
+        return super().destroy(request, *args, **kwargs)
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def projectCreate(request):
