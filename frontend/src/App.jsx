@@ -119,9 +119,6 @@ function App() {
         const parsedUser = JSON.parse(storedUser)
         setUser(parsedUser)
 				setIsAuthenticated(true)
-        console.log("Test", parsedUser)
-        console.log("Test 2", parsedUser.contextLists.enterprises)
-        console.log("Test 3", parsedUser.contextLists.enterprises.length)
         if (parsedUser.contextLists.enterprises.length !== 0)
           setIsSetup(true)
         else

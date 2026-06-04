@@ -88,7 +88,6 @@ function PostRegister({ setIsSetup, setUser }){
             })
 
             const data = await response.json()
-            console.log(data)
 
             if (response.ok) {
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
