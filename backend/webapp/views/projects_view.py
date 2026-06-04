@@ -248,11 +248,8 @@ class Project_memberViewSet(viewsets.ModelViewSet):
         Task.objects.filter(project=project, assigned_to=app_user).update(assigned_to=None)
 
         if project.owner_id == app_user.id:
-            new_owner = None
-
-            if project.workspace and project.workspace.owner_id:
-                new_owner = project.workspace.owner
-            elif project.workspace and project.workspace.enterprise:
+            new_owner = project.workspace.owner
+            if project.workspace and project.workspace.enterprise:
                 admin_member = project.workspace.enterprise.enterprise_members.filter(role="admin").first()
                 new_owner = admin_member.user if admin_member else None
 

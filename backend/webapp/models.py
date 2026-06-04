@@ -75,6 +75,45 @@ class Workspace_member(models.Model): #to remember this is the relationship of a
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='workspaces')
     role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
     joined_at = models.DateTimeField(auto_now_add=True)
+
+    def delete(self, *args, **kwargs):
+        app_user = self.user
+        workspace = self.workspace
+
+        for project in workspace.workspace_projects.filter(owner=app_user):
+            new_owner = None
+            if workspace.owner_id:
+                new_owner = workspace.owner
+            elif workspace.enterprise:
+                admin_member = workspace.enterprise.enterprise_members.filter(role="admin").first()
+                new_owner = admin_member.user if admin_member else None
+
+            project.owner = new_owner
+            project.save(update_fields=["owner"])
+
+            if new_owner:
+                Project_member.objects.update_or_create(
+                    user=new_owner,
+                    project=project,
+                    defaults={"role": "admin"},
+                )
+
+        if workspace.owner_id == app_user.id:
+            admin_member = workspace.enterprise.enterprise_members.filter(role="admin").first()
+            new_owner = admin_member.user if admin_member else None
+
+            workspace.owner = new_owner
+            workspace.save(update_fields=["owner"])
+
+            if new_owner:
+                Workspace_member.objects.update_or_create(
+                    user=new_owner,
+                    workspace=workspace,
+                    defaults={"role": "admin"},
+                )
+
+        return super().delete(*args, **kwargs)
+
     class Meta:
         unique_together = ['workspace', 'user'] #prevent duplicated members
 
@@ -112,6 +151,34 @@ class Project_member(models.Model):
     user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name='projects')
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='project_members')
     role = models.CharField(max_length=20, choices=[('admin', 'Admin'), ('member', 'Member')], default='member')
+
+    def delete(self, *args, **kwargs):
+        app_user = self.user
+        project = self.project
+
+        for task in project.tasks.filter(assigned_to=app_user):
+            task.assigned_to.remove(app_user)
+
+        if project.owner_id == app_user.id:
+            new_owner = None
+            if project.workspace and project.workspace.owner_id:
+                new_owner = project.workspace.owner
+            elif project.workspace and project.workspace.enterprise:
+                admin_member = project.workspace.enterprise.enterprise_members.filter(role="admin").first()
+                new_owner = admin_member.user if admin_member else None
+
+            project.owner = new_owner
+            project.save(update_fields=["owner"])
+
+            if new_owner:
+                Project_member.objects.update_or_create(
+                    user=new_owner,
+                    project=project,
+                    defaults={"role": "admin"},
+                )
+
+        return super().delete(*args, **kwargs)
+
     class Meta:
         unique_together = ['project', 'user']
 
