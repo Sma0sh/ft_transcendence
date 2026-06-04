@@ -61,7 +61,7 @@ function PostRegister({ setIsSetup, setUser }){
                 setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
-                navigate('/home', {replace: true})
+                navigate('/')
             } else {
                 setErrors({ general: [data.error || 'Failed to create an enterprise'] })
             }
@@ -97,7 +97,7 @@ function PostRegister({ setIsSetup, setUser }){
                 setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
-                navigate('/home', {replace: true})
+                navigate('/')
             } else {
                 setErrors({ general: [data.error || 'Failed to join an enterprise'] })
             }

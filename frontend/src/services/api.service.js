@@ -617,7 +617,12 @@ export const googleLoginService = async (accessToken) => {
   if (data.token) setToken(data.token, data.refresh)
   if (data.user) {
     const contextLists = await getUserContextLists(data.user.id)
-    const sessionUser = { ...data.user, contextLists, isSetup: data.is_seted }
+    const sessionUser = 
+    { 
+      ...data.user, 
+      contextLists, 
+      isSetup: contextLists.enterprises.length !== 0
+    }
     localStorage.setItem('user', JSON.stringify(sessionUser))
     saveCachedUser(sessionUser)
   }

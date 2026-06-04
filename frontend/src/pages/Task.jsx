@@ -1,6 +1,6 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { getTaskById, getToken, getCommentsByTaskId, getSelfUser, getProjectMembersByProjectId, getAuthHeaders, getSelfUserCached } from '../services/api.service'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { connectProjectSocket } from '../services/websocket.service'
 import { validateName, validateDueDate, todayISO, LIMITS } from '../utils/validation'
 import DateInput from '../components/layout/form/DateInput'
@@ -34,6 +34,7 @@ function TaskPage({ user, onLogout }) {
     const [newComment, setNewComment] = useState("")
     const [submittingComment, setSubmittingComment] = useState(false)
     const [commentError, setCommentError] = useState('')
+    const navigatingRef = useRef(false)
 
     const toErrorMessage = (value, fallback = 'Something went wrong') => {
         if (typeof value === 'string') return value
@@ -171,6 +172,7 @@ function TaskPage({ user, onLogout }) {
 
     const deleteTask = async () => {
         setError('')
+        navigatingRef.current = true
         try {
             const token = getToken()
             const response = await fetch(`/api/tasks/${taskid}/`, {
@@ -181,6 +183,7 @@ function TaskPage({ user, onLogout }) {
                 await getSelfUserCached(true)
                 navigate('/tasks/', { replace: true })
             } else {
+                navigatingRef.current = false
                 let errorMessage = 'Failed to delete'
                 try {
                     const data = await response.json()
@@ -191,6 +194,7 @@ function TaskPage({ user, onLogout }) {
                 setError(errorMessage)
             }
         } catch {
+            navigatingRef.current = false
             setError('Network error - is backend running?')
         }
     }
@@ -227,9 +231,11 @@ function TaskPage({ user, onLogout }) {
         const socket = connectProjectSocket({
             projectId: task.project.id,
             onMessage: async (message) => {
+                if (navigatingRef.current) return
                 const changedTaskId = message?.task?.id || message?.comment?.task_id
                 if (String(changedTaskId) !== String(taskid)) return
                 if (message?.type === 'task.deleted') {
+                    navigatingRef.current = true
                     navigate('/tasks/', { replace: true })
                     return
                 }
