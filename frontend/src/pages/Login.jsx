@@ -74,7 +74,7 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
           setUser(sessionUser)
           setIsAuthenticated(true)
           setIsSetup(sessionUser.isSetup)
-          navigate(sessionUser.isSetup ? '/home' : '/post_register')
+          navigate(sessionUser.isSetup ? '/' : '/post_register')
         }
       } else {
         setErrors({ general: [data.error || 'Login failed'] })
@@ -118,7 +118,7 @@ const handleVerify2FA = async (e) => {
           setUser(sessionUser)
           setIsAuthenticated(true)
           setIsSetup(sessionUser.isSetup)
-          navigate(sessionUser.isSetup ? '/home' : '/post_register')
+          navigate(sessionUser.isSetup ? '/' : '/post_register')
         }
     } else {
       setErrors({ general: [data.error || 'Verification failed'] })
@@ -137,7 +137,7 @@ const handleVerify2FA = async (e) => {
       setUser(sessionUser)
       setIsAuthenticated(true)
       setIsSetup(sessionUser.isSetup)
-      navigate(sessionUser.isSetup ? '/home' : '/post_register')
+      navigate(sessionUser.isSetup ? '/' : '/post_register')
     } catch (err) {
       setErrors({ general: [err.message || 'Google login failed'] })
     }
