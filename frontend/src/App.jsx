@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { APP_NAME } from './config'
 import Login from './pages/Login'
-import Home from './pages/Home'
 import Terms_of_service from './pages/Terms_of_service'
 import Privacy_policy from './pages/Privacy_policy'
 import Profile from './pages/Profile'
@@ -50,10 +49,10 @@ function EnterpriseRedirect() {
         if (member?.enterprise?.id) {
           navigate(`/enterprise/${member.enterprise.id}`, { replace: true })
         } else {
-          navigate('/home', { replace: true })
+          navigate('/', { replace: true })
         }
       } catch {
-        navigate('/home', { replace: true })
+        navigate('/', { replace: true })
       }
     }
     resolve()
@@ -173,7 +172,7 @@ function App() {
             path="/forgot_password"
             element={
               isAuthReady && isAuthenticated
-                ? <Navigate to="/home" replace />
+                ? <Navigate to="/" replace />
                 : <ForgotPassword />
             }/>
           <Route
@@ -182,7 +181,7 @@ function App() {
               !isAuthenticated ? (
                 <Navigate to="/login" replace />
               ) : isSetup ? (
-                <Navigate to="/home" replace />
+                <Navigate to="/" replace />
               ) : (
                 <PostRegister setIsSetup={setIsSetup} setUser={setUser} />
               )
@@ -200,8 +199,10 @@ function App() {
           <Route
             path="/"
             element={
-              isAuthReady && isAuthenticated
-                ? <Navigate to="/home" replace />
+              !isAuthReady
+                ? null
+                : isAuthenticated && isSetup
+                ? <Navigate to="/workspaces" replace />
                 : (
                   <div className="min-h-screen bg-slate-800 flex items-center justify-center">
                         <div className="text-center flex flex-col items-center gap-6 px-4">
@@ -222,14 +223,6 @@ function App() {
                       </div>
                     </div>
                 )
-            }
-          />
-          <Route
-            path="/home"
-            element={
-              <RequireAuth isAuthenticated={isAuthenticated} isAuthReady={isAuthReady}>
-                <Home user={user} onLogout={handleLogout} />
-              </RequireAuth>
             }
           />
           <Route
