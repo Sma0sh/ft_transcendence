@@ -251,28 +251,37 @@ function ProjectPage({ user, onLogout }) {
         }
     }
 
-    useEffect(() => {
-        const loadProject = async () => {
-            try {
-                const [projectData, members, tasks] = await Promise.all([
-                    getProjectById(projectid),
-                    getProjectMembersByProjectId(projectid),
-                    getProjectTasksByProjectID(projectid)
-                ])
-                setProject(Array.isArray(projectData) ? (projectData[0] || null) : projectData)
-                setProjectMembers(Array.isArray(members) ? members : [])
-                setProjectTasks(Array.isArray(tasks) ? tasks : [])
-            } catch (err) {
-                if (err.status === 404) {
-                    navigate('/404')
-                    return
-                }
-            } finally {
-                setLoading(false)
+useEffect(() => {
+    const loadProject = async () => {
+        try {
+            const projectData = await getProjectById(projectid)
+            if (!projectData) {
+                navigate('/404', { replace: true })
+                return
             }
+            setProject(projectData)
+            const [members, tasks] = await Promise.all([
+                getProjectMembersByProjectId(projectid),
+                getProjectTasksByProjectID(projectid)
+            ])
+            setProjectMembers(Array.isArray(members) ? members : [])
+            setProjectTasks(Array.isArray(tasks) ? tasks : [])
+        } catch (err) {
+            const status =
+                err?.status ||
+                Number(err?.message?.match?.(/(\d{3})/)?.[1])
+
+            if (status === 404) {
+                navigate('/404', { replace: true })
+                return
+            }
+        } finally {
+            setLoading(false)
         }
-        loadProject()
-    }, [])
+    }
+
+    loadProject()
+}, [projectid])
 
     useEffect(() => {
         if (!project?.workspace?.id) return

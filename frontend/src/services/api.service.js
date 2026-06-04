@@ -362,6 +362,7 @@ export const getProjectById = async (projectId) => {
       throwResponseError(response)
     }
     const data = await response.json()
+    if (!data || Object.keys(data).length === 0) return null
     return data
   }catch(error){
     console.error ('Failed to fetch project:', error)
