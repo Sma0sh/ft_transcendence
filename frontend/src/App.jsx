@@ -184,7 +184,7 @@ function App() {
               ) : isSetup ? (
                 <Navigate to="/home" replace />
               ) : (
-                <PostRegister setIsSetup={setIsSetup} />
+                <PostRegister setIsSetup={setIsSetup} setUser={setUser} />
               )
             }/>
           <Route
