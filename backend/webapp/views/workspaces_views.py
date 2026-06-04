@@ -313,7 +313,8 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
             project__workspace=workspace
         ).delete()
         if workspace.owner.id == app_user.id:
-            workspace.owner = workspace.enterprise.owner
+            admin_member = workspace.enterprise.enterprise_members.filter(role='admin').first()
+            workspace.owner = admin_member.user if admin_member else None
             workspace.save(update_fields=["owner"])
 
         return super().destroy(request, *args, **kwargs)

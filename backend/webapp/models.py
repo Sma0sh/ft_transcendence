@@ -25,6 +25,36 @@ class Users(models.Model):
         blank=True,
     )
 
+    def delete(self, *args, **kwargs):
+
+        for task in self.tasks.all():
+            task.assigned_to.remove(self)
+
+        for workspace in self.workspace_owner.all():
+            admin_member = workspace.enterprise.enterprise_members.filter(role="admin").first()
+            workspace.owner = admin_member.user if admin_member else None
+            workspace.save(update_fields=["owner"])
+
+        for project in self.projects_owned.all():
+            new_owner = None
+            if project.workspace and project.workspace.owner_id:
+                new_owner = project.workspace.owner
+            elif project.workspace and project.workspace.enterprise:
+                admin_member = project.workspace.enterprise.enterprise_members.filter(role="admin").first()
+                new_owner = admin_member.user if admin_member else None
+
+            project.owner = new_owner
+            project.save(update_fields=["owner"])
+
+            if new_owner:
+                Project_member.objects.update_or_create(
+                    user=new_owner,
+                    project=project,
+                    defaults={"role": "admin"},
+                )
+
+        return super().delete(*args, **kwargs)
+
 class Enterprise(models.Model): #to discuss
     name = models.CharField(max_length=ENTERPRISE_NAME_MAX, null=False, default='nonexisting')
 
