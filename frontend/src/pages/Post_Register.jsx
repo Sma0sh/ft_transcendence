@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom'
-import { getSelfUser, getSelfUserCached, getAuthHeaders } from '../services/api.service'
+import { getSelfUser, getSelfUserCached, getAuthHeaders, getUserContextLists } from '../services/api.service'
 import { validateName, LIMITS } from '../utils/validation'
 import Button from "../components/layout/btn/Button"
 import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
-function PostRegister({ setIsSetup }){
+function PostRegister({ setIsSetup, setUser }){
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [step, setStep] = useState("choose")
@@ -54,14 +54,11 @@ function PostRegister({ setIsSetup }){
             const data = await response.json()
 
             if (response.ok) {
-
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
-                const updatedUser = {
-                    ...user,
-                    isSetup: true
-                }
+                const contextLists = await getUserContextLists(user.id)
+                const updatedUser = { ...user, isSetup: true, contextLists }
                 localStorage.setItem('user', JSON.stringify(updatedUser))
-
+                setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
                 navigate('/home', {replace: true})
@@ -94,11 +91,10 @@ function PostRegister({ setIsSetup }){
 
             if (response.ok) {
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
-                const updatedUser = {
-                    ...user,
-                    isSetup: true
-                }
+                const contextLists = await getUserContextLists(user.id)
+                const updatedUser = { ...user, isSetup: true, contextLists }
                 localStorage.setItem('user', JSON.stringify(updatedUser))
+                setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
                 navigate('/home', {replace: true})
