@@ -67,15 +67,15 @@ function Login({ setIsAuthenticated, setUser, setIsSetup}) {
           const sessionUser = {
             ...data.user,
             contextLists,
-            isSetup: true
+            isSetup: contextLists.enterprises.length !== 0
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
           saveCachedUser(sessionUser)
           setUser(sessionUser)
+          setIsAuthenticated(true)
+          setIsSetup(sessionUser.isSetup)
+          navigate(sessionUser.isSetup ? '/home' : '/post_register')
         }
-        setIsAuthenticated(true)
-        setIsSetup(true)
-        navigate('/home')
       } else {
         setErrors({ general: [data.error || 'Login failed'] })
       }
@@ -111,18 +111,15 @@ const handleVerify2FA = async (e) => {
           const sessionUser = {
             ...data.user,
             contextLists,
-            isSetup: data.is_seted
+            isSetup: contextLists.enterprises.length !== 0
           }
           localStorage.setItem('user', JSON.stringify(sessionUser))
           saveCachedUser(sessionUser)
           setUser(sessionUser)
+          setIsAuthenticated(true)
+          setIsSetup(sessionUser.isSetup)
+          navigate(sessionUser.isSetup ? '/home' : '/post_register')
         }
-        setIsAuthenticated(true)
-        setIsSetup(data.is_seted)
-        if (data.is_seted)
-          navigate('/home')
-        else
-          navigate('/post_register')
     } else {
       setErrors({ general: [data.error || 'Verification failed'] })
     }
@@ -139,8 +136,8 @@ const handleVerify2FA = async (e) => {
       const sessionUser = JSON.parse(localStorage.getItem('user') || 'null') || data.user
       setUser(sessionUser)
       setIsAuthenticated(true)
-      setIsSetup(data.is_seted)
-      navigate(data.is_seted ? '/home' : '/post_register')
+      setIsSetup(sessionUser.isSetup)
+      navigate(sessionUser.isSetup ? '/home' : '/post_register')
     } catch (err) {
       setErrors({ general: [err.message || 'Google login failed'] })
     }
