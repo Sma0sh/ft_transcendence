@@ -224,10 +224,10 @@ function UserPage({ users, onLogout }) {
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold text-white">User Profile</h1>
                 {!areFriends && (
-                    <Button variant="outline" action={addFriend}>Add Connection</Button>
+                    <Button variant="outline" action={addFriend}>Connect</Button>
                 )}
                 {areFriends && (
-                    <Button variant="outline" action={rmFriend}>Remove Connection</Button>
+                    <Button variant="outline" action={rmFriend}>Disconnect</Button>
                 )}
             </div>
 
