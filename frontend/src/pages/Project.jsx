@@ -263,7 +263,10 @@ function ProjectPage({ user, onLogout }) {
                 setProjectMembers(Array.isArray(members) ? members : [])
                 setProjectTasks(Array.isArray(tasks) ? tasks : [])
             } catch (err) {
-                setError(err.message || 'Failed to load Project')
+                if (err.status === 404) {
+                    navigate('/404')
+                    return
+                }
             } finally {
                 setLoading(false)
             }

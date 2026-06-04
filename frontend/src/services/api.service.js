@@ -6,6 +6,12 @@ const USER_CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 let selfUserInFlight = null
 
+const throwResponseError = (response) => {
+    const error = new Error(`Request failed: ${response.status}`)
+    error.status = response.status
+    throw error
+}
+
 export const saveCachedUser = (user) => {
   if (!user) return
   const payload = {
@@ -147,7 +153,7 @@ export const getWorkspaces = async () => {
     })
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
 
     const data = await response.json()
@@ -166,7 +172,7 @@ export const getProjects = async () => {
     })
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
 
     const data = await response.json()
@@ -184,7 +190,7 @@ export const getSelfUser = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -201,7 +207,7 @@ export const getTasks = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -218,7 +224,7 @@ export const getFriends = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     //console.log(data)
@@ -236,7 +242,7 @@ export const getEnterprise = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -253,7 +259,7 @@ export const getEnterpriseById = async (id) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -270,7 +276,7 @@ export const getEnterpriseMembersByEnterpriseId = async (enterpriseId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -287,7 +293,7 @@ export const getEnterpriseWorkspacesByEnterpriseID = async(enterpriseId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
@@ -303,7 +309,7 @@ export const getWorkspaceById = async (workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -320,7 +326,7 @@ export const getWorkspaceMembersByWorkspaceId = async (workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -337,7 +343,7 @@ export const getWorkspaceProjectsByWorkspaceID = async(workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
@@ -353,7 +359,7 @@ export const getProjectById = async (projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -370,7 +376,7 @@ export const getProjectMembersByProjectId = async (projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -387,7 +393,7 @@ export const getProjectTasksByProjectID = async(projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
@@ -403,7 +409,7 @@ export const getTaskById = async (taskId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -422,8 +428,13 @@ export const getUserById = async (userId) => {
       method: 'GET',
       headers: getAuthHeaders(),
     })
+
+    if (response.status === 404) {
+      return null
+    }
+
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -440,7 +451,7 @@ const getMembershipList = async (endpoint, userId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
@@ -575,7 +586,7 @@ export const getAllUsers = async () => {
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      throwResponseError(response);
     }
 
     const data = await response.json();
@@ -595,7 +606,7 @@ try {
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      throwResponseError(response);
     }
 
     return await response.json();

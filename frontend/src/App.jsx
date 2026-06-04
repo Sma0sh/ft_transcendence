@@ -25,6 +25,7 @@ import { connectUserSocket } from './services/websocket.service'
 import Footer from './components/layout/footer/Footer'
 import ChatWidget from './components/layout/chat/Chat_widget'
 import LinkButton from "./components/layout/btn/Button_Link"
+import NotFound from './pages/NotFound'
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -336,6 +337,8 @@ function App() {
               </RequireAuth>
             }
           />
+          <Route path="/404" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
         {isAuthenticated && <ChatWidget />}

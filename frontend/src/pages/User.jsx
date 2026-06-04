@@ -51,7 +51,10 @@ function UserPage({ users, onLogout }) {
         const loadUser = async () => {
             try {
                 const userData = await getUserById(userid)
-
+                if (!userData) {
+                    navigate('/404', { replace: true })
+                    return
+                }
                 setUser(userData)
                 const me = await getSelfUser()
                     

@@ -54,6 +54,10 @@ function TaskPage({ user, onLogout }) {
     const loadTaskData = useCallback(async () => {
         try {
             const taskData = await getTaskById(taskid)
+            if (!taskData) {
+                navigate('/404', { replace: true })
+                return
+            }
             const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
             setTask(normalizedTask)
             setTaskMembers(Array.isArray(normalizedTask?.assigned_to) ? normalizedTask.assigned_to : [])
@@ -214,7 +218,10 @@ function TaskPage({ user, onLogout }) {
                 const commentsData = await getCommentsByTaskId(taskid)
                 setComments(commentsData)
             } catch (err) {
-                setError(err.message || 'Failed to load task')
+                if (err.message?.includes('404')) {
+                    navigate('/404', { replace: true })
+                    return
+                }
             }
         }
         loadTask()
