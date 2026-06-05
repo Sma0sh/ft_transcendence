@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import CheckEmailRequestSerializer, CheckEmailResponseSerializer, ResetPasswordRequestSerializer, ResetPasswordResponseSerializer, VerifyCodeRequestSerializer, VerifyCodeResponseSerializer, ResendCodeRequestSerializer, ResendCodeResponseSerializer
+from webapp.serializers import CheckEmailRequestSerializer, CheckEmailResponseSerializer, ResetPasswordRequestSerializer, ResetPasswordResponseSerializer, VerifyCodeRequestSerializer, VerifyCodeResponseSerializer, ResendCodeRequestSerializer, ResendCodeResponseSerializer, ErrorResponseSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -23,13 +23,13 @@ import random
 
 #1.Verify for email in database
 @extend_schema(
-	summary="Check if the user exists",
-	description="Search the database for the provided email address",
+	summary="Request a password reset",
+	description="Checks the database for the given email and sends a 6-digit reset code if found.",
 	request=CheckEmailRequestSerializer,
 	responses={
 	 	201: CheckEmailResponseSerializer,
-	 	401: None,
-	 	404: None,
+	 	400: ErrorResponseSerializer,
+	 	404: ErrorResponseSerializer,
 	}
 )
 @api_view(["POST"])
@@ -71,13 +71,13 @@ def request(request):
 #2. Verify code that was sent to email
 
 @extend_schema(
-	summary="Check if the user exists",
-	description="Search the database for the provided email address",
+	summary="Verify password reset code",
+	description="Validates the 6-digit code sent to the user's email during password reset.",
 	request=VerifyCodeRequestSerializer,
 	responses={
 	 	201: VerifyCodeResponseSerializer,
-	 	401: None,
-	 	404: None,
+	 	400: ErrorResponseSerializer,
+	 	404: ErrorResponseSerializer,
 	}
 )
 @api_view(["POST"])
@@ -118,13 +118,13 @@ def verify(request):
 #2.1. Resend code method
 
 @extend_schema(
-	summary="Check if the user exists",
-	description="Search the database for the provided email address",
+	summary="Resend password reset code",
+	description="Sends a new reset code to the user's email. Only allowed after the previous code has expired.",
 	request=ResendCodeRequestSerializer,
 	responses={
 	 	201: ResendCodeResponseSerializer,
-	 	401: None,
-	 	404: None,
+	 	400: ErrorResponseSerializer,
+	 	404: ErrorResponseSerializer,
 	}
 )
 @api_view(["POST"])
@@ -164,13 +164,13 @@ def resend(request):
 #3.If yes reset password
 
 @extend_schema(
-	summary="Check if the user exists",
-	description="Search the database for the provided email address",
+	summary="Reset password",
+	description="Sets a new password for the user after successful code verification. Validates complexity and prevents reuse.",
 	request=ResetPasswordRequestSerializer,
 	responses={
 	 	201: ResetPasswordResponseSerializer,
-	 	401: None,
-	 	404: None,
+	 	400: ErrorResponseSerializer,
+	 	404: ErrorResponseSerializer,
 	}
 )
 @api_view(["POST"])

@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from webapp.models import Users, Enterprise, Enterprise_member
-from webapp.serializers import RegisterRequestSerializer, RegisterResponseSerializer
+from webapp.serializers import RegisterRequestSerializer, RegisterResponseSerializer, SetupEnterpriseRequestSerializer, SetupEnterpriseResponseSerializer, InvCodeCreateRequestSerializer, InvCodeCreateResponseSerializer, InvCodeVerifyRequestSerializer, InvCodeVerifyResponseSerializer, ErrorResponseSerializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -29,7 +29,7 @@ def create_unique_code():
     request=RegisterRequestSerializer,
     responses={
         201: RegisterResponseSerializer,
-        400: None,
+        400: ErrorResponseSerializer,
     }
 )
 @api_view(["POST"])
@@ -108,6 +108,16 @@ def register(request):
         status=201
     )
 
+@extend_schema(
+    summary="Set up an enterprise",
+    description="Creates a new enterprise and assigns the given user as admin.",
+    request=SetupEnterpriseRequestSerializer,
+    responses={
+        201: SetupEnterpriseResponseSerializer,
+        400: ErrorResponseSerializer,
+        409: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 def setupEnterprise(request):
 	email = request.data.get('email')
@@ -141,6 +151,17 @@ def setupEnterprise(request):
 		status=201
 	)
 
+@extend_schema(
+    summary="Create an invite code",
+    description="Generates a 6-hour invite code for joining an enterprise. Requires admin role.",
+    request=InvCodeCreateRequestSerializer,
+    responses={
+        201: InvCodeCreateResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 def invCodeCreate(request):
 	enterprise_name = request.data.get('name')
@@ -172,6 +193,16 @@ def invCodeCreate(request):
 		status=201
 	)
 	
+@extend_schema(
+    summary="Verify an invite code",
+    description="Validates an invite code and adds the authenticated user to the enterprise.",
+    request=InvCodeVerifyRequestSerializer,
+    responses={
+        201: InvCodeVerifyResponseSerializer,
+        400: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def invCodeVerify(request):

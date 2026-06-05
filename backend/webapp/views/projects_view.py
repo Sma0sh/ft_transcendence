@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer, ProjectCreateRequestSerializer, ProjectCreateResponseSerializer, ErrorResponseSerializer
 from webapp.limits import PROJECT_NAME_MAX
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
@@ -263,6 +263,17 @@ class Project_memberViewSet(viewsets.ModelViewSet):
                     defaults={"role": "admin"},
                 )
 
+@extend_schema(
+    summary="Create a project",
+    description="Creates a new project in the specified workspace. Requires owner or admin role in the workspace.",
+    request=ProjectCreateRequestSerializer,
+    responses={
+        201: ProjectCreateResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def projectCreate(request):
