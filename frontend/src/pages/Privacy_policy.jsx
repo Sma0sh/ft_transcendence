@@ -57,6 +57,7 @@ const PrivacyPolicy = ({ user, onLogout }) => {
             <ul className="list-disc ml-12 mt-2 mb-4 space-y-1">
               <li>First Name</li>
               <li>Last Name</li>
+              <li>Profile picture</li>
             </ul>
             <p>Creating an account with Google:</p>
             <ul className="list-disc ml-12 mt-2 mb-4 space-y-1">

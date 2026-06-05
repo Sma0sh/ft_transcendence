@@ -10,8 +10,8 @@ function Footer() {
 
         <div className="flex gap-6">
           <a href="/" className="hover:text-gray-300 transition-colors">Home</a>
-          <a href="/privacy_policy" className="hover:text-gray-300 transition-colors">Privacy</a>
-          <a href="/terms_of_service" className="hover:text-gray-300 transition-colors">Terms</a>
+          <a href="/privacy_policy" className="hover:text-gray-300 transition-colors">Privacy Policy</a>
+          <a href="/terms_of_service" className="hover:text-gray-300 transition-colors">Terms of Service</a>
         </div>
 
       </div>

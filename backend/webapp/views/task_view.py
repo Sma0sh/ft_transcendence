@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments, TaskFile
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer, Task_CommentsSerializer, TaskFileSerializer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer, Task_CommentsSerializer, TaskFileSerializer, TaskCreateRequestSerializer, TaskCreateResponseSerializer, TaskEditRequestSerializer, TaskEditResponseSerializer, UserManageRequestSerializer, UserManageResponseSerializer, NewCommentRequestSerializer, NewCommentResponseSerializer, ErrorResponseSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -21,6 +21,8 @@ from webapp.utils.auth import get_app_user
 from webapp.utils.validators import validate_due_date
 from webapp.limits import TASK_NAME_MAX, TASK_COMMENT_MAX
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework_api_key.permissions import HasAPIKey
+from rest_framework.exceptions import ValidationError
 
 def task_has_assignee(task, app_user):
     rel = getattr(task, "assigned_to", None)
@@ -75,37 +77,43 @@ class CanManageTasks(BasePermission):
 
 class CanManageTaskComments(BasePermission):
 	def has_permission(self, request, view):
+		if HasAPIKey().has_permission(request, view):
+			return True
 		return bool(request.user and request.user.is_authenticated)
 
 	def has_object_permission(self, request, view, obj):
 		if request.method in SAFE_METHODS:
 			return True
 
+		if HasAPIKey().has_permission(request, view):
+			return True
+
 		try:
 			app_user = get_app_user(request)
 		except Users.DoesNotExist:
 			return False
+
+		if app_user is None:
+			return False
+
 		task_obj = obj.task
 
 		if app_user.is_super or \
-		   task_obj.assigned_to.filter(id=app_user.id).exists() or \
-		   task_obj.created_by == app_user:
+		task_obj.assigned_to.filter(id=app_user.id).exists() or \
+		task_obj.created_by == app_user:
 			return True
 
 		return (
 			Enterprise_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
 			).exists()
 			or Workspace_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				workspace__workspace_projects__tasks=task_obj
 			).exists()
 			or Project_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				project=task_obj.project
 			).exists()
 		)
@@ -272,10 +280,11 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 
 	def get_queryset(self):
 		if not self.request.user or not self.request.user.is_authenticated:
+			if HasAPIKey().has_permission(self.request, self):
+				return Task_Comments.objects.all()
 			return Task_Comments.objects.none()
 
 		app_user = Users.objects.filter(auth_user=self.request.user).first()
-
 		if not app_user:
 			return Task_Comments.objects.none()
 
@@ -286,14 +295,16 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 			Q(task__created_by=app_user)
 			| Q(task__assigned_to=app_user)
 			| Q(task__project__project_members__user=app_user)
-			# | Q(task__project__workspace__workspace_members__user=app_user)
-			# | Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
+			| Q(task__project__workspace__workspace_members__user=app_user)
+			| Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
 		).distinct()
 
 	def get_serializer_context(self):
 		context = super().get_serializer_context()
 
+		# API key requests get full read context
 		if not self.request.user or not self.request.user.is_authenticated:
+			context['show_all'] = True  # or whatever level of detail is appropriate
 			return context
 
 		app_user = Users.objects.filter(auth_user=self.request.user).first()
@@ -309,8 +320,30 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 				context['project_member'] = True
 
 		return context
+	
+	def perform_create(self, serializer):
+		if HasAPIKey().has_permission(self.request, self):
+			try:
+				api_user = Users.objects.get(email='ApiTroll')
+			except Users.DoesNotExist:
+				raise ValidationError("API bot user not configured. Contact the system administrator.")
+			serializer.save(user=api_user)
+		else:
+			app_user = Users.objects.filter(auth_user=self.request.user).first()
+			serializer.save(user=app_user)
 
 #criaçao of task
+@extend_schema(
+    summary="Create a task",
+    description="Creates a new task in the specified project and assigns it to the creator.",
+    request=TaskCreateRequestSerializer,
+    responses={
+        201: TaskCreateResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def taskCreate(request):
@@ -366,6 +399,17 @@ def taskCreate(request):
 	)
 
 #edit of task
+@extend_schema(
+    summary="Edit a task",
+    description="Updates an existing task's fields. Requires task creator, assignee, or admin role.",
+    request=TaskEditRequestSerializer,
+    responses={
+        201: TaskEditResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def taskEdit(request):
@@ -424,6 +468,17 @@ def taskEdit(request):
 	)
 
 #user manegment
+@extend_schema(
+    summary="Assign or unassign a task",
+    description="Assigns a project member to a task, or clears the assignee if no user ID is provided.",
+    request=UserManageRequestSerializer,
+    responses={
+        201: UserManageResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def userManage(request):
@@ -477,6 +532,17 @@ def userManage(request):
 	)
 
 #new comment
+@extend_schema(
+    summary="Add a comment to a task",
+    description="Creates a new comment on a task. User must be the creator, assignee, or a project member.",
+    request=NewCommentRequestSerializer,
+    responses={
+        201: NewCommentResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def newComment(request):
