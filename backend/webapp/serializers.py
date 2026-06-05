@@ -380,9 +380,16 @@ class TaskFileSerializer(serializers.ModelSerializer):
 class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
 	user = UsersSerializer(many=False, read_only=True)
 	task = TaskSerializer(many=False, read_only=True)
+	task_id = serializers.PrimaryKeyRelatedField(
+		queryset=Task.objects.all(),
+		source='task',
+		write_only=True,
+		required=True,
+	)
+
 	class Meta:
 		model = Task_Comments
-		fields = ["id", "user", "task", "comment"]
+		fields = ["id", "user", "task", "task_id", "comment"]
 		
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
@@ -439,53 +446,76 @@ class ChatSerializer(serializers.ModelSerializer):
             return {'content': msg.content, 'sent_at': str(msg.sent_at)}
         return None
 
-class LoginRequestSerealizer(serializers.Serializer):
+class ErrorResponseSerializer(serializers.Serializer):
+	error = serializers.CharField()
+
+#login doc
+class LoginRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 	password = serializers.CharField(write_only=True)
 
-class LoginResponseSerealizer(serializers.Serializer):
+class LoginResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
-	user = serializers.EmailField()
+	requires_2fa = serializers.BooleanField()
+	email = serializers.EmailField()
 
-class RegisterRequestSerealizer(serializers.Serializer):
+#2factor doc
+class VerifyLoginCodeRequestSerializer(serializers.Serializer):
+	email = serializers.EmailField()
+	code = serializers.CharField(write_only=True)
+
+class VerifyLoginCodeUserSerializer(serializers.Serializer):
+	id = serializers.IntegerField()
+	email = serializers.EmailField()
+	first_name = serializers.CharField()
+	last_name = serializers.CharField()
+
+class VerifyLoginCodeResponseSerializer(serializers.Serializer):
+	success = serializers.BooleanField()
+	token = serializers.CharField()
+	refresh = serializers.CharField()
+	is_seted = serializers.BooleanField()
+	user = VerifyLoginCodeUserSerializer()
+
+class RegisterRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 	password = serializers.CharField(write_only=True)
 	password_confirm = serializers.CharField(write_only=True)
 	first_name = serializers.CharField()
 	last_name = serializers.CharField()
 
-class RegisterResponseSerealizer(serializers.Serializer):
+class RegisterResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
 	user = serializers.EmailField()
 
-class CheckEmailRequestSerealizer(serializers.Serializer):
+class CheckEmailRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 
-class CheckEmailResponseSerealizer(serializers.Serializer):
+class CheckEmailResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
 	user = serializers.EmailField()
 
-class ResetPasswordRequestSerealizer(serializers.Serializer):
+class ResetPasswordRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 	password = serializers.CharField(write_only=True)
 	password_confirm = serializers.CharField(write_only=True)
 
-class ResetPasswordResponseSerealizer(serializers.Serializer):
+class ResetPasswordResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
 	user = serializers.EmailField()
 
-class VerifyCodeRequestSerealizer(serializers.Serializer):
+class VerifyCodeRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 	code = serializers.CharField()
 
-class VerifyCodeResponseSerealizer(serializers.Serializer):
+class VerifyCodeResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
 	user = serializers.EmailField()
 
-class ResendCodeRequestSerealizer(serializers.Serializer):
+class ResendCodeRequestSerializer(serializers.Serializer):
 	email = serializers.EmailField()
 
-class ResendCodeResponseSerealizer(serializers.Serializer):
+class ResendCodeResponseSerializer(serializers.Serializer):
 	success = serializers.BooleanField()
 	user = serializers.EmailField()
 
@@ -495,3 +525,117 @@ class GoogleUserSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = User
 		fields = ["id", "email", "first_name", "last_name"]
+
+# google login doc
+class GoogleLoginRequestSerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+class GoogleLoginUserSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    email = serializers.EmailField()
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+
+class GoogleLoginResponseSerializer(serializers.Serializer):
+    is_seted = serializers.BooleanField()
+    user = GoogleLoginUserSerializer()
+    token = serializers.CharField()
+    refresh = serializers.CharField()
+
+# chat doc
+class ChatsPostRequestSerializer(serializers.Serializer):
+    other_user_id = serializers.IntegerField()
+
+class SendMessageRequestSerializer(serializers.Serializer):
+    chat_id = serializers.IntegerField()
+    content = serializers.CharField()
+
+# workspace create doc
+class WorkspaceCreateRequestSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    enterprise_id = serializers.IntegerField()
+
+class WorkspaceCreateResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    workspace = serializers.DictField()
+
+# project create doc
+class ProjectCreateRequestSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    description = serializers.CharField()
+    due_date = serializers.DateField()
+    workspace_id = serializers.IntegerField()
+
+class ProjectCreateResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    project = serializers.DictField()
+
+# setup enterprise doc
+class SetupEnterpriseRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    name = serializers.CharField()
+
+class SetupEnterpriseResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.DictField()
+
+# invite code doc
+class InvCodeCreateRequestSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    email = serializers.EmailField()
+
+class InvCodeCreateResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    inv_code = serializers.CharField()
+    enterprise = serializers.CharField()
+    user_info = serializers.CharField()
+
+class InvCodeVerifyRequestSerializer(serializers.Serializer):
+    code = serializers.CharField()
+
+class InvCodeVerifyResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    email = serializers.EmailField()
+    code = serializers.CharField()
+    enterprise = serializers.CharField()
+
+# task doc
+class TaskCreateRequestSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    description = serializers.CharField()
+    priority = serializers.CharField()
+    dueDate = serializers.DateField()
+    project_id = serializers.IntegerField()
+
+class TaskCreateResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    user = serializers.DictField()
+    task = serializers.DictField()
+
+class TaskEditRequestSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    description = serializers.CharField()
+    priority = serializers.CharField()
+    dueDate = serializers.DateField()
+    status = serializers.CharField()
+
+class TaskEditResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    task = serializers.DictField()
+
+class UserManageRequestSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    taskMemberId = serializers.IntegerField(required=False, allow_null=True)
+
+class UserManageResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    task = serializers.DictField()
+
+class NewCommentRequestSerializer(serializers.Serializer):
+    taskId = serializers.IntegerField()
+    comment = serializers.CharField()
+
+class NewCommentResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+    task_comment = serializers.DictField()

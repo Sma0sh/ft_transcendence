@@ -6,15 +6,33 @@ from rest_framework.response import Response
 from rest_framework import status
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
+from drf_spectacular.utils import extend_schema
 
 from webapp.models import Chat, Message, Users
-from webapp.serializers import ChatSerializer, MessageSerializer
+from webapp.serializers import ChatSerializer, MessageSerializer, ChatsPostRequestSerializer, SendMessageRequestSerializer, ErrorResponseSerializer
 
 
 def _get_app_user(request):
     return Users.objects.get(auth_user=request.user)
 
 
+@extend_schema(
+    methods=['GET'],
+    summary="List user chats",
+    description="Returns all chats the authenticated user is a member of.",
+    responses={200: ChatSerializer(many=True)},
+)
+@extend_schema(
+    methods=['POST'],
+    summary="Get or create a DM chat",
+    description="Gets an existing direct message chat with another user, or creates one if it doesn't exist.",
+    request=ChatsPostRequestSerializer,
+    responses={
+        200: ChatSerializer,
+        201: ChatSerializer,
+        400: ErrorResponseSerializer,
+    },
+)
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def chats(request):
@@ -50,6 +68,14 @@ def chats(request):
     )
 
 
+@extend_schema(
+    summary="Get messages for a chat",
+    description="Returns all messages in a chat ordered by sent time. User must be a member of the chat.",
+    responses={
+        200: MessageSerializer(many=True),
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def chat_messages(request, chat_id):
@@ -59,6 +85,16 @@ def chat_messages(request, chat_id):
     return Response(MessageSerializer(messages, many=True).data)
 
 
+@extend_schema(
+    summary="Send a message",
+    description="Sends a message to a chat and broadcasts it via WebSocket to all members.",
+    request=SendMessageRequestSerializer,
+    responses={
+        201: MessageSerializer,
+        400: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def send_message(request):
