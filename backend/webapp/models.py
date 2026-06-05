@@ -34,6 +34,11 @@ class Users(models.Model):
             admin_member = workspace.enterprise.enterprise_members.filter(role="admin").first()
             workspace.owner = admin_member.user if admin_member else None
             workspace.save(update_fields=["owner"])
+            Workspace_member.objects.update_or_create(
+                user=workspace.owner,
+                workspace=workspace,
+                defaults={"role": "admin"},
+            )
 
         for project in self.projects_owned.all():
             new_owner = None

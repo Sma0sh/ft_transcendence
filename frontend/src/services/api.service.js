@@ -6,6 +6,12 @@ const USER_CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 let selfUserInFlight = null
 
+const throwResponseError = (response) => {
+    const error = new Error(`Request failed: ${response.status}`)
+    error.status = response.status
+    throw error
+}
+
 export const saveCachedUser = (user) => {
   if (!user) return
   const payload = {
@@ -55,7 +61,7 @@ export const refreshAccessToken = async (onFailure) => {
   return data.access
 }
 
-export const getSelfUserCached = async (forceRefresh = false) => {
+export const getSelfUserCached = async (forceRefresh = true) => {
   if (forceRefresh) {
     const fresh = await getSelfUser()
     if (fresh) saveCachedUser(fresh)
@@ -147,13 +153,12 @@ export const getWorkspaces = async () => {
     })
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
 
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error('Failed to fetch workspaces:', error)
     throw error
   }
 }
@@ -166,13 +171,12 @@ export const getProjects = async () => {
     })
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
 
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error('Failed to fetch projects:', error)
     throw error
   }
 }
@@ -184,12 +188,18 @@ export const getSelfUser = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      if ([401, 403, 404, 500].includes(response.status)) {
+        clearToken()
+        clearCachedUser()
+        localStorage.removeItem('user')
+        window.location.href = '/'
+        return null
+      }
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
   } catch (error){
-    console.error ('Failed to fetch self user:', error)
     throw error
   }
 }
@@ -201,12 +211,11 @@ export const getTasks = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch tasks:', error)
     throw error
   }
 }
@@ -218,13 +227,12 @@ export const getFriends = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     //console.log(data)
     return Array.isArray(data.success) ? data.success : []
   }catch(error){
-    console.error ('Failed to fetch friends:', error)
     throw error
   }
 }
@@ -236,12 +244,11 @@ export const getEnterprise = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch enterprise:', error)
     throw error
   }
 }
@@ -253,12 +260,11 @@ export const getEnterpriseById = async (id) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch enterprise:', error)
     throw error
   }
 }
@@ -270,12 +276,11 @@ export const getEnterpriseMembersByEnterpriseId = async (enterpriseId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch enterprise members:', error)
     throw error
   }
 }
@@ -287,11 +292,10 @@ export const getEnterpriseWorkspacesByEnterpriseID = async(enterpriseId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch enterprise workspaces')
     throw error
   }
 }
@@ -303,12 +307,11 @@ export const getWorkspaceById = async (workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch workspace:', error)
     throw error
   }
 }
@@ -320,12 +323,11 @@ export const getWorkspaceMembersByWorkspaceId = async (workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch workspace members:', error)
     throw error
   }
 }
@@ -337,11 +339,10 @@ export const getWorkspaceProjectsByWorkspaceID = async(workspaceId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch workspace projects')
     throw error
   }
 }
@@ -353,12 +354,12 @@ export const getProjectById = async (projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
+    if (!data || Object.keys(data).length === 0) return null
     return data
   }catch(error){
-    console.error ('Failed to fetch project:', error)
     throw error
   }
 }
@@ -370,12 +371,11 @@ export const getProjectMembersByProjectId = async (projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch project members:', error)
     throw error
   }
 }
@@ -387,11 +387,10 @@ export const getProjectTasksByProjectID = async(projectId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok)
-        throw new Error(`Rquest failed: ${response.status}`)
+        throwResponseError(response)
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch project tasks')
     throw error
   }
 }
@@ -403,7 +402,7 @@ export const getTaskById = async (taskId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
@@ -411,7 +410,6 @@ export const getTaskById = async (taskId) => {
     if (error.message?.includes('404')) {
         throw error
     }
-    console.error ('Failed to fetch task:', error)
     throw error
   }
 }
@@ -422,13 +420,17 @@ export const getUserById = async (userId) => {
       method: 'GET',
       headers: getAuthHeaders(),
     })
+
+    if (response.status === 404) {
+      return null
+    }
+
     if (!response.ok){
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch user:', error)
     throw error
   }
 }
@@ -440,12 +442,11 @@ const getMembershipList = async (endpoint, userId) => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`)
+      throwResponseError(response)
     }
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error(`Failed to fetch ${endpoint}:`, error)
     return []
   }
 }
@@ -575,14 +576,13 @@ export const getAllUsers = async () => {
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      throwResponseError(response);
     }
 
     const data = await response.json();
     return data;
 
   } catch (error) {
-    console.error("Failed to fetch users:", error);
     return [];
   }
 }
@@ -595,13 +595,12 @@ try {
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      throwResponseError(response);
     }
 
     return await response.json();
 
   } catch (error) {
-    console.error("Failed to fetch comments:", error);
     return [];
   }
 }

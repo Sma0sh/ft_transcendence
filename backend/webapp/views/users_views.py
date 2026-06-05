@@ -137,6 +137,12 @@ class UsersViewSet(viewsets.ModelViewSet):
                 {"detail": "User profile not found or not linked"},
                 status=404
             )
+        except Exception as e:
+            logger.exception("users/me: unexpected error")
+            return Response(
+                {"detail": "User profile not found or not linked"},
+                status=404
+            )
 
         serializer = self.get_serializer(
             app_user,
