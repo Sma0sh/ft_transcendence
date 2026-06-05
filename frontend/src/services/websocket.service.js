@@ -73,7 +73,6 @@ const createManagedSocket = ({ getUrl, onMessage, onOpen, onClose, onError }) =>
         if (parsed.type === 'pong') return
         if (onMessage) onMessage(parsed)
       } catch (error) {
-        console.error('Invalid websocket payload', error)
       }
     }
 

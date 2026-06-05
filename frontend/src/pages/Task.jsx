@@ -250,10 +250,9 @@ function TaskPage({ user, onLogout }) {
                         navigate('/404', { replace: true })
                         return
                     }
-                    console.error('Failed to refresh after websocket event', err)
                 }
             },
-            onError: (event) => { console.error('Websocket error', event) },
+            onError: (event) => { },
         })
         return () => { if (socket) socket.close() }
     }, [task?.project?.id, taskid, loadTaskData, loadComments])

@@ -127,7 +127,7 @@ function UserPage({ users, onLogout }) {
                 const friendExists = friends.some((friend) => String(friend?.id) === String(userid))
                 setAreFriends(friendExists)
             } catch (err) {
-                console.error(err)
+                navigate('/404', { replace: true })
             }
         }
 

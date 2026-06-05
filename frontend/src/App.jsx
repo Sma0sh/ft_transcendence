@@ -117,7 +117,6 @@ function App() {
 				setIsAuthenticated(true)
         setIsSetup(parsedUser?.isSetup)
       } catch (error) {
-        console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
       }
     } else if (storedToken) {
