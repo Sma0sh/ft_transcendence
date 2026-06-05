@@ -249,7 +249,7 @@ function ChatWidget() {
                                                 }`}
                                             >
                                                 <span>{chatDisplayName(chat)}</span>
-                                                {status(chat.other_user.id)}
+                                                {chat.other_user ? status(chat.other_user.id) : null}
                                             </button>
                                         ))}
                                     </>

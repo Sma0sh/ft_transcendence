@@ -124,7 +124,7 @@ function UserPage({ users, onLogout }) {
                 const friendExists = friends.some((friend) => String(friend?.id) === String(userid))
                 setAreFriends(friendExists)
             } catch (err) {
-                console.error(err)
+                //console.error(err)
             }
         }
 
@@ -224,10 +224,10 @@ function UserPage({ users, onLogout }) {
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold text-white">User Profile</h1>
                 {!areFriends && (
-                    <Button variant="outline" action={addFriend}>Add Friend</Button>
+                    <Button variant="outline" action={addFriend}>Connect</Button>
                 )}
                 {areFriends && (
-                    <Button variant="outline" action={rmFriend}>Remove Friend</Button>
+                    <Button variant="outline" action={rmFriend}>Disconnect</Button>
                 )}
             </div>
 

@@ -262,6 +262,16 @@ function ProjectPage({ user, onLogout }) {
                 setProject(Array.isArray(projectData) ? (projectData[0] || null) : projectData)
                 setProjectMembers(Array.isArray(members) ? members : [])
                 setProjectTasks(Array.isArray(tasks) ? tasks : [])
+                let projectToSet = Array.isArray(projectData) ? (projectData[0] || null) : projectData
+
+                if (projectToSet) {
+                    if (projectToSet.created_at) {
+                        projectToSet.created_at = projectToSet.created_at.split('T')[0]
+                    }
+                    if (projectToSet.due_date) {
+                        projectToSet.due_date = projectToSet.due_date.split('T')[0]
+                    }
+                }
             } catch (err) {
                 setError(err.message || 'Failed to load Project')
             } finally {
