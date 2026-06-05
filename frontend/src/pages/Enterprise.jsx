@@ -47,7 +47,7 @@ function EnterprisePage({ user, onLogout }) {
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
             } catch (err) {
                 if (err.status === 404) {
-                    navigate('/404')
+                    navigate('/404', { replace: true })
                     return
                 }
             }

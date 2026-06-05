@@ -65,8 +65,6 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: frontend
-    environment:
-      VITE_GOOGLE_OAUTH_CLIENT_ID: ${VITE_GOOGLE_OAUTH_CLIENT_ID}
     networks:
       - frontend
 
@@ -75,8 +73,6 @@ services:
       - frontend
     image: nginx:1.29.5
     container_name: nginx
-    environment:
-      VITE_GOOGLE_OAUTH_CLIENT_ID: ${VITE_GOOGLE_OAUTH_CLIENT_ID}
     ports:
       - 80:80
       - 443:443

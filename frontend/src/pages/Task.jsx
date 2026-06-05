@@ -74,7 +74,7 @@ function TaskPage({ user, onLogout }) {
             return normalizedTask
         } catch (err) {
             if (err.message?.includes('404')) {
-                navigate('/tasks/', { replace: true })
+                navigate('/404', { replace: true })
                 return null
             }
             throw err
@@ -247,7 +247,7 @@ function TaskPage({ user, onLogout }) {
                     }
                 } catch (err) {
                     if (err.message?.includes('404')) {
-                        navigate('/tasks/', { replace: true })
+                        navigate('/404', { replace: true })
                         return
                     }
                     console.error('Failed to refresh after websocket event', err)
