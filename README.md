@@ -286,6 +286,10 @@ Users ────────────────────────�
 
 
 **Miguel Mota** [@mota494](https://github.com/mota494), _mloureir_ — **Developer**
+- Created google login oauth 
+- Implementation of file upload capabilities
+- Profile pictures for users
+- General debugging and code review
 
 
 **Teresa Chow** [@teresa-chow](https://github.com/teresa-chow), _tchow-so_ — **Developer**
