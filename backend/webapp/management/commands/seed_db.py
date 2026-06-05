@@ -167,49 +167,49 @@ class Command(BaseCommand):
 
         # project1 — Infrastructure Overhaul
         task1, _ = Task.objects.get_or_create(name='Set up cloud infrastructure', project=project1, created_by=users[1], status='done', priority=1)
-        task1.assigned_to.add(users[1], users[2])
+        task1.assigned_to.add(users[1])
         task2, _ = Task.objects.get_or_create(name='Configure CI/CD environment', project=project1, created_by=users[1], status='in_progress', priority=2)
-        task2.assigned_to.add(users[2], users[4])
+        task2.assigned_to.add(users[2])
 
         # project2 — DevOps Pipeline
         task3, _ = Task.objects.get_or_create(name='Automate deployment scripts', project=project2, created_by=users[2], status='in_progress', priority=1)
-        task3.assigned_to.add(users[2], users[1])
+        task3.assigned_to.add(users[2])
         task4, _ = Task.objects.get_or_create(name='Set up monitoring and alerts', project=project2, created_by=users[2], status='todo', priority=3)
         task4.assigned_to.add(users[6])
 
         # project3 — Product Roadmap Q3
         task5, _ = Task.objects.get_or_create(name='Define Q3 feature priorities', project=project3, created_by=users[3], status='done', priority=1)
-        task5.assigned_to.add(users[3], users[4])
+        task5.assigned_to.add(users[3])
         task6, _ = Task.objects.get_or_create(name='Stakeholder alignment meeting', project=project3, created_by=users[3], status='in_progress', priority=2)
-        task6.assigned_to.add(users[3], users[7])
+        task6.assigned_to.add(users[3])
 
         # project4 — UX Redesign
         task7, _ = Task.objects.get_or_create(name='Conduct user research interviews', project=project4, created_by=users[4], status='done', priority=2)
-        task7.assigned_to.add(users[4], users[3])
+        task7.assigned_to.add(users[4])
         task8, _ = Task.objects.get_or_create(name='Redesign dashboard wireframes', project=project4, created_by=users[4], status='todo', priority=1)
-        task8.assigned_to.add(users[4], users[8])
+        task8.assigned_to.add(users[4])
 
         # project5 — Enterprise Sales Push
         task9, _ = Task.objects.get_or_create(name='Identify top 20 enterprise leads', project=project5, created_by=users[5], status='done', priority=3)
-        task9.assigned_to.add(users[5], users[6])
+        task9.assigned_to.add(users[5])
         task10, _ = Task.objects.get_or_create(name='Prepare sales deck for Q3', project=project5, created_by=users[5], status='in_progress', priority=1)
-        task10.assigned_to.add(users[5], users[9])
+        task10.assigned_to.add(users[5])
 
         # project6 — Revenue Analytics
         task11, _ = Task.objects.get_or_create(name='Build revenue dashboard', project=project6, created_by=users[6], status='in_progress', priority=2)
-        task11.assigned_to.add(users[6], users[8])
+        task11.assigned_to.add(users[6])
         task12, _ = Task.objects.get_or_create(name='Analyse churn data for Q2', project=project6, created_by=users[6], status='todo', priority=3)
-        task12.assigned_to.add(users[6], users[9])
+        task12.assigned_to.add(users[6])
 
         # project7 — Supply Chain Optimisation
         task13, _ = Task.objects.get_or_create(name='Map current supplier network', project=project7, created_by=users[11], status='done', priority=2)
-        task13.assigned_to.add(users[11], users[12])
+        task13.assigned_to.add(users[11])
         task14, _ = Task.objects.get_or_create(name='Identify bottlenecks in logistics flow', project=project7, created_by=users[11], status='in_progress', priority=1)
         task14.assigned_to.add(users[11])
 
         # project8 — Vendor Onboarding
         task15, _ = Task.objects.get_or_create(name='Draft vendor onboarding checklist', project=project8, created_by=users[12], status='done', priority=3)
-        task15.assigned_to.add(users[12], users[11])
+        task15.assigned_to.add(users[12])
         task16, _ = Task.objects.get_or_create(name='Schedule vendor kick-off calls', project=project8, created_by=users[12], status='todo', priority=2)
         task16.assigned_to.add(users[12])
 
