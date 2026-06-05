@@ -280,7 +280,9 @@ Users ────────────────────────�
 ## Individual contributions
 
 **Diogo Sousa** [@Sma0sh](https://github.com/Sma0sh), _diteixei_ — **Tech Lead + Developer**
-
+-Project Setup: Initialized full-stack project with Django REST Framework, React + Vite, and Tailwind CSS, containerized with Docker
+-Frontend Development: Implemented real-time online status and integrated frontend components with backend REST APIs
+-API Development: Designed and developed REST API endpoints && methods, and API key authentication, rate limiting, public/admin access separation, and OpenAPI documentati (swagger)
 
 **Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer**
 
