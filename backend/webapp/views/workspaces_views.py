@@ -303,6 +303,22 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
 
         return context
 
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        app_user = instance.user
+        workspace = instance.workspace
+
+        Project_member.objects.filter(
+            user=app_user,
+            project__workspace=workspace
+        ).delete()
+        if workspace.owner.id == app_user.id:
+            admin_member = workspace.enterprise.enterprise_members.filter(role='admin').first()
+            workspace.owner = admin_member.user if admin_member else None
+            workspace.save(update_fields=["owner"])
+
+        return super().destroy(request, *args, **kwargs)
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def workspaceCreate(request):

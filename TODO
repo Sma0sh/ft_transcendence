@@ -1,13 +1,13 @@
-[ ] mudar nome "saved contacts" para "connections" / "connect" e "disconnect"
-[ ] "No tasks to display."
+[x] mudar nome "saved contacts" para "connections" / "connect" e "disconnect"
+[x] "No tasks to display."
 [ ] Página Enterprise tem flickering ao carregar
-[ ] possibility to have unassigned tasks
-[ ] delete editor member (adopt admin as owner of workspaces/projects created by editor)
+[X] possibility to have unassigned tasks
+[x] delete editor member (adopt admin as owner of workspaces/projects created by editor)
 
 [ ] Invite code na página de admin deveria ter algum feedback sobre se já foi usado
 [ ] Paginação era importante
-[ ] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
-[ ] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
+[x] Data de projecto: Created: 2026-05-27T21:38:39.151358Z ??
+[x] Se for único user associado à task não é removido -- cada task só deve ter um user, que é o responsável, não vários
 [ ] chat blocks on leading whitespaces, weird behavior
 [ ] project deveria ter visão a que workspace pertence ? isto e necessário?
 

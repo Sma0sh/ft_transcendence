@@ -88,7 +88,7 @@ function Profile({ user, onLogout }){
                             { label: 'Workspaces',  items: workspaces,  base: '/workspaces' },
                             { label: 'Projects',    items: projects,    base: '/projects' },
                             { label: 'Tasks',       items: tasks,       base: '/tasks' },
-                            { label: 'Saved Contacts', items: friends, base: '/users' },
+                            { label: 'Connections', items: friends, base: '/users' },
                         ].map((section) => (
                             <div key={section.label}>
                                 <h3 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">

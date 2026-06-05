@@ -93,7 +93,7 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 			setUser(data.user)
 			setIsAuthenticated(true)
 			setIsSetup?.(data.is_seted)
-			navigate(data.is_seted ? '/home' : '/post_register')
+			navigate(data.is_seted ? '/' : '/post_register')
 		} catch (err) {
 			setErrors({ general: [err.message || 'Google login failed'] })
 		}
