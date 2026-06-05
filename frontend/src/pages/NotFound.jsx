@@ -22,7 +22,7 @@ function NotFound({ user, onLogout }) {
           </p>
 
           <div className="mt-8 flex justify-center">
-            <Link to="/home">
+            <Link to="/">
               <Button variant="outline">
                 Return Home
               </Button>
