@@ -475,8 +475,7 @@ function TaskPage({ user, onLogout }) {
                                         setAddSlots([Date.now()])
                                     }
                                 }}
-                        >
-                            Replace user
+                        >{!taskMember ? 'Add user' : 'Replace user'}
                         </Button>
                     </div>
                     <div className="flex gap-2 mt-2">
