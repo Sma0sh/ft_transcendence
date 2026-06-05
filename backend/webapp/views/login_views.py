@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerealizer, LoginResponseSerealizer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer, ErrorResponseSerializer, VerifyLoginCodeRequestSerializer, VerifyLoginCodeResponseSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -23,13 +23,13 @@ import random
 ##AUTH TODO sign in
 
 @extend_schema(
-    summary="Create Login",
-    description="Creates a new Login.",
-    request=LoginRequestSerealizer,
+    summary="User login",
+    description="Validates credentials and sends a 2FA verification code to the user's email. Returns a session token on success.",
+    request=LoginRequestSerializer,
     responses={
-        200: LoginResponseSerealizer,
-        401: None,
-        404: None,
+        200: LoginResponseSerializer,
+        401: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
     }
 )
 @api_view(["POST"])
@@ -75,6 +75,16 @@ def login(request):
     except Users.DoesNotExist:
         return Response({"error": "User not found"}, status=404)
 
+@extend_schema(
+    summary="Verify login",
+    description="Validates 2FA code and login. Returns a session token on success and respective user information.",
+    request=VerifyLoginCodeRequestSerializer,
+    responses={
+        200: VerifyLoginCodeResponseSerializer,
+        400: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    }
+)
 @api_view(["POST"])
 def verify_login_code(request):
 

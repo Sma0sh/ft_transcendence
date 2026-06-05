@@ -9,13 +9,23 @@ import requests as http_requests
 from django.core.files.base import ContentFile
 
 from rest_framework_simplejwt.tokens import RefreshToken
+from drf_spectacular.utils import extend_schema
 
 from webapp.models import Users
-from webapp.serializers import GoogleUserSerializer
+from webapp.serializers import GoogleUserSerializer, GoogleLoginRequestSerializer, GoogleLoginResponseSerializer, ErrorResponseSerializer
 from webapp.utils.auth import generate_tokens_for_user
 from webapp.serializers import UsersSerializer
 
 class GoogleLoginView(APIView):
+    @extend_schema(
+        summary="Google OAuth login",
+        description="Authenticates or registers a user via Google OAuth. Returns JWT tokens and user info.",
+        request=GoogleLoginRequestSerializer,
+        responses={
+            200: GoogleLoginResponseSerializer,
+            400: ErrorResponseSerializer,
+        },
+    )
     def post(self, request):
         token = request.data.get("token")
         is_seted = True
