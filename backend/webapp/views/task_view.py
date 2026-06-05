@@ -21,6 +21,7 @@ from webapp.utils.auth import get_app_user
 from webapp.utils.validators import validate_due_date
 from webapp.limits import TASK_NAME_MAX, TASK_COMMENT_MAX
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework_api_key.permissions import HasAPIKey
 
 def task_has_assignee(task, app_user):
     rel = getattr(task, "assigned_to", None)
@@ -75,37 +76,43 @@ class CanManageTasks(BasePermission):
 
 class CanManageTaskComments(BasePermission):
 	def has_permission(self, request, view):
+		if HasAPIKey().has_permission(request, view):
+			return True
 		return bool(request.user and request.user.is_authenticated)
 
 	def has_object_permission(self, request, view, obj):
 		if request.method in SAFE_METHODS:
 			return True
 
+		if HasAPIKey().has_permission(request, view):
+			return True
+
 		try:
 			app_user = get_app_user(request)
 		except Users.DoesNotExist:
 			return False
+
+		if app_user is None:
+			return False
+
 		task_obj = obj.task
 
 		if app_user.is_super or \
-		   task_obj.assigned_to.filter(id=app_user.id).exists() or \
-		   task_obj.created_by == app_user:
+		task_obj.assigned_to.filter(id=app_user.id).exists() or \
+		task_obj.created_by == app_user:
 			return True
 
 		return (
 			Enterprise_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				enterprise__enterprise_workspaces__workspace_projects__tasks=task_obj
 			).exists()
 			or Workspace_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				workspace__workspace_projects__tasks=task_obj
 			).exists()
 			or Project_member.objects.filter(
-				user=app_user,
-				role="admin",
+				user=app_user, role="admin",
 				project=task_obj.project
 			).exists()
 		)
@@ -272,10 +279,11 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 
 	def get_queryset(self):
 		if not self.request.user or not self.request.user.is_authenticated:
+			if HasAPIKey().has_permission(self.request, self):
+				return Task_Comments.objects.all()
 			return Task_Comments.objects.none()
 
 		app_user = Users.objects.filter(auth_user=self.request.user).first()
-
 		if not app_user:
 			return Task_Comments.objects.none()
 
@@ -286,14 +294,16 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 			Q(task__created_by=app_user)
 			| Q(task__assigned_to=app_user)
 			| Q(task__project__project_members__user=app_user)
-			# | Q(task__project__workspace__workspace_members__user=app_user)
-			# | Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
+			| Q(task__project__workspace__workspace_members__user=app_user)
+			| Q(task__project__workspace__enterprise__enterprise_members__user=app_user)
 		).distinct()
 
 	def get_serializer_context(self):
 		context = super().get_serializer_context()
 
+		# API key requests get full read context
 		if not self.request.user or not self.request.user.is_authenticated:
+			context['show_all'] = True  # or whatever level of detail is appropriate
 			return context
 
 		app_user = Users.objects.filter(auth_user=self.request.user).first()
