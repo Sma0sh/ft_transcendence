@@ -1,10 +1,7 @@
-from django.urls import path, include
-from rest_framework import routers
+from django.urls import path
 from webapp.views import task_view
 
-router = routers.DefaultRouter()
-router.register(r"api/tasks_comments", task_view.Task_CommentsViewSet, basename="public-tasks-comments")
-
 urlpatterns = [
-    path("", include(router.urls)),
+    path("api/tasks_comments/", task_view.Task_CommentsViewSet.as_view({"get": "list", "post": "create"})),
+    path("api/tasks_comments/<int:pk>/", task_view.Task_CommentsViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"})),
 ]

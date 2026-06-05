@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.contrib.auth.models import User
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member
-from webapp.serializers import CheckEmailRequestSerealizer, CheckEmailResponseSerealizer, ResetPasswordRequestSerealizer, ResetPasswordResponseSerealizer, VerifyCodeRequestSerealizer, VerifyCodeResponseSerealizer, ResendCodeRequestSerealizer, ResendCodeResponseSerealizer
+from webapp.serializers import CheckEmailRequestSerializer, CheckEmailResponseSerializer, ResetPasswordRequestSerializer, ResetPasswordResponseSerializer, VerifyCodeRequestSerializer, VerifyCodeResponseSerializer, ResendCodeRequestSerializer, ResendCodeResponseSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -25,9 +25,9 @@ import random
 @extend_schema(
 	summary="Check if the user exists",
 	description="Search the database for the provided email address",
-	request=CheckEmailRequestSerealizer,
+	request=CheckEmailRequestSerializer,
 	responses={
-	 	201: CheckEmailResponseSerealizer,
+	 	201: CheckEmailResponseSerializer,
 	 	401: None,
 	 	404: None,
 	}
@@ -73,9 +73,9 @@ def request(request):
 @extend_schema(
 	summary="Check if the user exists",
 	description="Search the database for the provided email address",
-	request=VerifyCodeRequestSerealizer,
+	request=VerifyCodeRequestSerializer,
 	responses={
-	 	201: VerifyCodeResponseSerealizer,
+	 	201: VerifyCodeResponseSerializer,
 	 	401: None,
 	 	404: None,
 	}
@@ -120,9 +120,9 @@ def verify(request):
 @extend_schema(
 	summary="Check if the user exists",
 	description="Search the database for the provided email address",
-	request=ResendCodeRequestSerealizer,
+	request=ResendCodeRequestSerializer,
 	responses={
-	 	201: ResendCodeResponseSerealizer,
+	 	201: ResendCodeResponseSerializer,
 	 	401: None,
 	 	404: None,
 	}
@@ -166,9 +166,9 @@ def resend(request):
 @extend_schema(
 	summary="Check if the user exists",
 	description="Search the database for the provided email address",
-	request=ResetPasswordRequestSerealizer,
+	request=ResetPasswordRequestSerializer,
 	responses={
-	 	201: ResetPasswordResponseSerealizer,
+	 	201: ResetPasswordResponseSerializer,
 	 	401: None,
 	 	404: None,
 	}

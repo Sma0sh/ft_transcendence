@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from webapp.models import Users, Enterprise, Enterprise_member
-from webapp.serializers import RegisterRequestSerealizer, RegisterResponseSerealizer
+from webapp.serializers import RegisterRequestSerializer, RegisterResponseSerializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -26,9 +26,9 @@ def create_unique_code():
 @extend_schema(
     summary="User creation through register page",
     description="Creates a new user if email isn't already used.",
-    request=RegisterRequestSerealizer,
+    request=RegisterRequestSerializer,
     responses={
-        201: RegisterResponseSerealizer,
+        201: RegisterResponseSerializer,
         400: None,
     }
 )
