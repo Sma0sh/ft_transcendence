@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getTaskById } from '../services/api.service'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
 import { validateFileSize, validateFileType, ALLOWED_FILE_EXTENSIONS, LIMITS } from '../utils/validation'
@@ -35,8 +36,21 @@ function TaskFilesPage({ user, onLogout }) {
     }
 
     useEffect(() => {
-        loadFiles()
-    }, [taskid])
+        const initialize = async () => {
+            try {
+                await getTaskById(taskid)
+                await loadFiles()
+            } catch (error) {
+                if (error.status === 404) {
+                    navigate('/404', { replace: true })
+                } else {
+                    setError('Failed to load task files')
+                }
+            }
+        }
+
+        initialize()
+    }, [taskid, navigate])
 
     const handleUpload = async (e) => {
         e.preventDefault()

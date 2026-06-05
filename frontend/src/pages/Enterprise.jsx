@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { getEnterpriseMembersByEnterpriseId, getSelfUser, getSelfUserCached, getUserContextLists, saveCachedUser, getAuthHeaders } from '../services/api.service'
 import { useState, useEffect } from 'react'
 import AppLayout from '../components/layout/app/App_layout'
@@ -6,6 +6,7 @@ import Button from '../components/layout/btn/Button'
 
 function EnterprisePage({ user, onLogout }) {
     const { enterpriseid } = useParams()
+    const navigate = useNavigate()
     const [enterprise, setEnterprise] = useState(null)
     const [enterpriseMembers, setEnterpriseMembers] = useState([])
     const [error, setError] = useState('')
@@ -18,7 +19,7 @@ function EnterprisePage({ user, onLogout }) {
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null')
     const currentMember = enterpriseMembers.find(m => m.user?.id === currentUser?.id)
     const isAdmin = currentMember?.role === 'admin'
-
+    
     useEffect(() => {
         const loadEnterprise = async () => {
             try {
@@ -35,12 +36,20 @@ function EnterprisePage({ user, onLogout }) {
                 const eid = parseInt(enterpriseid)
                 const enterpriseInfo = (thisUser?.contextLists?.enterprises || []).find(e => e.id === eid)
 
+                if (!enterpriseInfo) {
+                    navigate('/404', { replace: true })
+                    return
+                }
+
                 setEnterprise(enterpriseInfo || null)
 
                 const membersData = await getEnterpriseMembersByEnterpriseId(enterpriseid)
                 setEnterpriseMembers(Array.isArray(membersData) ? membersData : [])
             } catch (err) {
-                setError(err.message || 'Failed to load enterprise')
+                if (err.status === 404) {
+                    navigate('/404', { replace: true })
+                    return
+                }
             }
         }
         loadEnterprise()

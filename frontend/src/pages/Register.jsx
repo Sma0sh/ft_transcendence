@@ -67,7 +67,6 @@ function Register({ setIsAuthenticated, setUser, setIsSetup }){
 			const data = await response.json()
 
 			if (response.ok) {
-					// console.log('Register successful:', data)
 					// Save token from response
 					if (data.token) {
 						setToken(data.token, data.refresh)

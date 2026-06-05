@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getAuthHeaders } from '../services/api.service'
 import { validateFileSize, validateFileType, ALLOWED_FILE_EXTENSIONS, LIMITS } from '../utils/validation'
 import AppLayout from '../components/layout/app/App_layout'
+import { getWorkspaceById } from '../services/api.service'
 import Button from '../components/layout/btn/Button'
 import FieldError, { inputErrorClass } from '../components/layout/form/FieldError'
 
@@ -35,8 +36,21 @@ function WorkspaceFilesPage({ user, onLogout }) {
     }
 
     useEffect(() => {
-        loadFiles()
-    }, [workspaceid])
+        const initialize = async () => {
+            try {
+                await getWorkspaceById(workspaceid)
+                await loadFiles()
+            } catch (error) {
+                if (error.status === 404) {
+                    navigate('/404', { replace: true })
+                } else {
+                    setError('Failed to load files')
+                }
+            }
+        }
+
+        initialize()
+    }, [workspaceid, navigate])
 
     const handleUpload = async (e) => {
         e.preventDefault()

@@ -51,7 +51,10 @@ function UserPage({ users, onLogout }) {
         const loadUser = async () => {
             try {
                 const userData = await getUserById(userid)
-
+                if (!userData) {
+                    navigate('/404', { replace: true })
+                    return
+                }
                 setUser(userData)
                 const me = await getSelfUser()
                     
@@ -124,7 +127,7 @@ function UserPage({ users, onLogout }) {
                 const friendExists = friends.some((friend) => String(friend?.id) === String(userid))
                 setAreFriends(friendExists)
             } catch (err) {
-                //console.error(err)
+                navigate('/404', { replace: true })
             }
         }
 
