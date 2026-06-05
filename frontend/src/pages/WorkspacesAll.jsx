@@ -100,7 +100,7 @@ function AllWorkspacesPage({ user, onLogout, membershipVersion = 0 }) {
             setErrorPop('Network error - is backend running?')
         } finally {
             setLoading(false)
-            console.log(formDataAddWorkspace)
+            // console.log(formDataAddWorkspace)
             //window.location.reload()
         }
     }

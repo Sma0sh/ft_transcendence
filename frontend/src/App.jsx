@@ -120,7 +120,7 @@ function App() {
 				setIsAuthenticated(true)
         setIsSetup((parsedUser.contextLists?.enterprises?.length ?? 0) !== 0)
       } catch (error) {
-        console.error('Error parsing stored user:', error)
+        //console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
       }
     } else if (storedToken) {

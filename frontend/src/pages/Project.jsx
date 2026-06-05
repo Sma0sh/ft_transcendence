@@ -343,7 +343,7 @@ function ProjectPage({ user, onLogout }) {
                                 <span>Due: {project.due_date || 'to be defined'}</span>
                             </div>
                             {project.description && (
-                                <p className="text-sm text-gray-400">{project.description}</p>
+                                <p className="text-sm text-gray-400 whitespace-pre-wrap break-words">{project.description}</p>
                             )}
                         </div>
 

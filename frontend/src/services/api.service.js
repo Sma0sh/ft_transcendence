@@ -55,7 +55,7 @@ export const refreshAccessToken = async (onFailure) => {
   return data.access
 }
 
-export const getSelfUserCached = async (forceRefresh = false) => {
+export const getSelfUserCached = async (forceRefresh = true) => {
   if (forceRefresh) {
     const fresh = await getSelfUser()
     if (fresh) saveCachedUser(fresh)
@@ -153,7 +153,7 @@ export const getWorkspaces = async () => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error('Failed to fetch workspaces:', error)
+    // console.error('Failed to fetch workspaces:', error)
     throw error
   }
 }
@@ -172,7 +172,7 @@ export const getProjects = async () => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error('Failed to fetch projects:', error)
+    // console.error('Failed to fetch projects:', error)
     throw error
   }
 }
@@ -184,12 +184,19 @@ export const getSelfUser = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
+      if ([401, 403, 404, 500].includes(response.status)) {
+        clearToken()
+        clearCachedUser()
+        localStorage.removeItem('user')
+        window.location.href = '/'
+        return null
+      }
       throw new Error(`Request failed: ${response.status}`)
     }
     const data = await response.json()
     return data
   } catch (error){
-    console.error ('Failed to fetch self user:', error)
+    // console.error ('Failed to fetch self user:', error)
     throw error
   }
 }
@@ -206,7 +213,7 @@ export const getTasks = async () => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch tasks:', error)
+    // console.error ('Failed to fetch tasks:', error)
     throw error
   }
 }
@@ -224,7 +231,7 @@ export const getFriends = async () => {
     //console.log(data)
     return Array.isArray(data.success) ? data.success : []
   }catch(error){
-    console.error ('Failed to fetch friends:', error)
+    // colsole.error ('Failed to fetch friends:', error)
     throw error
   }
 }
@@ -241,7 +248,7 @@ export const getEnterprise = async () => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch enterprise:', error)
+    // colsole.error ('Failed to fetch enterprise:', error)
     throw error
   }
 }
@@ -258,7 +265,7 @@ export const getEnterpriseById = async (id) => {
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch enterprise:', error)
+    // colsole.error ('Failed to fetch enterprise:', error)
     throw error
   }
 }
@@ -275,7 +282,7 @@ export const getEnterpriseMembersByEnterpriseId = async (enterpriseId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch enterprise members:', error)
+    // colsole.error ('Failed to fetch enterprise members:', error)
     throw error
   }
 }
@@ -291,7 +298,7 @@ export const getEnterpriseWorkspacesByEnterpriseID = async(enterpriseId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch enterprise workspaces')
+    // colsole.error('Failed to fetch enterprise workspaces')
     throw error
   }
 }
@@ -308,7 +315,7 @@ export const getWorkspaceById = async (workspaceId) => {
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch workspace:', error)
+    // colsole.error ('Failed to fetch workspace:', error)
     throw error
   }
 }
@@ -325,7 +332,7 @@ export const getWorkspaceMembersByWorkspaceId = async (workspaceId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch workspace members:', error)
+    // colsole.error ('Failed to fetch workspace members:', error)
     throw error
   }
 }
@@ -341,7 +348,7 @@ export const getWorkspaceProjectsByWorkspaceID = async(workspaceId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch workspace projects')
+    // colsole.error('Failed to fetch workspace projects')
     throw error
   }
 }
@@ -358,7 +365,7 @@ export const getProjectById = async (projectId) => {
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch project:', error)
+    // colsole.error ('Failed to fetch project:', error)
     throw error
   }
 }
@@ -375,7 +382,7 @@ export const getProjectMembersByProjectId = async (projectId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch(error){
-    console.error ('Failed to fetch project members:', error)
+    // colsole.error ('Failed to fetch project members:', error)
     throw error
   }
 }
@@ -391,7 +398,7 @@ export const getProjectTasksByProjectID = async(projectId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   }catch (error){
-    console.error('Failed to fetch project tasks')
+    // colsole.error('Failed to fetch project tasks')
     throw error
   }
 }
@@ -411,7 +418,7 @@ export const getTaskById = async (taskId) => {
     if (error.message?.includes('404')) {
         throw error
     }
-    console.error ('Failed to fetch task:', error)
+    // colsole.error ('Failed to fetch task:', error)
     throw error
   }
 }
@@ -428,7 +435,7 @@ export const getUserById = async (userId) => {
     const data = await response.json()
     return data
   }catch(error){
-    console.error ('Failed to fetch user:', error)
+    // colsole.error ('Failed to fetch user:', error)
     throw error
   }
 }
@@ -445,7 +452,7 @@ const getMembershipList = async (endpoint, userId) => {
     const data = await response.json()
     return Array.isArray(data) ? data : data.results || []
   } catch (error) {
-    console.error(`Failed to fetch ${endpoint}:`, error)
+    // colsole.error(`Failed to fetch ${endpoint}:`, error)
     return []
   }
 }
@@ -582,7 +589,7 @@ export const getAllUsers = async () => {
     return data;
 
   } catch (error) {
-    console.error("Failed to fetch users:", error);
+    // colsole.error("Failed to fetch users:", error);
     return [];
   }
 }
@@ -601,7 +608,7 @@ try {
     return await response.json();
 
   } catch (error) {
-    console.error("Failed to fetch comments:", error);
+    // colsole.error("Failed to fetch comments:", error);
     return [];
   }
 }

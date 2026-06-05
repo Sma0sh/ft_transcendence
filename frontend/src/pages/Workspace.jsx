@@ -272,7 +272,7 @@ function WorkspacePage({ user, onLogout }) {
 
                 setEnterpriseMembers(Array.isArray(members) ? members : [])
             } catch (err) {
-                console.error(err)
+                // console.error(err)
             }
         }
         loadEnterpriseMembers()
