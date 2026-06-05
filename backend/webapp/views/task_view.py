@@ -22,6 +22,7 @@ from webapp.utils.validators import validate_due_date
 from webapp.limits import TASK_NAME_MAX, TASK_COMMENT_MAX
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework_api_key.permissions import HasAPIKey
+from rest_framework.exceptions import ValidationError
 
 def task_has_assignee(task, app_user):
     rel = getattr(task, "assigned_to", None)
@@ -319,6 +320,17 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 				context['project_member'] = True
 
 		return context
+	
+	def perform_create(self, serializer):
+		if HasAPIKey().has_permission(self.request, self):
+			try:
+				api_user = Users.objects.get(email='ApiBot')
+			except Users.DoesNotExist:
+				raise ValidationError("API bot user not configured. Contact the system administrator.")
+			serializer.save(user=api_user)
+		else:
+			app_user = Users.objects.filter(auth_user=self.request.user).first()
+			serializer.save(user=app_user)
 
 #criaçao of task
 @api_view(["POST"])

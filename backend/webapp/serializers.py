@@ -377,9 +377,16 @@ class TaskFileSerializer(serializers.ModelSerializer):
 class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
 	user = UsersSerializer(many=False, read_only=True)
 	task = TaskSerializer(many=False, read_only=True)
+	task_id = serializers.PrimaryKeyRelatedField(  # ← add this
+		queryset=Task.objects.all(),
+		source='task',
+		write_only=True,
+		required=True,
+	)
+
 	class Meta:
 		model = Task_Comments
-		fields = ["id", "user", "task", "comment"]
+		fields = ["id", "user", "task", "task_id", "comment"]
 		
 	def to_representation(self, instance):
 		data = super().to_representation(instance)
