@@ -94,3 +94,15 @@ export function validateFileType(file) {
     return 'Unsupported file type. Allowed: PDF, PNG, JPEG, TXT, ZIP'
   return null
 }
+
+export function validateProfilePictureType(file) {
+  if (!file) return null
+  const allowedTypes = [
+    'image/png',
+    'image/jpeg',
+  ]
+  if (!allowedTypes.includes(file.type)) {
+    return 'Only PNG and JPEG images are allowed'
+  }
+  return null
+}

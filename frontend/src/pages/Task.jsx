@@ -55,6 +55,10 @@ function TaskPage({ user, onLogout }) {
     const loadTaskData = useCallback(async () => {
         try {
             const taskData = await getTaskById(taskid)
+            if (!taskData) {
+                navigate('/404', { replace: true })
+                return
+            }
             const normalizedTask = Array.isArray(taskData) ? (taskData[0] || null) : taskData
             normalizedTask.created_at = normalizedTask.created_at.split('T')[0]
             setTask(normalizedTask)
@@ -72,7 +76,7 @@ function TaskPage({ user, onLogout }) {
             return normalizedTask
         } catch (err) {
             if (err.message?.includes('404')) {
-                navigate('/tasks/', { replace: true })
+                navigate('/404', { replace: true })
                 return null
             }
             throw err
@@ -219,7 +223,10 @@ function TaskPage({ user, onLogout }) {
                 const commentsData = await getCommentsByTaskId(taskid)
                 setComments(commentsData)
             } catch (err) {
-                setError(err.message || 'Failed to load task')
+                if (err.message?.includes('404')) {
+                    navigate('/404', { replace: true })
+                    return
+                }
             }
         }
         loadTask()
@@ -247,13 +254,12 @@ function TaskPage({ user, onLogout }) {
                     }
                 } catch (err) {
                     if (err.message?.includes('404')) {
-                        navigate('/tasks/', { replace: true })
+                        navigate('/404', { replace: true })
                         return
                     }
-                    console.error('Failed to refresh after websocket event', err)
                 }
             },
-            onError: (event) => { console.error('Websocket error', event) },
+            onError: (event) => { },
         })
         return () => { if (socket) socket.close() }
     }, [task?.project?.id, taskid, loadTaskData, loadComments])

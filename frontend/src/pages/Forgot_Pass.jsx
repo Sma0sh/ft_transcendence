@@ -54,7 +54,6 @@ function ForgotPassword() {
       }
 
     } catch (err) {
-      console.log(err)
 			setErrors({ general: ["Network error - is backend running?"] });
     }
   }
@@ -140,7 +139,6 @@ function ForgotPassword() {
         }
       }
 		} catch (err) {
-      console.log(err)
 			setErrors({ general: ["Network error - is backend running?"] });
 		} finally {
 			setLoading(false)

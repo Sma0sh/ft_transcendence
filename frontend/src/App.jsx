@@ -24,6 +24,7 @@ import { connectUserSocket } from './services/websocket.service'
 import Footer from './components/layout/footer/Footer'
 import ChatWidget from './components/layout/chat/Chat_widget'
 import LinkButton from "./components/layout/btn/Button_Link"
+import NotFound from './pages/NotFound'
 
 const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
 
@@ -120,7 +121,6 @@ function App() {
 				setIsAuthenticated(true)
         setIsSetup((parsedUser.contextLists?.enterprises?.length ?? 0) !== 0)
       } catch (error) {
-        console.error('Error parsing stored user:', error)
         localStorage.removeItem('user')
       }
     } else if (storedToken) {
@@ -334,6 +334,8 @@ function App() {
               </RequireAuth>
             }
           />
+          <Route path="/404" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
         {isAuthenticated && <ChatWidget />}

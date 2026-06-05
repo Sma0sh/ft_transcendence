@@ -52,23 +52,32 @@ function WorkspacePage({ user, onLogout }) {
 
     useEffect(() => {
         const loadWorkspace = async () => {
+            setLoading(true)
             try {
-                const [workspaceData, members, projects] = await Promise.all([
-                    getWorkspaceById(workspaceid),
+                const workspaceData = await getWorkspaceById(workspaceid)
+                if (!workspaceData) {
+                    navigate('/404', { replace: true })
+                    return
+                }
+                const [members, projects] = await Promise.all([
                     getWorkspaceMembersByWorkspaceId(workspaceid),
                     getWorkspaceProjectsByWorkspaceID(workspaceid)
                 ])
-                setWorkspace(Array.isArray(workspaceData) ? (workspaceData[0] || null) : workspaceData)
-                setWorkspaceMembers(Array.isArray(members) ? members : [])
-                setWorkspaceProjects(Array.isArray(projects) ? projects : [])
+                setWorkspace(workspaceData)
+                setWorkspaceMembers(members || [])
+                setWorkspaceProjects(projects || [])
             } catch (err) {
+                if (err?.status === 404) {
+                    navigate('/404', { replace: true })
+                    return
+                }
                 setError(err.message || 'Failed to load workspace')
             } finally {
                 setLoading(false)
             }
         }
         loadWorkspace()
-    }, [])
+    }, [workspaceid])
 
     const handleChangeAddProject = (e) => {
         setFormDataAddProject(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -272,7 +281,7 @@ function WorkspacePage({ user, onLogout }) {
 
                 setEnterpriseMembers(Array.isArray(members) ? members : [])
             } catch (err) {
-                console.error(err)
+                navigate('/404', { replace: true })
             }
         }
         loadEnterpriseMembers()

@@ -251,35 +251,48 @@ function ProjectPage({ user, onLogout }) {
         }
     }
 
-    useEffect(() => {
-        const loadProject = async () => {
-            try {
-                const [projectData, members, tasks] = await Promise.all([
-                    getProjectById(projectid),
-                    getProjectMembersByProjectId(projectid),
-                    getProjectTasksByProjectID(projectid)
-                ])
-                setProject(Array.isArray(projectData) ? (projectData[0] || null) : projectData)
-                setProjectMembers(Array.isArray(members) ? members : [])
-                setProjectTasks(Array.isArray(tasks) ? tasks : [])
-                let projectToSet = Array.isArray(projectData) ? (projectData[0] || null) : projectData
+useEffect(() => {
+    const loadProject = async () => {
+        try {
+            const projectData = await getProjectById(projectid)
+            const projectToSet = Array.isArray(projectData)
+                ? (projectData[0] || null)
+                : projectData
 
-                if (projectToSet) {
-                    if (projectToSet.created_at) {
-                        projectToSet.created_at = projectToSet.created_at.split('T')[0]
-                    }
-                    if (projectToSet.due_date) {
-                        projectToSet.due_date = projectToSet.due_date.split('T')[0]
-                    }
-                }
-            } catch (err) {
-                setError(err.message || 'Failed to load Project')
-            } finally {
-                setLoading(false)
+            if (!projectToSet) {
+                navigate('/404', { replace: true })
+                return
             }
+            if (projectToSet.created_at) {
+                projectToSet.created_at =
+                    projectToSet.created_at.split('T')[0]
+            }
+            if (projectToSet.due_date) {
+                projectToSet.due_date =
+                    projectToSet.due_date.split('T')[0]
+            }
+            setProject(projectToSet)
+            const [members, tasks] = await Promise.all([
+                getProjectMembersByProjectId(projectid),
+                getProjectTasksByProjectID(projectid)
+            ])
+            setProjectMembers(Array.isArray(members) ? members : [])
+            setProjectTasks(Array.isArray(tasks) ? tasks : [])
+        } catch (err) {
+            const status =
+                err?.status ||
+                Number(err?.message?.match?.(/(\d{3})/)?.[1])
+            if (status === 404) {
+                navigate('/404', { replace: true })
+                return
+            }
+            setError(err.message || 'Failed to load Project')
+        } finally {
+            setLoading(false)
         }
-        loadProject()
-    }, [])
+    }
+    loadProject()
+}, [projectid, navigate])
 
     useEffect(() => {
         if (!project?.workspace?.id) return
