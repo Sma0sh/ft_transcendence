@@ -112,3 +112,11 @@ class Enterprise_memberViewSet(viewsets.ModelViewSet):
                 context['requester_user_id'] = app_user.id
 
         return context
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        app_user = instance.user
+
+        response = super().destroy(request, *args, **kwargs)
+        app_user.delete()
+        return response

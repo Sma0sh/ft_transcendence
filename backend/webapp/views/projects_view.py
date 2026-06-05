@@ -234,12 +234,34 @@ class Project_memberViewSet(viewsets.ModelViewSet):
         if self.request.user and self.request.user.is_authenticated:
             try:
                 app_user = get_app_user(self.request)
-
                 if app_user:
                     context['requester_user_id'] = app_user.id
             except Users.DoesNotExist:
                 pass
         return context
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        app_user = instance.user
+        project = instance.project
+
+        Task.objects.filter(project=project, assigned_to=app_user).update(assigned_to=None)
+
+        if project.owner_id == app_user.id:
+            new_owner = project.workspace.owner
+            if project.workspace and project.workspace.enterprise:
+                admin_member = project.workspace.enterprise.enterprise_members.filter(role="admin").first()
+                new_owner = admin_member.user if admin_member else None
+
+            project.owner = new_owner
+            project.save(update_fields=["owner"])
+
+            if new_owner:
+                Project_member.objects.update_or_create(
+                    user=new_owner,
+                    project=project,
+                    defaults={"role": "admin"},
+                )
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])

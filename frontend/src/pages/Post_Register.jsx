@@ -52,7 +52,6 @@ function PostRegister({ setIsSetup, setUser }){
             })
 
             const data = await response.json()
-            console.log(data)
 
             if (response.ok) {
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -62,7 +61,7 @@ function PostRegister({ setIsSetup, setUser }){
                 setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
-                navigate('/home')
+                navigate('/')
             } else {
                 setErrors({ general: [data.error || 'Failed to create an enterprise'] })
             }
@@ -89,7 +88,6 @@ function PostRegister({ setIsSetup, setUser }){
             })
 
             const data = await response.json()
-            console.log(data)
 
             if (response.ok) {
                 const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -99,7 +97,7 @@ function PostRegister({ setIsSetup, setUser }){
                 setUser?.(updatedUser)
                 await getSelfUserCached(true)
                 setIsSetup(true)
-                navigate('/home')
+                navigate('/')
             } else {
                 setErrors({ general: [data.error || 'Failed to join an enterprise'] })
             }
