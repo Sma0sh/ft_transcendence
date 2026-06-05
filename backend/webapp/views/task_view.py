@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from webapp.models import Workspace, Workspace_member, Users, Project, Project_member, Task, Enterprise, Enterprise_member, Task_Comments, TaskFile
-from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer, Task_CommentsSerializer, TaskFileSerializer
+from webapp.serializers import WorkspaceSerializer, Workspace_memberSerializer, UsersSerializer, ProjectSerializer, Project_memberSerializer, TaskSerializer, EnterpriseSerializer, Enterprise_memberSerializer, LoginRequestSerializer, LoginResponseSerializer, Task_CommentsSerializer, TaskFileSerializer, TaskCreateRequestSerializer, TaskCreateResponseSerializer, TaskEditRequestSerializer, TaskEditResponseSerializer, UserManageRequestSerializer, UserManageResponseSerializer, NewCommentRequestSerializer, NewCommentResponseSerializer, ErrorResponseSerializer
 from rest_framework import permissions, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.auth import login as django_login
@@ -333,6 +333,17 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 			serializer.save(user=app_user)
 
 #criaçao of task
+@extend_schema(
+    summary="Create a task",
+    description="Creates a new task in the specified project and assigns it to the creator.",
+    request=TaskCreateRequestSerializer,
+    responses={
+        201: TaskCreateResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def taskCreate(request):
@@ -388,6 +399,17 @@ def taskCreate(request):
 	)
 
 #edit of task
+@extend_schema(
+    summary="Edit a task",
+    description="Updates an existing task's fields. Requires task creator, assignee, or admin role.",
+    request=TaskEditRequestSerializer,
+    responses={
+        201: TaskEditResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def taskEdit(request):
@@ -446,6 +468,17 @@ def taskEdit(request):
 	)
 
 #user manegment
+@extend_schema(
+    summary="Assign or unassign a task",
+    description="Assigns a project member to a task, or clears the assignee if no user ID is provided.",
+    request=UserManageRequestSerializer,
+    responses={
+        201: UserManageResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def userManage(request):
@@ -499,6 +532,17 @@ def userManage(request):
 	)
 
 #new comment
+@extend_schema(
+    summary="Add a comment to a task",
+    description="Creates a new comment on a task. User must be the creator, assignee, or a project member.",
+    request=NewCommentRequestSerializer,
+    responses={
+        201: NewCommentResponseSerializer,
+        400: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+        404: ErrorResponseSerializer,
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def newComment(request):
