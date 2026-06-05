@@ -380,7 +380,7 @@ class TaskFileSerializer(serializers.ModelSerializer):
 class Task_CommentsSerializer(serializers.HyperlinkedModelSerializer):
 	user = UsersSerializer(many=False, read_only=True)
 	task = TaskSerializer(many=False, read_only=True)
-	task_id = serializers.PrimaryKeyRelatedField(  # ← add this
+	task_id = serializers.PrimaryKeyRelatedField(
 		queryset=Task.objects.all(),
 		source='task',
 		write_only=True,
