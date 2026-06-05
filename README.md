@@ -285,6 +285,11 @@ Users ────────────────────────�
 
 
 **Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer**
+- database design & implementation: created and maintained Django data models, defining the application's database schema and relationships
+- feature/module: full-stack CRUD operations (frontend and backend) for core application entities
+- authentication & security: implemented JWT authentication with access and refresh token-based session management
+- API development: developed backend endpoints and integrated frontend components with REST APIs
+- debugging and code review
 
 
 **Miguel Mota** [@mota494](https://github.com/mota494), _mloureir_ — **Developer**
@@ -296,7 +301,7 @@ Users ────────────────────────�
 - automation: contributes to Makefile automation rules
 - code hygiene: rotate exposed credentials, use secrets, strengthening code patterns
 - feature/module: websockets
-- debugging and 
+- debugging and code review
 - coordination: scheduling and facilitating team meetings, branching strategy, adoption of conventional commits, PR template, github projects set up
 
 ___
