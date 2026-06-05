@@ -29,7 +29,7 @@ def create_unique_code():
     request=RegisterRequestSerializer,
     responses={
         201: RegisterResponseSerializer,
-        400: None,
+        400: ErrorResponseSerializer,
     }
 )
 @api_view(["POST"])
