@@ -28,7 +28,16 @@ urlpatterns = [
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 
     #documentation for client (api_key)
-    path("api/schema/public/", SpectacularAPIView.as_view(urlconf="webapp.urls_doc.urls_public", custom_settings={'TITLE': 'Public API', 'DESCRIPTION': 'Public endpoints only'}), name='schema_public'),
+    path("api/schema/public/", SpectacularAPIView.as_view(
+    urlconf="webapp.urls_doc.urls_public",
+    custom_settings={
+        'TITLE': 'Public API',
+        'DESCRIPTION': 'Public endpoints only',
+        'VERSION': '1.0.0',
+        'SECURITY': [{"ApiKeyAuth": []}],
+        'AUTHENTICATION_WHITELIST': [],
+    }
+    ), name='schema_public'),
     path("api/docs/public/", SpectacularSwaggerView.as_view(url_name='schema_public'),  name='swagger_ui_public'),
     path("api/redoc/public/", SpectacularRedocView.as_view(url_name="schema_public"), name="redoc_public"),
 
