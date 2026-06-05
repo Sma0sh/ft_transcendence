@@ -175,6 +175,8 @@ function TaskPage({ user, onLogout }) {
     }
 
     const deleteTask = async () => {
+        const confirmed = window.confirm('Delete this task permanently?')
+        if (!confirmed) return
         setError('')
         navigatingRef.current = true
         try {
@@ -293,9 +295,19 @@ function TaskPage({ user, onLogout }) {
                                 <span className="text-gray-400">
                                     Project: <Link to={`/projects/${task.project?.id}`} className="text-gray-300 hover:text-white transition-colors">{task.project?.name || '-'}</Link>
                                 </span>
-                                <span className="text-gray-400">
-                                    Created by: <Link to={`/users/${task.created_by?.id}`} className="text-gray-300 hover:text-white transition-colors">{[task.created_by?.first_name, task.created_by?.last_name].filter(Boolean).join(' ') || '-'}</Link>
-                                </span>
+                            <span className="text-gray-400">
+                                Created by:{' '}
+                                {task.created_by?.id ? (
+                                    <Link
+                                        to={`/users/${task.created_by.id}`}
+                                        className="text-gray-300 hover:text-white transition-colors"
+                                    >
+                                        {[task.created_by.first_name, task.created_by.last_name].filter(Boolean).join(' ') || '-'}
+                                    </Link>
+                                ) : (
+                                    <span className="text-gray-300">-</span>
+                                )}
+                            </span>
                             </div>
                             <div className="flex gap-6 text-sm text-gray-400 items-center">
                                 <span>Created: {task.created_at ? String(task.created_at).slice(0, 10) : '-'}</span>
@@ -463,8 +475,7 @@ function TaskPage({ user, onLogout }) {
                                         setAddSlots([Date.now()])
                                     }
                                 }}
-                        >
-                            + Add user
+                        >{!taskMember ? 'Add user' : 'Replace user'}
                         </Button>
                     </div>
                     <div className="flex gap-2 mt-2">

@@ -248,6 +248,8 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 			'name': data.get('name'),
 			'description': data.get('description'),
 			'owner': data.get('owner'),
+			'created_at': data.get('created_at'),
+			'due_date': data.get('due_date'),
 		}
 		if context.get('show_all') or context.get('project_member'):
 			return data
@@ -255,6 +257,7 @@ class ProjectSerializer(serializers.HyperlinkedModelSerializer):
 			requester_id = context.get('requester_user_id')
 			if requester_id:
 				result['project_members'] = data.get('project_members')
+			return result
 		if context.get('enterprise_member'):
 			return result
 		return {'id': data.get('id'),}

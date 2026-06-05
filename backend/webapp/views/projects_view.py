@@ -245,7 +245,8 @@ class Project_memberViewSet(viewsets.ModelViewSet):
         app_user = instance.user
         project = instance.project
 
-        Task.objects.filter(project=project, assigned_to=app_user).update(assigned_to=None)
+        for task in project.tasks.filter(assigned_to=app_user):
+            task.assigned_to.remove(app_user)
 
         if project.owner_id == app_user.id:
             new_owner = project.workspace.owner
@@ -262,6 +263,8 @@ class Project_memberViewSet(viewsets.ModelViewSet):
                     project=project,
                     defaults={"role": "admin"},
                 )
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])

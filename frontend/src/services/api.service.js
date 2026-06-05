@@ -61,7 +61,7 @@ export const refreshAccessToken = async (onFailure) => {
   return data.access
 }
 
-export const getSelfUserCached = async (forceRefresh = false) => {
+export const getSelfUserCached = async (forceRefresh = true) => {
   if (forceRefresh) {
     const fresh = await getSelfUser()
     if (fresh) saveCachedUser(fresh)
@@ -188,6 +188,13 @@ export const getSelfUser = async () => {
       headers: getAuthHeaders(),
     })
     if (!response.ok) {
+      if ([401, 403, 404, 500].includes(response.status)) {
+        clearToken()
+        clearCachedUser()
+        localStorage.removeItem('user')
+        window.location.href = '/'
+        return null
+      }
       throwResponseError(response)
     }
     const data = await response.json()
