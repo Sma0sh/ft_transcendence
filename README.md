@@ -85,10 +85,10 @@ ___
 
 | Member | GitHub | Login | Role(s) |
 |---|---|---|---|
-| Diogo Sousa | [@Sma0sh](https://github.com/Sma0sh) | diteixei | Developer |
-| Maria Fortunato | [@mfortuna23](https://github.com/mfortuna23) | mfortuna | Developer |
+| Diogo Sousa | [@Sma0sh](https://github.com/Sma0sh) | diteixei | Developer + Tech Lead |
+| Maria Fortunato | [@mfortuna23](https://github.com/mfortuna23) | mfortuna | Developer + PO |
 | Miguel Mota | [@mota494](https://github.com/mota494) | mloureir | Developer |
-| Teresa Chow | [@teresa-chow](https://github.com/teresa-chow) | tchow-so | Developer |
+| Teresa Chow | [@teresa-chow](https://github.com/teresa-chow) | tchow-so | Developer + PM |
 
 **Role descriptions:**
 - **Product Owner**: _Defines the product vision, prioritizes features, and ensures the project meets user needs._
@@ -281,32 +281,36 @@ Users ────────────────────────�
 
 ## Individual contributions
 
-**Diogo Sousa** [@Sma0sh](https://github.com/Sma0sh), _diteixei_ — **Developer**
+**Diogo Sousa** [@Sma0sh](https://github.com/Sma0sh), _diteixei_ — **Developer & Tech Lead**
+- Project Setup: Initialized full-stack project with Django REST Framework, React + Vite, and Tailwind CSS, containerized with Docker
+- Frontend Development: Implemented real-time online status and integrated frontend components with backend REST APIs
+- API Development: Designed and developed REST API endpoints && methods, and API key authentication, rate limiting, public/admin access separation, and OpenAPI documentati (swagger)
+- Debugging and code review
 
-
-**Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer**
-- database design & implementation: created and maintained Django data models, defining the application's database schema and relationships
-- feature/module: full-stack CRUD operations (frontend and backend) for core application entities
-- authentication & security: implemented JWT authentication with access and refresh token-based session management
+**Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer & Product Owner**
+- Database design & implementation: created and maintained Django data models, defining the application's database schema and relationships
+- Feature/module: full-stack CRUD operations (frontend and backend) for core application entities
+- Authentication & security: implemented JWT authentication with access and refresh token-based session management
 - API development: developed backend endpoints and integrated frontend components with REST APIs
-- debugging and code review
-
+- Debugging and code review
+- Co-coordination: facilitating team meetings
 
 **Miguel Mota** [@mota494](https://github.com/mota494), _mloureir_ — **Developer**
+- Product concept
 - Created google login oauth 
 - Implementation of file upload capabilities
 - Profile pictures for users
-- General debugging and code review
+- Debugging and code review
 
 
-**Teresa Chow** [@teresa-chow](https://github.com/teresa-chow), _tchow-so_ — **Developer**
-- planning: foundational flowchart and Entity Relationship Diagram (ERD) -- iterated over, recommended Swagger adoption for API documentation
-- infrastruture: container orchestration (Docker Compose), reverse proxy (nginx) and HTTPS, healthchecks, network segmentation
-- automation: contributes to Makefile automation rules
-- code hygiene: rotate exposed credentials, use secrets, strengthening code patterns
-- feature/module: websockets
-- debugging and code review
-- coordination: scheduling and facilitating team meetings, branching strategy, adoption of conventional commits, PR template, github projects set up
+**Teresa Chow** [@teresa-chow](https://github.com/teresa-chow), _tchow-so_ — **Developer & Project Manager**
+- Planning: foundational flowchart and Entity Relationship Diagram (ERD) -- iterated over, recommended Swagger adoption for API documentation
+- Infrastruture: container orchestration (Docker Compose), reverse proxy (nginx) and HTTPS, healthchecks, network segmentation
+- Automation: contributes to Makefile automation rules
+- Code hygiene: rotate exposed credentials, use secrets, strengthening code patterns
+- Feature/module: websockets
+- Debugging and code review
+- Coordination: scheduling and co-facilitating team meetings, branching strategy, adoption of conventional commits, PR template, github projects set up
 
 ___
 ## Resources
@@ -324,7 +328,7 @@ ___
 
 ### AI Usage
 
-AI  modelsassisted the team by tutoring and guiding us through unfamiliar technologies, helping debug issues across the codebase, and reducing time spent on repetitive tasks such as generating seed data. Models used: OpenAI(ChatGPT, Codex), Anthropic(Claude, Claude code).
+AI  models assisted the team by tutoring and guiding us through unfamiliar technologies, helping debug issues across the codebase, and reducing time spent on repetitive tasks such as generating seed data. Models used: OpenAI(ChatGPT, Codex), Anthropic(Claude, Claude code).
 
 All AI-generated content was critically reviewed, tested, and adapted by the team before integration.
 
