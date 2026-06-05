@@ -171,6 +171,8 @@ function TaskPage({ user, onLogout }) {
     }
 
     const deleteTask = async () => {
+        const confirmed = window.confirm('Delete this task permanently?')
+        if (!confirmed) return
         setError('')
         navigatingRef.current = true
         try {
