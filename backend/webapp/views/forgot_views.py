@@ -41,10 +41,13 @@ def request(request):
 	if not Users.objects.filter(email=email).exists():
 		errors["email"] = ["User not found\n"]
 
+	app_user = Users.objects.get(email=email)
+
+	if app_user.is_google_user:
+		errors["email"] = ["Can't reset password of Google User\n"]
+
 	if errors:
 		return Response(errors, status=400)
-		
-	app_user = Users.objects.get(email=email)
 
 	code = random.randint(100000, 999999)
 	cache.set(app_user.email, code, timeout=900) #900 = 15 mins

@@ -324,7 +324,7 @@ class Task_CommentsViewSet(viewsets.ModelViewSet):
 	def perform_create(self, serializer):
 		if HasAPIKey().has_permission(self.request, self):
 			try:
-				api_user = Users.objects.get(email='ApiBot')
+				api_user = Users.objects.get(email='ApiTroll')
 			except Users.DoesNotExist:
 				raise ValidationError("API bot user not configured. Contact the system administrator.")
 			serializer.save(user=api_user)

@@ -44,7 +44,7 @@ class Command(BaseCommand):
         enterprise, _ = Enterprise.objects.get_or_create(name="Nexloom")
         enterprise2, _ = Enterprise.objects.get_or_create(name="Orbitn")
         user_create('admin','admin', 'admin','1234', is_superuser=True)
-        user_create('Api','Bot', 'ApiBot','1234', is_superuser=True)
+        user_create('Api','Troll', 'ApiTroll','1234', is_superuser=True)
         users = [
             user_create('James', 'Carter', 'james.carter@nexloom.com', '1234'),
             user_create('Sofia', 'Mendez', 'sofia.mendez@nexloom.com', '1234'),
