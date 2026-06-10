@@ -4,14 +4,14 @@ _This project has been created as part of the 42 curriculum by diteixei, mfortun
 
 ## Description
 
-**TaskCast** is a collaborative task management web application designed for teams working within organizations. It provides a structured hierarchy of **Enterprises → Workspaces → Projects → Tasks**, enabling teams to coordinate work, communicate in real time, and manage files — all in one place.
+**TaskCast** is a collaborative task management web application designed for teams working within organizations. It provides a structured hierarchy of **Enterprises → Workspaces → Projects → Tasks**, enabling teams to coordinate work, communicate in real time, and manage files in one place.
 
 **Key features:**
 - Enterprise-based organization system with role-based access control (admin, editor, member)
 - Hierarchical structure: Enterprise → Workspace → Project → Task
-- Real-time chat between users, powered by WebSockets
+- Real-time chat between users, using WebSockets
 - Live UI updates across all connected clients on data changes (broadcast)
-- User profiles with avatar upload, friends list, and online status
+- User profiles with avatar upload, friends list ("Connections"), and online status
 - Google OAuth login and email-based Two-Factor Authentication (2FA)
 - File upload and management for tasks and workspaces
 - Password recovery via email
@@ -38,7 +38,7 @@ make install-deps
 
 1. **Clone the repository:**
    ```bash
-   git clone <repo-url>
+   git clone https://github.com/teresa-chow/42-ft_transcendence.git
    cd 42-ft_transcendence
    ```
 
@@ -50,7 +50,6 @@ make install-deps
    - `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` — database credentials
    - `DJANGO_SUPERUSER_PASSWORD` — admin panel access
    - `EMAIL_SUPPORT`, `EMAIL_SUPPORT_PASSWORD` — for password recovery and 2FA emails
-   - `GOOGLE_OAUTH_CLIENT_ID` — for Google OAuth login
 
 3. **Build and launch (single command):**
    ```bash
@@ -86,51 +85,50 @@ ___
 
 | Member | GitHub | Login | Role(s) |
 |---|---|---|---|
-| Diogo Sousa | [@Sma0sh](https://github.com/Sma0sh) | diteixei | Developer |
-| Maria Fortunato | [@mfortuna23](https://github.com/mfortuna23) | mfortuna | Developer |
+| Diogo Sousa | [@Sma0sh](https://github.com/Sma0sh) | diteixei | Developer + Tech Lead |
+| Maria Fortunato | [@mfortuna23](https://github.com/mfortuna23) | mfortuna | Developer + PO |
 | Miguel Mota | [@mota494](https://github.com/mota494) | mloureir | Developer |
-| Teresa Chow | [@teresa-chow](https://github.com/teresa-chow) | tchow-so | Developer |
+| Teresa Chow | [@teresa-chow](https://github.com/teresa-chow) | tchow-so | Developer + PM |
 
 **Role descriptions:**
-- ...
+- **Product Owner**: _Defines the product vision, prioritizes features, and ensures the project meets user needs._
+- **Project Manager**: _Facilitates team coordination and removes obstacles._
+- **Technical Lead / Architect**: _Oversees technical decisions and architecture._
+- **Developer**: _Implement features and modules._
+
 
 ## Project Management
 
-Branching Strategy
+**Work distribution**
+Work was distributed among team members mostly by feature and according to the project roadmap. In a self-organized and agile way, developers pulled tasks/features once they became available to take in more work.
 
-We follow a hybrid GitHub Flow and trunk-based development approach:
+**Tools used for project management**
+GitHub projects (abandoned), GitHub
 
-Short-lived feature branches are created from main
-Developers merge changes frequently to avoid long-lived divergence
-The main branch remains stable and deployment-ready
-Pull requests are required before merging changes
-Conventional Commits
+**Communication channels**
+Whatsapp, Google meetings (once a week)
 
-We adopt Conventional Commits to maintain a clear and standardized commit history:
+**Development strategy**
+1. Branching strategy: hybrid **GitHub Flow** and **trunk-based** development approach
 
-feat: — new features or enhancements
-fix: — bug fixes
-chore: — maintenance, tooling, or non-functional changes
-docs: — documentation updates
-Project Management
+2. Conventional Commits adoption:
+`feat:` — new features or enhancements
+`fix:` — bug fixes
+`chore:` — maintenance, tooling, or non-functional changes
+`docs:` — documentation updates
 
-Project coordination and task tracking are managed through:
+3. Pull requests, PR template, and code reviews:
+- Changes submitted through pull requests
+- Contributors follow the pull request template
+- Every pull request requires peer review before merging
+- Feedback should be addressed before approval and integration
 
-GitHub Projects for issue tracking and sprint organization
-Weekly team sync calls
-Daily progress updates and communication
-Pull Requests & Code Reviews
-
-To maintain code quality and consistency:
-
-All changes must be submitted through pull requests
-Contributors should follow the pull request template
-Every pull request requires peer review before merging
-Feedback should be addressed before approval and integration
 
 ## System architecture and modules
 
-Architecture: monolithic application
+### Architecture: monolithic application
+
+All services run as Docker containers orchestrated by Docker Compose. Inter-service communication uses Docker internal networks (no exposed ports except Nginx on 80/443). Services are segregated across two separate networks: frontend and backend.
 
 ```
 Browser (HTTPS)
@@ -145,12 +143,11 @@ Browser (HTTPS)
                                                 └── MySQL (primary database)
 ```
 
-All services run as Docker containers orchestratoed by Docker Compose. Inter-service communication uses Docker internal networks (no exposed ports except Nginx on 80/443).
 
 ## Technical Stack
 
 **Frontend:**
-- **React** (via Vite) — component-based SPA with client-side routing (React Router)
+- **React** (via Vite) — component-based Single Page Application (SPA) with client-side routing (React Router)
 - **Tailwind CSS** + custom CSS — styling and responsive layout
 - **WebSocket API** — real-time chat and live broadcast updates
 
@@ -173,7 +170,11 @@ All services run as Docker containers orchestratoed by Docker Compose. Inter-ser
 - **Docker + Docker Compose** — full containerization, single-command deployment
 - **OpenSSL** — self-signed SSL certificate
 
-**Modules:**
+**Automation:**
+- - **Make** — task automation for common dev commands (build, start, stop, clean)
+
+
+### Modules:
 
 | Module | Category | Type | Points |
 |---|---|---|---|
@@ -182,15 +183,16 @@ All services run as Docker containers orchestratoed by Docker Compose. Inter-ser
 | Real-time features using WebSockets | Web | Major | 2 |
 | User interaction (chat, profile, friends) | Web | Major | 2 |
 | Public API (API key, rate limiting, OpenAPI, 5+ endpoints) | Web | Major | 2 |
+| ORM for the databases (Django) | Web | Minor | 1 |
 | File upload and management system | Web | Minor | 1 |
-| Support for additional browsers (Firefox, Safari) | Accessibility | Minor | 1 |
+| Support for additional browsers (Firefox, Chrome, Brave) | Accessibility | Minor | 1 |
 | Standard user management and authentication | User Management | Major | 2 |
 | OAuth 2.0 (Google) | User Management | Minor | 1 |
 | Advanced permissions system (roles CRUD) | User Management | Major | 2 |
 | Organization system (Enterprises) | User Management | Major | 2 |
 | 2FA (email verification code) | User Management | Minor | 1 |
 
-**Total: 18 points**
+**Total: 19 points**
 
 ## Features List
 
@@ -279,16 +281,36 @@ Users ────────────────────────�
 
 ## Individual contributions
 
-**Diogo Sousa** [@Sma0sh](https://github.com/Sma0sh), _diteixei_ — **Tech Lead + Developer**
+**Diogo Sousa** [@Sma0sh](https://github.com/Sma0sh), _diteixei_ — **Developer & Tech Lead**
+- Project Setup: Initialized full-stack project with Django REST Framework, React + Vite, and Tailwind CSS, containerized with Docker
+- Frontend Development: Implemented real-time online status and integrated frontend components with backend REST APIs
+- API Development: Designed and developed REST API endpoints && methods, and API key authentication, rate limiting, public/admin access separation, and OpenAPI documentati (swagger)
+- Debugging and code review
 
-
-**Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer**
-
+**Maria Fortunato** [@mfortuna23](https://github.com/mfortuna23), _mfortuna_ — **Developer & Product Owner**
+- Database design & implementation: created and maintained Django data models, defining the application's database schema and relationships
+- Feature/module: full-stack CRUD operations (frontend and backend) for core application entities
+- Authentication & security: implemented JWT authentication with access and refresh token-based session management
+- API development: developed backend endpoints and integrated frontend components with REST APIs
+- Debugging and code review
+- Co-coordination: facilitating team meetings
 
 **Miguel Mota** [@mota494](https://github.com/mota494), _mloureir_ — **Developer**
+- Product concept
+- Created google login oauth 
+- Implementation of file upload capabilities
+- Profile pictures for users
+- Debugging and code review
 
 
-**Teresa Chow** [@teresa-chow](https://github.com/teresa-chow), _tchow-so_ — **Developer**
+**Teresa Chow** [@teresa-chow](https://github.com/teresa-chow), _tchow-so_ — **Developer & Project Manager**
+- Planning: foundational flowchart and Entity Relationship Diagram (ERD) -- iterated over, recommended Swagger adoption for API documentation
+- Infrastruture: container orchestration (Docker Compose), reverse proxy (nginx) and HTTPS, healthchecks, network segmentation
+- Automation: contributes to Makefile automation rules
+- Code hygiene: rotate exposed credentials, use secrets, strengthening code patterns
+- Feature/module: websockets
+- Debugging and code review
+- Coordination: scheduling and co-facilitating team meetings, branching strategy, adoption of conventional commits, PR template, github projects set up
 
 ___
 ## Resources
@@ -306,7 +328,10 @@ ___
 
 ### AI Usage
 
+AI  models assisted the team by tutoring and guiding us through unfamiliar technologies, helping debug issues across the codebase, and reducing time spent on repetitive tasks such as generating seed data. Models used: OpenAI(ChatGPT, Codex), Anthropic(Claude, Claude code).
+
 All AI-generated content was critically reviewed, tested, and adapted by the team before integration.
 
 ___
 ### License
+[MIT License](./LICENSE)
