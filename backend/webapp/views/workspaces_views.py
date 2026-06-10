@@ -308,6 +308,8 @@ class Workspace_memberViewSet(viewsets.ModelViewSet):
         app_user = instance.user
         workspace = instance.workspace
 
+        for task in Task.objects.filter(project__workspace=workspace, assigned_to=app_user):
+            task.assigned_to.remove(app_user)
         Project_member.objects.filter(
             user=app_user,
             project__workspace=workspace
